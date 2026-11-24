@@ -1,0 +1,25 @@
+{
+  "_about": "Output of the review step (prompts/review.md), done by Claude on Nov 24, 2026. Keyed by feedback subject: all rewordings of the same subject get the same decision. Anything not listed here and proposed at >= 0.45 counts as 'different'.",
+  "decisions": {
+    "Search by decision, action, or question": {"decision": "same", "cluster": 3, "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster."},
+    "Notify owners in chat when assigned": {"decision": "same", "cluster": 5, "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask."},
+    "Flag commitments people made": {"decision": "same", "cluster": 5, "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."},
+    "Sync action items to our task tracker": {"decision": "same", "cluster": 5, "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better."},
+    "Draft a chat-ready recap": {"decision": "same", "cluster": 7, "reason": "A post-call follow-up draft, just sent to chat instead of email."},
+    "Audit log of admin actions": {"decision": "same", "cluster": 10, "reason": "An exportable audit trail is half of the SSO and audit cluster."},
+    "Enforce SSO for all members": {"decision": "same", "cluster": 10, "reason": "Mandatory SSO is the other half of the same procurement gate."},
+    "Sync contacts so attendees are recognized": {"decision": "unsure", "cluster": 8, "reason": "Could mean CRM contacts (fits CRM sync) or a plain address book. The feedback does not say which."},
+    "Calendar integration for both major providers": {"decision": "unsure", "cluster": 9, "reason": "Auto-join needs calendar access, but this may be a broader integration ask. Worth a PM call."},
+    "Role-based permissions for the workspace": {"decision": "unsure", "cluster": 11, "reason": "Overlaps with per-meeting visibility, but roles are a workspace-wide model. Could be the same project or a bigger one."},
+    "Capture in-room and remote attendees evenly": {"decision": "different", "cluster": 2, "reason": "About audio balance between people in the room and online, not losing connectivity."},
+    "Attach recordings to the calendar event": {"decision": "different", "cluster": 9, "reason": "About where recordings end up after the call, not about joining it."},
+    "Auto-generate a meeting agenda for next time": {"decision": "different", "cluster": 7, "reason": "Plans the next meeting; the cluster drafts follow-ups to this one."},
+    "Editable summaries before sending": {"decision": "different", "cluster": 6, "reason": "About editing a summary by hand, not choosing a tone preset."},
+    "Search inside shared documents from calls": {"decision": "different", "cluster": 3, "reason": "Extends search to attached files; the cluster is about searching what was said."},
+    "Surface related past meetings automatically": {"decision": "different", "cluster": 3, "reason": "Proactive recommendations, not a search the user runs."},
+    "Capture phone-dial-in participants cleanly": {"decision": "different", "cluster": 2, "reason": "Audio quality for phone callers, not offline recording."},
+    "Summaries in a consistent template": {"decision": "different", "cluster": 6, "reason": "Wants one fixed structure; the cluster wants different versions per audience."},
+    "Summaries grouped by topic, not chronology": {"decision": "different", "cluster": 6, "reason": "About summary structure, not tone or audience."},
+    "Sentiment read on the conversation": {"decision": "different", "cluster": 3, "reason": "Analysis of tone in a call, unrelated to search."}
+  }
+}

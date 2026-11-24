@@ -4,8 +4,8 @@
     "surface": "Capture",
     "wave": 1,
     "effort_score": 3,
-    "impact_score": 8,
-    "rationale": "Six customers and two prospects flag the same failure: the moment people talk over each other, the transcript scrambles who said what. Cedarpoint's deal team calls it useless when six people are on a diligence call. Pemberton says accurate attribution is the line between a note-taker and a system of record, and won't sign without it. Small model fix, outsized trust payoff.",
+    "impact_score": 5.6,
+    "rationale": "Three customers and two prospects flag the same failure: when people talk over each other, the transcript loses track of who said what. Cedarpoint calls its six-person diligence recaps unusable, and Pemberton says accurate attribution is the line between a note-taker and a system of record. Small model fix, outsized trust payoff.",
     "is_urgent": true,
     "notion_ids": [
       "1a3179f1687f1053f77531828f425a9f",
@@ -14,15 +14,26 @@
       "00379d0309d110a77fc2cf238648e1c2",
       "819af9cc9c765b474e581c716346e053"
     ],
-    "display_order": 1
+    "display_order": 1,
+    "impact_score_v1": 8,
+    "impact_parts": {
+      "accounts": 5,
+      "customers": 3,
+      "prospects": 2,
+      "prospect_weight": 1.2,
+      "severity": 0.94,
+      "recency": 0.76,
+      "raw": 4.286
+    },
+    "ai_matches": []
   },
   {
     "display_title": "Offline capture for spotty conference-room wifi",
     "surface": "Capture",
     "wave": 2,
     "effort_score": 5,
-    "impact_score": 5,
-    "rationale": "Recordings cut out where the wifi does: warehouse floors, lab dead zones, on-site client visits with no guest network. Four accounts lose the back half of standups this way. Mid lift, steady demand, not a deal-maker on its own.",
+    "impact_score": 5.5,
+    "rationale": "Recordings cut out wherever the wifi does: warehouse floors, lab dead zones, client sites with no guest network. Two customers and two prospects lose the back half of meetings this way. Mid lift, steady demand, not a deal-maker on its own.",
     "is_urgent": false,
     "notion_ids": [
       "264c45b2545e7e9b26dd79326214b34c",
@@ -30,32 +41,69 @@
       "134bd1c66988f8784d614fed79e9351e",
       "32ebbea0605076a205412eed39de8064"
     ],
-    "display_order": 2
+    "display_order": 2,
+    "impact_score_v1": 5,
+    "impact_parts": {
+      "accounts": 4,
+      "customers": 2,
+      "prospects": 2,
+      "prospect_weight": 1.25,
+      "severity": 0.93,
+      "recency": 0.9,
+      "raw": 4.163
+    },
+    "ai_matches": []
   },
   {
     "display_title": "Search that understands \"that thing Dana said about pricing\"",
     "surface": "Recall",
     "wave": 1,
     "effort_score": 6,
-    "impact_score": 8,
-    "rationale": "The most-requested Recall capability. Customers want natural-language search across months of calls, not keyword matching. Cedarpoint and Stillwater both want to pull every mention of a topic across an engagement or portfolio. High lift, but it's the feature that turns a recording archive into a reason to stay.",
+    "impact_score": 5.2,
+    "rationale": "Six customers and one prospect want to search months of calls by meaning, not keywords: where the client changed the brief, every mention of a topic, just the decisions. It's the feature that turns a recording archive into memory people actually use. High lift.",
     "is_urgent": false,
     "notion_ids": [
       "1f90abbe7968234ea0c9302e130d1ba2",
       "0a593d18fb48e1261e69ef8015985a05",
       "4738ff6270be4cf8dce3b742767b14d3",
       "c5838437d4f6f58c73e3c73ad62e2879",
-      "4392558dfb71cdfef31c46617a39827b"
+      "4392558dfb71cdfef31c46617a39827b",
+      "a7d889879feac50e66083fef1c45be51",
+      "59892f31c74dc64e36b9cb30ff2d293d"
     ],
-    "display_order": 3
+    "display_order": 3,
+    "impact_score_v1": 8,
+    "impact_parts": {
+      "accounts": 7,
+      "customers": 6,
+      "prospects": 1,
+      "prospect_weight": 1.07,
+      "severity": 0.74,
+      "recency": 0.71,
+      "raw": 3.98
+    },
+    "ai_matches": [
+      {
+        "notion_id": "a7d889879feac50e66083fef1c45be51",
+        "confidence": 0.888,
+        "model_proposed": 3,
+        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster."
+      },
+      {
+        "notion_id": "59892f31c74dc64e36b9cb30ff2d293d",
+        "confidence": 0.888,
+        "model_proposed": 3,
+        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster."
+      }
+    ]
   },
   {
     "display_title": "Retention controls per workspace",
     "surface": "Recall",
     "wave": 2,
     "effort_score": 4,
-    "impact_score": 6,
-    "rationale": "Regulated and confidentiality-bound accounts need configurable auto-delete windows. Brightline and Lighthouse treat a retention schedule as a hard requirement, not a nice-to-have. Moderate lift, unlocks a class of buyer.",
+    "impact_score": 3.8,
+    "rationale": "Three customers and one prospect need auto-delete windows they can set per workspace. For Brightline it's a compliance requirement and for Lighthouse a procurement gate, not a nice-to-have. Moderate lift, and it unlocks a whole class of regulated buyer.",
     "is_urgent": false,
     "notion_ids": [
       "6ccb9534929524c48252a23836824ed6",
@@ -63,63 +111,179 @@
       "118b15bfbff275ed30293ab45f3cc7d3",
       "595024241c33c47471a9f87c5e463adf"
     ],
-    "display_order": 4
+    "display_order": 4,
+    "impact_score_v1": 6,
+    "impact_parts": {
+      "accounts": 4,
+      "customers": 3,
+      "prospects": 1,
+      "prospect_weight": 1.12,
+      "severity": 0.93,
+      "recency": 0.7,
+      "raw": 2.914
+    },
+    "ai_matches": []
   },
   {
     "display_title": "Action items that actually assign owners",
     "surface": "Brief",
     "wave": 1,
     "effort_score": 3,
-    "impact_score": 7,
-    "rationale": "Today the brief lists tasks but not owners, so nothing gets routed. Foundry and Quillstone want owners and due dates auto-extracted and pushed to their tracker. Pemberton says owner assignment alone would replace their manual recap. Cheap to ship, immediately felt.",
+    "impact_score": 9.5,
+    "rationale": "The broadest ask on the map: seven customers and five prospects. The brief lists tasks but never who owns them, so nothing gets routed. Accounts want owners extracted, commitments flagged, and tasks pushed to their tracker or chat. Pemberton says owner assignment alone would replace its manual recap. Cheap to ship, felt immediately.",
     "is_urgent": false,
     "notion_ids": [
       "9e13a7ee35b828d9767b6f25b870dd7c",
       "027c88f376df4121d3b39c6c85eef451",
       "77544d1a6e0f82079a5ef789336dd2cc",
       "1d268e4c6952e8a3a3c8191a608dfa4e",
-      "3d0c1d6e4807c19b05e9b48beb0afaf9"
+      "3d0c1d6e4807c19b05e9b48beb0afaf9",
+      "8c8e17e4ca8bc47bdcd80096c78b9bb3",
+      "65ba102f00f3cbcf3c89d98129de93e1",
+      "d1cf0f403e3901a9e6186dd15078fe27",
+      "f0117b4780cd76079f629686e47f89c5",
+      "e0bf0973aa10ffb8b1e865cb25880a7c",
+      "558e9e0f54e8a5a43f8351a0427c4608",
+      "5d8c2f48ff1a783c7916086002bc9385"
     ],
-    "display_order": 5
+    "display_order": 5,
+    "impact_score_v1": 7,
+    "impact_parts": {
+      "accounts": 12,
+      "customers": 7,
+      "prospects": 5,
+      "prospect_weight": 1.21,
+      "severity": 0.75,
+      "recency": 0.67,
+      "raw": 7.25
+    },
+    "ai_matches": [
+      {
+        "notion_id": "8c8e17e4ca8bc47bdcd80096c78b9bb3",
+        "confidence": 0.563,
+        "model_proposed": 5,
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+      },
+      {
+        "notion_id": "65ba102f00f3cbcf3c89d98129de93e1",
+        "confidence": 0.667,
+        "model_proposed": 8,
+        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better."
+      },
+      {
+        "notion_id": "d1cf0f403e3901a9e6186dd15078fe27",
+        "confidence": 0.84,
+        "model_proposed": 9,
+        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask."
+      },
+      {
+        "notion_id": "f0117b4780cd76079f629686e47f89c5",
+        "confidence": 0.563,
+        "model_proposed": 5,
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+      },
+      {
+        "notion_id": "e0bf0973aa10ffb8b1e865cb25880a7c",
+        "confidence": 0.667,
+        "model_proposed": 8,
+        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better."
+      },
+      {
+        "notion_id": "558e9e0f54e8a5a43f8351a0427c4608",
+        "confidence": 0.84,
+        "model_proposed": 5,
+        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask."
+      },
+      {
+        "notion_id": "5d8c2f48ff1a783c7916086002bc9385",
+        "confidence": 0.563,
+        "model_proposed": 5,
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+      }
+    ]
   },
   {
     "display_title": "Summary tone presets (exec vs engineering)",
     "surface": "Brief",
     "wave": 3,
     "effort_score": 2,
-    "impact_score": 4,
-    "rationale": "Same call, two audiences: leadership wants a terse TL;DR, engineering wants the detail, client-facing recaps need a different voice than internal ones. Low effort, modest but real quality-of-life win.",
+    "impact_score": 3.1,
+    "rationale": "Same call, two audiences. Three customers want to pick a summary's tone and depth: a terse TL;DR for leadership, the detail for engineering, a different voice for clients. Low effort, a real quality-of-life win.",
     "is_urgent": false,
     "notion_ids": [
       "454429f82327240d78fd9d6ec78b542c",
       "d6d70e935372e7abf2930b54acb4f25a",
       "b7863eda4b805ba84a7d020e5923818b"
     ],
-    "display_order": 6
+    "display_order": 6,
+    "impact_score_v1": 4,
+    "impact_parts": {
+      "accounts": 3,
+      "customers": 3,
+      "prospects": 0,
+      "prospect_weight": 1.0,
+      "severity": 0.9,
+      "recency": 0.87,
+      "raw": 2.34
+    },
+    "ai_matches": []
   },
   {
     "display_title": "Follow-up email drafts from the meeting",
     "surface": "Brief",
     "wave": 2,
     "effort_score": 4,
-    "impact_score": 6,
-    "rationale": "Customers want a drafted follow-up email ready the second a call ends, in their own voice. Tessellate says post-call client drafts save close to an hour a day. Moderate lift, strong daily-habit pull.",
+    "impact_score": 7.7,
+    "rationale": "Six customers and one prospect want a follow-up ready the moment a call ends, in their own voice, as an email or a recap they can paste into chat. Tessellate says client drafts alone would save close to an hour a day. Moderate lift, strong daily-habit pull.",
     "is_urgent": false,
     "notion_ids": [
       "35e853bea4e6b3104fa59b545b2c2f03",
       "3a2f5ac4a3f503691b8892fccd6d573c",
       "d45ecaeaee51df3b95699f9391fbb5aa",
-      "27dc1b83506693107bee603d579ec22d"
+      "27dc1b83506693107bee603d579ec22d",
+      "ae783c85417599ff96a09b137fdcf2c6",
+      "ea0ced56013de68e56eeb3c8ec4fa01e",
+      "2ffaff6b0cb21bef97800e1652373cd1"
     ],
-    "display_order": 7
+    "display_order": 7,
+    "impact_score_v1": 6,
+    "impact_parts": {
+      "accounts": 7,
+      "customers": 6,
+      "prospects": 1,
+      "prospect_weight": 1.07,
+      "severity": 0.83,
+      "recency": 0.94,
+      "raw": 5.859
+    },
+    "ai_matches": [
+      {
+        "notion_id": "ae783c85417599ff96a09b137fdcf2c6",
+        "confidence": 0.786,
+        "model_proposed": 7,
+        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+      },
+      {
+        "notion_id": "ea0ced56013de68e56eeb3c8ec4fa01e",
+        "confidence": 0.786,
+        "model_proposed": 7,
+        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+      },
+      {
+        "notion_id": "2ffaff6b0cb21bef97800e1652373cd1",
+        "confidence": 0.786,
+        "model_proposed": 7,
+        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+      }
+    ]
   },
   {
     "display_title": "Two-way CRM sync for sales calls",
     "surface": "Connect",
     "wave": 1,
     "effort_score": 7,
-    "impact_score": 8,
-    "rationale": "Every sales-led account wants call outcomes pushed to their CRM and deal context pulled into the brief. For Wexford and Granite it's a gating requirement before they'll roll out to reps. Big integration lift, but it's the wall between us and the whole sales-team segment.",
+    "impact_score": 6.3,
+    "rationale": "Two customers and three prospects want call outcomes pushed into the CRM and deal context pulled back into the brief. For Granite it's a gate before rolling out to its reps. Big integration lift, but it's the wall between Atrium and the sales-team segment.",
     "is_urgent": false,
     "notion_ids": [
       "73c5b2090beb42b731ac76a03c5d793e",
@@ -128,47 +292,116 @@
       "6e7e728da9ef4f1ec7161173a31ed18b",
       "b996ef1128114f362bc4b6f775e5e2b7"
     ],
-    "display_order": 8
+    "display_order": 8,
+    "impact_score_v1": 8,
+    "impact_parts": {
+      "accounts": 5,
+      "customers": 2,
+      "prospects": 3,
+      "prospect_weight": 1.3,
+      "severity": 0.88,
+      "recency": 0.84,
+      "raw": 4.805
+    },
+    "ai_matches": []
   },
   {
     "display_title": "Calendar-aware auto-join",
     "surface": "Connect",
     "wave": 2,
     "effort_score": 2,
-    "impact_score": 5,
-    "rationale": "People forget to add the note-taker. Accounts want it to auto-join from the calendar invite with no manual step. Low effort, removes the most common reason a meeting goes uncaptured.",
+    "impact_score": 2.8,
+    "rationale": "People forget to add the note-taker. Two customers and one prospect want it to join from the calendar invite on its own. Low effort, and it removes the most common reason a meeting goes uncaptured.",
     "is_urgent": false,
     "notion_ids": [
       "f9adf27a244d33c7c3d5f19c1af1ab94",
       "1bb9d3a30837f58afeba9e910190a266",
       "76cdb671350a611e235a85d249c2e3af"
     ],
-    "display_order": 9
+    "display_order": 9,
+    "impact_score_v1": 5,
+    "impact_parts": {
+      "accounts": 3,
+      "customers": 2,
+      "prospects": 1,
+      "prospect_weight": 1.17,
+      "severity": 0.7,
+      "recency": 0.87,
+      "raw": 2.123
+    },
+    "ai_matches": []
   },
   {
     "display_title": "SSO and exportable audit trail for regulated buyers",
     "surface": "Admin",
     "wave": 1,
     "effort_score": 8,
-    "impact_score": 9,
-    "rationale": "Every enterprise and regulated prospect stalls at security review. Brightline, Apex, and Lighthouse name SAML SSO and exportable audit logs as hard procurement gates. Not a delight feature, a deal-unlock, and the biggest single blocker on six-figure contracts.",
+    "impact_score": 8.3,
+    "rationale": "Four customers and four prospects hit the same wall at security review: SAML SSO and an exportable audit trail. Lighthouse and Apex name them as hard procurement gates. Not a delight feature, a deal unlock, and the biggest blocker on regulated contracts.",
     "is_urgent": true,
     "notion_ids": [
       "d25e8b83bb5beffa6a0b1fc3191efc8a",
       "f18bef5d9640130091a0bcb965ba6751",
       "4ed2d585fb1dec0dd76015ef33f0c39a",
       "02807aedb1a0c0beed4e4569bf3aaf0f",
-      "8b7633f10aab73987b828c5e03f8f06a"
+      "8b7633f10aab73987b828c5e03f8f06a",
+      "f3524c152e35d5cec49fa711d9b2c0f8",
+      "81b328296bd85508b2431e0b1d73d081",
+      "45685b5fef9c5259878129a935077bef",
+      "b435c458ec8965d54355d67f70c232b0",
+      "81fccde04878f2b5a0a8df1c61c9c016"
     ],
-    "display_order": 10
+    "display_order": 10,
+    "impact_score_v1": 9,
+    "impact_parts": {
+      "accounts": 8,
+      "customers": 4,
+      "prospects": 4,
+      "prospect_weight": 1.25,
+      "severity": 0.79,
+      "recency": 0.8,
+      "raw": 6.32
+    },
+    "ai_matches": [
+      {
+        "notion_id": "f3524c152e35d5cec49fa711d9b2c0f8",
+        "confidence": 0.65,
+        "model_proposed": 10,
+        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+      },
+      {
+        "notion_id": "81b328296bd85508b2431e0b1d73d081",
+        "confidence": 0.626,
+        "model_proposed": 10,
+        "reason": "Mandatory SSO is the other half of the same procurement gate."
+      },
+      {
+        "notion_id": "45685b5fef9c5259878129a935077bef",
+        "confidence": 0.65,
+        "model_proposed": 10,
+        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+      },
+      {
+        "notion_id": "b435c458ec8965d54355d67f70c232b0",
+        "confidence": 0.626,
+        "model_proposed": 10,
+        "reason": "Mandatory SSO is the other half of the same procurement gate."
+      },
+      {
+        "notion_id": "81fccde04878f2b5a0a8df1c61c9c016",
+        "confidence": 0.65,
+        "model_proposed": 10,
+        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+      }
+    ]
   },
   {
     "display_title": "Granular sharing, who sees which meetings",
     "surface": "Admin",
     "wave": 2,
     "effort_score": 5,
-    "impact_score": 6,
-    "rationale": "Partner calls can't be visible to the whole org, clinical meetings can't sit next to admin ones, deal calls stay with the deal team. Several accounts want per-meeting visibility controls. Moderate lift, recurring ask from larger orgs.",
+    "impact_score": 3.5,
+    "rationale": "Three customers and one prospect need visibility set per meeting: partner calls kept from the whole org, clinical meetings apart from admin ones, deal calls with the deal team. Moderate lift, a recurring ask from larger orgs.",
     "is_urgent": false,
     "notion_ids": [
       "32d68758c295800b68b4b1b7e0a2e279",
@@ -176,6 +409,17 @@
       "fbeb36bef8eea16cccfb4b29d42e2455",
       "fbb646133f3f8192140df03d0823773b"
     ],
-    "display_order": 11
+    "display_order": 11,
+    "impact_score_v1": 6,
+    "impact_parts": {
+      "accounts": 4,
+      "customers": 3,
+      "prospects": 1,
+      "prospect_weight": 1.12,
+      "severity": 0.85,
+      "recency": 0.7,
+      "raw": 2.678
+    },
+    "ai_matches": []
   }
 ]
