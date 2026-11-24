@@ -29,11 +29,9 @@ const ACRONYMS = {
   'ETA': 'estimated time',
 };
 
-const CUSTOMER_NAMES = {
-  'RTL': 'RTL Group', 'IZEA': 'IZEA Worldwide',
-  'USHMM': 'US Holocaust Memorial Museum',
-  'IF7': 'Influential', 'NHL': 'NHL',
-};
+// Short-name expansions for customer names. Empty: Atrium's synthetic
+// customers already use their full names.
+const CUSTOMER_NAMES = {};
 
 let SURF = {};
 let SK = [];
@@ -218,6 +216,16 @@ function toTitleCase(text) {
   }).join('');
 }
 
+// Unique accounts (customers or prospects) behind a set of feedback records.
+function countAccounts(feedbackMap, notionIds) {
+  const accounts = new Set();
+  (notionIds || []).forEach(nid => (feedbackMap[nid] || []).forEach(r => {
+    const who = r.customer_name || r.prospect_name;
+    if (who) accounts.add(who);
+  }));
+  return accounts.size;
+}
+
 function mapClusterToItem(row, feedbackMap) {
   const effort = row.effort_score ?? 5.0;
   const impact = row.impact_score ?? 5.0;
@@ -234,6 +242,7 @@ function mapClusterToItem(row, feedbackMap) {
     sig: relabelCategoriesInText(buildSignal(feedbackMap, row.notion_ids)),
     trust: relabelCategoriesInText(polishGrammar(row.rationale || '')),
     urgent: row.is_urgent || false,
+    accounts: countAccounts(feedbackMap, row.notion_ids),
   };
 }
 
@@ -388,18 +397,22 @@ function renderCategoryBody(selectedItem) {
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
-  const manualTag = item.manual ? '<span class="tag tag-manual">manually added</span>' : '';
+  const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
+  const accountsTag = item.accounts
+    ? '<span class="tag">' + item.accounts + ' account' + (item.accounts !== 1 ? 's' : '') + ' asking</span>'
+    : '';
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
   el.innerHTML = `<div class="card-top">
     <div class="item-num" style="${item.manual
       ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
-      : 'background:' + c}">${item.id}</div>
+      : 'background:' + c}" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${item.title}</div>
       <div class="tags">
         ${manualTag}
+        ${accountsTag}
         <span class="tag">${TIER[item.t] || '—'}</span>
         <span class="tag">effort: ${item.effort}</span>
         <span class="tag">impact: ${item.impact}</span>
@@ -495,7 +508,6 @@ function resetSearchInput() {
 
 function searchableTextForItem(item) {
   return [
-    item.id,
     item.title,
     item.s,
     item.effort,
@@ -606,7 +618,7 @@ function buildUnprioritizedCardHTML(r) {
     .join('');
 
   return `<div class="card-top">
-    <div class="item-num" style="background:var(--text3)">&ndash;</div>
+    <div class="item-num item-num-empty" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${r.subject || 'Untitled'}</div>
       <div class="tags">${tags.map(t => '<span class="tag">' + t + '</span>').join('')}</div>
@@ -652,14 +664,16 @@ function updateUnprioritizedCount() {
 
 /* ── Promote / Remove ── */
 
+// Placeholder scores for a request someone promotes by hand: the average of
+// the other clusters in the same surface. Deterministic, so promoting the same
+// request twice lands in the same spot. Shown dashed and flagged "estimated,
+// needs review" until eng and PM confirm real numbers.
 function inferScores(category) {
   const peers = D.filter(i => i.s === category && !i.manual);
-  if (!peers.length) return { effort: 4.0, impact: 6.0 };
+  if (!peers.length) return { effort: 5.0, impact: 5.0 };
   const avgEffort = peers.reduce((sum, p) => sum + (p.x / 10), 0) / peers.length;
   const avgImpact = peers.reduce((sum, p) => sum + ((100 - p.y) / 10), 0) / peers.length;
-  const effort = Math.max(0.5, Math.min(9.5, avgEffort - 0.5 + (Math.random() * 1.0)));
-  const impact = Math.max(0.5, Math.min(9.5, avgImpact + 0.5 + (Math.random() * 1.0)));
-  return { effort: Math.round(effort * 10) / 10, impact: Math.round(impact * 10) / 10 };
+  return { effort: Math.round(avgEffort * 10) / 10, impact: Math.round(avgImpact * 10) / 10 };
 }
 
 function promoteToPriority(record, category, cardEl) {
@@ -680,6 +694,7 @@ function promoteToPriority(record, category, cardEl) {
     sig: buildSignal(feedbackMap, [record.notion_id]),
     trust: polishGrammar(record.request_benefit || ''),
     urgent: false,
+    accounts: (record.customer_name || record.prospect_name) ? 1 : 0,
     manual: true,
     _record: record,
   };
@@ -783,18 +798,28 @@ function sync() {
   if (mf) mf.style.opacity = active ? '0.35' : '1';
 }
 
+// Dot diameter scales with the number of accounts asking (area, not width,
+// so a cluster with twice the accounts reads as twice the ink).
+const DOT_MIN = 18;
+const DOT_MAX = 40;
+function dotSize(item) {
+  const counts = D.filter(i => !i.manual).map(i => i.accounts || 1);
+  const lo = counts.length ? Math.min(...counts) : 1;
+  const hi = Math.max(...counts, lo + 1);
+  const n = Math.max(lo, Math.min(hi, item.accounts || 1));
+  const t = (Math.sqrt(n) - Math.sqrt(lo)) / (Math.sqrt(hi) - Math.sqrt(lo));
+  return Math.round(DOT_MIN + t * (DOT_MAX - DOT_MIN));
+}
+
 function resolveCollisions(items) {
   // Dot is 28px physical. Convert to % of the actual plot dimensions —
   // critical for mobile where the plot is ~360px wide (dot ≈ 8% wide).
   const scatter = document.getElementById('scatter');
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
-  const dotPx = 28;
   const padding = 4; // breathing room between dots
-  const dotW = ((dotPx + padding) / Math.max(1, rect.width)) * 100;
-  const dotH = ((dotPx + padding) / Math.max(1, rect.height)) * 100;
 
   // Work on copies of positions
-  const positions = items.map(item => ({ id: item.id, x: item.x, y: item.y }));
+  const positions = items.map(item => ({ id: item.id, x: item.x, y: item.y, px: dotSize(item) }));
 
   // Simple iterative nudge: push overlapping dots apart
   for (let pass = 0; pass < 10; pass++) {
@@ -802,6 +827,10 @@ function resolveCollisions(items) {
     for (let i = 0; i < positions.length; i++) {
       for (let j = i + 1; j < positions.length; j++) {
         const a = positions[i], b = positions[j];
+        // Pair footprint: average of the two diameters, so big dots claim more room
+        const pairPx = (a.px + b.px) / 2 + padding;
+        const dotW = (pairPx / Math.max(1, rect.width)) * 100;
+        const dotH = (pairPx / Math.max(1, rect.height)) * 100;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         // Footprint-normalized distance: still decides "too close" and push strength.
@@ -835,7 +864,6 @@ function resolveCollisions(items) {
 function renderDots() {
   const scatter = document.getElementById('scatter');
   scatter.querySelectorAll('.dot').forEach(d => d.remove());
-  const maxId = D.length + 1;
   const posMap = resolveCollisions(D);
   D.forEach(item => {
     const d = document.createElement('div');
@@ -847,15 +875,24 @@ function renderDots() {
       d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y
         + '%;background:transparent;border:2px dashed ' + c
         + ';color:' + c
-        + ';z-index:' + (maxId - item.id);
+        + ';z-index:' + (100 - dotSize(item));
     } else {
       d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c
-        + ';z-index:' + (maxId - item.id)
+        + ';z-index:' + (100 - dotSize(item))
         + (item._recommended ? ';box-shadow:0 0 0 6px ' + c + '33' : '');
     }
-    d.textContent = item.id;
-    d.dataset.title = item.title;
+    const size = dotSize(item);
+    d.style.width = size + 'px';
+    d.style.height = size + 'px';
+    const n = item.accounts || 0;
+    d.dataset.title = item.title + (n ? '  ·  ' + n + ' account' + (n !== 1 ? 's' : '') : '');
+    d.setAttribute('role', 'button');
+    d.setAttribute('tabindex', '0');
+    d.setAttribute('aria-label', d.dataset.title);
     d.onclick = () => openCategoryPanel(item);
+    d.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCategoryPanel(item); }
+    };
     scatter.appendChild(d);
   });
 }
@@ -874,12 +911,14 @@ window.addEventListener('resize', () => {
   });
 });
 
-/* ── Live date eyebrow ── */
+/* ── Data-as-of eyebrow ──
+ * Fixed to the newest request in the synthetic dataset, not today's date,
+ * so the page never claims the data is fresher than it is.
+ */
+const DATA_AS_OF = 'June 17, 2026';
 const eyebrow = document.getElementById('hero-eyebrow');
 if (eyebrow) {
-  const now = new Date();
-  const formatted = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  eyebrow.textContent = formatted + ' — Clustered by Atrium customer feedback';
+  eyebrow.textContent = 'Data as of ' + DATA_AS_OF + '  /  Clustered from Atrium customer feedback';
 }
 
 /* ── Init ── */
@@ -904,17 +943,15 @@ async function init() {
 
   // Find the most strategically significant item
   const alertEl = document.getElementById('alert-banner');
-  let topItem = D.find(i => i.urgent);
-  if (!topItem && D.length) {
-    topItem = D.reduce((best, item) => {
-      const itemValue = ((100 - item.y) / 10) / Math.max(0.5, item.x / 10);
-      const bestValue = ((100 - best.y) / 10) / Math.max(0.5, best.x / 10);
-      return itemValue > bestValue ? item : best;
-    });
-  }
+  // Urgent items go first; within a group, the best impact-to-effort ratio wins.
+  // The ID never breaks a tie.
+  const value = item => ((100 - item.y) / 10) / Math.max(0.5, item.x / 10);
+  const bestOf = items => items.reduce((best, item) => (value(item) > value(best) ? item : best));
+  const urgentItems = D.filter(i => i.urgent);
+  let topItem = urgentItems.length ? bestOf(urgentItems) : (D.length ? bestOf(D) : null);
   if (alertEl && topItem) {
     const c = SURF[topItem.s]?.c || '#D85A30';
-    alertEl.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px">${topItem.id}</div>
+    alertEl.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
       <div class="alert-body">
         <div class="alert-eyebrow">Recommended Priority</div>
         <div class="alert-title">${topItem.title}</div>

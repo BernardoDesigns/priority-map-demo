@@ -1,0 +1,23 @@
+# priority-map-demo
+
+Standalone interview build of the Product Development Priority Map. Started Nov 24, 2026 as a snapshot of `musical-octo-carnival/experiments/02-design-priority-map`.
+
+**Never touch the monorepo version.** That one powers the portfolio (prioritymap.bellwetherdesigns.io) and stays as is until Bernardo chooses to update it. All new work happens here.
+
+## What this is
+
+A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step. Data ships as static JSON in `data/`. No database, no API functions, no password gate (Atrium is fictional and all data is synthetic, so the link is open).
+
+## Rules
+
+- **Do not start servers or tunnels yourself.** If a preview or public link is needed, say so and stop. Bernardo starts them from his own shell (`cc`, `devup`, `tunnel`).
+- **Cache busting:** JS and CSS bust on the `?v=` string in `index.html`, not on file contents. Bump the tag on the line for the file you edited.
+- **Deploy:** connected to Vercel via Git. `git push origin main` deploys. Never use `vercel deploy` or `vercel --prod` from the CLI. (Vercel project and domain get set up last.)
+- **Honesty:** keep the footer note that Atrium is fictional and the data is synthetic. Never add real client names from the original project.
+
+## Design rules for the matrix
+
+- Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
+- Dots carry no numbers or codes. Names show on hover and in the card.
+- The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
+- Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."
