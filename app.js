@@ -1,0 +1,1009 @@
+/* ── Presentation constants ── */
+const CATEGORY_COLORS = {
+  'Capture':  '#B07A2E',   // amber-brass
+  'Recall':   '#D81E7A',   // magenta
+  'Brief':    '#8B5CC7',   // purple
+  'Connect':  '#4493C6',   // blue
+  'Admin':    '#9C8B73',   // muted tan
+};
+
+const PALETTE = [
+  '#D85A30', '#378ADD', '#7F77DD', '#1D9E75',
+  '#B08D57', '#C75DAB', '#5DA6C7', '#8B6FC0',
+];
+
+const TIER = { 1: 'quick win', 2: 'trust builder', 3: 'strategic' };
+// order keyed on the surface values used in data/priority_clusters.json
+const CATEGORY_ORDER = ['Capture', 'Recall', 'Brief', 'Connect', 'Admin'];
+const CATEGORY_MERGE = {};
+
+const ACRONYMS = {
+  'RTL': 'right-to-left', 'LTR': 'left-to-right', 'AI': 'AI',
+  'TT': 'Trending Topics', 'PR': 'public relations',
+  'CSM': 'customer success manager', 'DM': 'direct message',
+  'IG': 'Instagram', 'FB': 'Facebook', 'CSV': 'CSV export',
+  'UX': 'user experience', 'UI': 'user interface', 'API': 'API',
+  'URL': 'URL', 'SSO': 'single sign-on', 'CTA': 'call to action',
+  'KPI': 'key performance indicator', 'ROI': 'return on investment',
+  'SLA': 'service-level agreement', 'QA': 'quality assurance',
+  'ETA': 'estimated time',
+};
+
+const CUSTOMER_NAMES = {
+  'RTL': 'RTL Group', 'IZEA': 'IZEA Worldwide',
+  'USHMM': 'US Holocaust Memorial Museum',
+  'IF7': 'Influential', 'NHL': 'NHL',
+};
+
+let SURF = {};
+let SK = [];
+let D = [];
+let active = null;
+let panelMode = null; // 'category' | 'unprioritized' | 'search'
+let unprioritizedRecords = [];
+let renderBaseBody = null; // renderer for the active panel mode's native body
+
+/* ── Score-to-label helpers (effort/impact scores run 0.0–10.0) ── */
+
+function effortLabel(score) {
+  if (score <= 1) return '~1-2 hrs';
+  if (score <= 2.5) return '~3 hrs – 3 days';
+  if (score <= 5) return '~1-2 wks';
+  if (score <= 7.5) return '~1 mo';
+  return '~2+ mos';
+}
+
+function impactLabel(score) {
+  if (score >= 8) return 'Very high';
+  if (score >= 6) return 'High';
+  if (score >= 4) return 'Med';
+  if (score >= 2) return 'Low-med';
+  return 'Low';
+}
+
+function tierFromScores(effort, impact) {
+  if (effort <= 3 && impact >= 5) return 1;
+  if (effort <= 6) return 2;
+  return 3;
+}
+
+function categoryColor(name) {
+  if (CATEGORY_COLORS[name]) return CATEGORY_COLORS[name];
+  const idx = Object.keys(CATEGORY_COLORS).length;
+  CATEGORY_COLORS[name] = PALETTE[idx % PALETTE.length];
+  return CATEGORY_COLORS[name];
+}
+
+function expandAcronyms(text) {
+  return text.replace(/\b[A-Z]{2,}\b/g, match => {
+    const expanded = ACRONYMS[match];
+    if (!expanded || expanded === match) return match;
+    return expanded;
+  });
+}
+
+function expandCustomerName(name) {
+  return CUSTOMER_NAMES[name] || name;
+}
+
+/* Light grammar pass: fix third-person verbs at sentence starts */
+function polishGrammar(text) {
+  // Fix bare verbs at the start of a sentence (customer feedback style)
+  const verbFixes = [
+    [/\bWant /g, 'Wants '],
+    [/\bNeed /g, 'Needs '],
+    [/\bLike /g, 'Likes '],
+    [/\bPrefer /g, 'Prefers '],
+    [/\bExpect /g, 'Expects '],
+    [/\bUse /g, 'Uses '],
+    [/\bHave /g, 'Has '],
+    [/\bFeel /g, 'Feels '],
+    [/\bThink /g, 'Thinks '],
+    [/\bSay /g, 'Says '],
+    [/\bAsk /g, 'Asks '],
+    [/\bReport /g, 'Reports '],
+    [/\bRequest /g, 'Requests '],
+    [/\bSuggest /g, 'Suggests '],
+    [/\bMention /g, 'Mentions '],
+  ];
+  let result = text;
+  verbFixes.forEach(([pattern, replacement]) => {
+    result = result.replace(pattern, replacement);
+  });
+  return result;
+}
+
+function quadrant(x, y) {
+  if (x < 50 && y < 50) return 'sweet spot';
+  if (x >= 50 && y < 50) return 'strategic bet';
+  if (x < 50 && y >= 50) return 'low priority';
+  return 'high effort, low return';
+}
+
+/* ── Data loading ──
+ * The data is synthetic and never changes, so it ships as static JSON in
+ * /data rather than living in a database. Ordering that the old queries
+ * asked the server for is applied here instead.
+ */
+
+async function loadJSON(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+  return res.json();
+}
+
+// Both feedback call sites read the same file, so fetch it once and share
+// the promise. Kept in file order — only loadAllFeedback() needs a sort.
+let feedbackRecordsPromise = null;
+function allFeedbackRecords() {
+  if (!feedbackRecordsPromise) {
+    feedbackRecordsPromise = loadJSON('/data/feedback_records.json')
+      .catch(e => { console.warn('feedback_records.json:', e.message); return []; });
+  }
+  return feedbackRecordsPromise;
+}
+
+async function loadClusters() {
+  try {
+    const rows = await loadJSON('/data/priority_clusters.json');
+    return rows.slice().sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+  } catch (e) {
+    console.warn('priority_clusters.json:', e.message);
+    return [];
+  }
+}
+
+async function loadFeedback(notionIds) {
+  if (!notionIds.length) return {};
+  const wanted = new Set(notionIds);
+  const rows = await allFeedbackRecords();
+  const map = {};
+  rows.forEach(r => {
+    if (!wanted.has(r.notion_id)) return;
+    if (!map[r.notion_id]) map[r.notion_id] = [];
+    map[r.notion_id].push(r);
+  });
+  return map;
+}
+
+async function loadCascades() {
+  try {
+    const rows = await loadJSON('/data/moderate_cascades.json');
+    return rows.slice().sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+  } catch (e) {
+    console.warn('moderate_cascades.json:', e.message);
+    return [];
+  }
+}
+
+async function loadAllFeedback() {
+  const rows = await allFeedbackRecords();
+  return rows.slice().sort((a, b) =>
+    new Date(b.request_date) - new Date(a.request_date));
+}
+
+/* ── Data mapping ── */
+
+function buildSignal(feedbackMap, notionIds) {
+  if (!notionIds || !notionIds.length) return '';
+  const records = notionIds.flatMap(nid => feedbackMap[nid] || []);
+  if (!records.length) return 'Customer feedback pending sync.';
+  const seen = new Set();
+  const parts = [];
+  records.forEach(r => {
+    const desc = polishGrammar(expandAcronyms(r.request_description || r.subject || ''));
+    if (desc && !seen.has(desc)) {
+      seen.add(desc);
+      const who = expandCustomerName(r.customer_name || r.prospect_name || '');
+      parts.push(who
+        ? '<span class="signal-customer">' + who + '</span> ' + desc
+        : desc);
+    }
+  });
+  return parts.join(' <span style="opacity:.3">&middot;</span> ') || 'Customer feedback pending sync.';
+}
+
+// Title Case for cluster titles. Preserves tokens that already carry uppercase
+// (acronyms like X, AI, UX) and keeps minor words lowercase unless first/last.
+const TITLE_MINOR = new Set(['a','an','and','as','at','but','by','for','if','in','of','on','or','the','to','v','vs','via','with','per','nor']);
+function toTitleCase(text) {
+  const words = text.split(/(\s+)/); // keep whitespace tokens
+  const lastIdx = words.length - 1;
+  return words.map((w, i) => {
+    if (!w.trim()) return w;                      // whitespace
+    if (/[A-Z]/.test(w)) return w;                // already-cased token (AI, UX, X)
+    const lower = w.toLowerCase();
+    if (i !== 0 && i !== lastIdx && TITLE_MINOR.has(lower)) return lower;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join('');
+}
+
+function mapClusterToItem(row, feedbackMap) {
+  const effort = row.effort_score ?? 5.0;
+  const impact = row.impact_score ?? 5.0;
+  const x = effort * 10;
+  const y = 100 - (impact * 10);
+  return {
+    id: row.display_order,
+    s: row.surface,
+    t: row.tier || tierFromScores(effort, impact),
+    x, y,
+    title: toTitleCase(relabelCategoriesInText(row.display_title || '')),
+    effort: row.effort_label || effortLabel(effort),
+    impact: row.impact_label || impactLabel(impact),
+    sig: relabelCategoriesInText(buildSignal(feedbackMap, row.notion_ids)),
+    trust: relabelCategoriesInText(polishGrammar(row.rationale || '')),
+    urgent: row.is_urgent || false,
+  };
+}
+
+/* ── Rendering ── */
+
+function renderCascadesTable(rows) {
+  if (!rows.length) return;
+  const modNote = document.getElementById('mod-note');
+  const modSection = document.getElementById('mod-footnotes');
+  const tbody = document.querySelector('#mod-footnotes .fn-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.map(r => `<tr>
+    <td>${relabelCategoriesInText(r.component || r.component_name || '')}</td>
+    <td>${r.source_items || r.source_item_ids || ''}</td>
+    <td>${relabelCategoriesInText(r.cascade_description || r.description || '')}</td>
+  </tr>`).join('');
+  if (modNote) modNote.style.display = '';
+  if (modSection) modSection.style.display = '';
+}
+
+/* ── Side panel (dual-mode) ── */
+
+function openPanel() {
+  document.getElementById('side-panel').classList.add('open');
+  document.getElementById('panel-overlay').classList.add('open');
+  document.body.classList.add('panel-open');
+}
+
+function closePanel() {
+  document.getElementById('side-panel').classList.remove('open');
+  document.getElementById('panel-overlay').classList.remove('open');
+  document.body.classList.remove('panel-open');
+  document.querySelectorAll('.dot-selected').forEach(d => {
+    d.classList.remove('dot-selected');
+    d.style.boxShadow = '';
+  });
+  // Reset the active category filter — closing the panel returns the map to default state
+  if (active) {
+    active = null;
+    updateFilterButtonStyles();
+    sync();
+  }
+  // Restore the recommended-priority glow now that nothing else is active
+  const recommended = D.find(i => i._recommended);
+  if (recommended) {
+    const recDot = document.getElementById('d' + recommended.id);
+    const c = SURF[recommended.s]?.c || '#888';
+    if (recDot) recDot.style.boxShadow = '0 0 0 6px ' + c + '33';
+  }
+  panelMode = null;
+  renderBaseBody = null;
+}
+
+/* ── Category detail panel (dot click) ── */
+
+function openCategoryPanel(selectedItem) {
+  panelMode = 'category';
+  const category = selectedItem.s;
+  const c = SURF[category]?.c || '#888';
+
+  // Mark the selected dot on the scatter plot
+  document.querySelectorAll('.dot-selected').forEach(d => {
+    d.classList.remove('dot-selected');
+    d.style.boxShadow = '';
+  });
+  // Clear the recommended-priority glow — only one item can be active at a time
+  const recommended = D.find(i => i._recommended);
+  if (recommended && recommended.id !== selectedItem.id) {
+    const recDot = document.getElementById('d' + recommended.id);
+    if (recDot) recDot.style.boxShadow = '';
+  }
+  const dot = document.getElementById('d' + selectedItem.id);
+  if (dot) {
+    dot.classList.add('dot-selected');
+    dot.style.boxShadow = '0 0 0 6px ' + c + '40';
+  }
+
+  renderBaseBody = () => renderCategoryBody(selectedItem);
+  resetSearchInput();
+  renderBaseBody();
+  document.getElementById('panel-body').scrollTo({ top: 0, behavior: 'smooth' });
+  openPanel();
+}
+
+function openCategoryListPanel(category) {
+  panelMode = 'category';
+  // Clear any selected-dot treatment and the recommended glow — this is a category-level view
+  document.querySelectorAll('.dot-selected').forEach(d => {
+    d.classList.remove('dot-selected');
+    d.style.boxShadow = '';
+  });
+  const recommended = D.find(i => i._recommended);
+  if (recommended) {
+    const recDot = document.getElementById('d' + recommended.id);
+    if (recDot) recDot.style.boxShadow = '';
+  }
+
+  renderBaseBody = () => renderCategoryListBody(category);
+  resetSearchInput();
+  renderBaseBody();
+  openPanel();
+}
+
+function renderCategoryListBody(category) {
+  const c = SURF[category]?.c || '#888';
+  const items = D.filter(i => i.s === category).sort((a, b) => a.id - b.id);
+
+  const titleEl = document.getElementById('panel-title');
+  const countEl = document.getElementById('panel-count');
+  const bodyEl = document.getElementById('panel-body');
+
+  titleEl.textContent = 'Surface: ' + categoryLabel(category);
+  countEl.textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
+  bodyEl.innerHTML = '';
+
+  items.forEach(item => {
+    bodyEl.appendChild(buildItemCard(item, c));
+  });
+}
+
+function renderCategoryBody(selectedItem) {
+  const category = selectedItem.s;
+  const c = SURF[category]?.c || '#888';
+  const siblings = D.filter(i => i.s === category && i.id !== selectedItem.id);
+
+  const titleEl = document.getElementById('panel-title');
+  const countEl = document.getElementById('panel-count');
+  const bodyEl = document.getElementById('panel-body');
+
+  titleEl.textContent = 'Surface: ' + categoryLabel(category);
+  countEl.textContent = (siblings.length + 1) + ' item' + (siblings.length ? 's' : '');
+  bodyEl.innerHTML = '';
+
+  const selectedCard = buildItemCard(selectedItem, c);
+  selectedCard.classList.add('card-selected');
+  const selectedNum = selectedCard.querySelector('.item-num');
+  if (selectedNum) selectedNum.style.boxShadow = '0 0 0 4px ' + c + '40';
+  bodyEl.appendChild(selectedCard);
+
+  if (siblings.length) {
+    const divider = document.createElement('div');
+    divider.className = 'panel-divider-labeled';
+    divider.innerHTML = '<span class="panel-divider-label">Other items in this category</span><div class="panel-divider"></div>';
+    bodyEl.appendChild(divider);
+  }
+
+  siblings.forEach(item => {
+    bodyEl.appendChild(buildItemCard(item, c));
+  });
+}
+
+function buildItemCard(item, c) {
+  const el = document.createElement('div');
+  el.className = 'card' + (item.manual ? ' card-manual' : '');
+  const manualTag = item.manual ? '<span class="tag tag-manual">manually added</span>' : '';
+  const removeBtn = item.manual
+    ? '<a class="remove-btn" data-action="remove">Remove</a>'
+    : '';
+  el.innerHTML = `<div class="card-top">
+    <div class="item-num" style="${item.manual
+      ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
+      : 'background:' + c}">${item.id}</div>
+    <div style="flex:1;min-width:0">
+      <div class="item-title">${item.title}</div>
+      <div class="tags">
+        ${manualTag}
+        <span class="tag">${TIER[item.t] || '—'}</span>
+        <span class="tag">effort: ${item.effort}</span>
+        <span class="tag">impact: ${item.impact}</span>
+        <span class="tag">${quadrant(item.x, item.y)}</span>
+      </div>
+    </div>
+    ${removeBtn}
+  </div>
+  <div class="card-body">
+    <div><div class="detail-label">Why this matters</div><div class="detail-text">${item.trust}</div></div>
+    <div><div class="detail-label">Customer signal</div><div class="detail-text">${item.sig}</div></div>
+  </div>`;
+  const rmBtn = el.querySelector('[data-action="remove"]');
+  if (rmBtn) rmBtn.onclick = () => {
+    removeFromPriority(item);
+    closePanel();
+  };
+  const numEl = el.querySelector('.item-num');
+  if (numEl) numEl.onclick = () => openCategoryPanel(item);
+  return el;
+}
+
+/* ── Unprioritized panel (See details) ── */
+
+function openUnprioritizedPanel() {
+  panelMode = 'unprioritized';
+  renderBaseBody = renderUnprioritizedBody;
+  resetSearchInput();
+  renderBaseBody();
+  openPanel();
+}
+
+function renderUnprioritizedBody() {
+  const titleEl = document.getElementById('panel-title');
+  const countEl = document.getElementById('panel-count');
+  const bodyEl = document.getElementById('panel-body');
+
+  titleEl.textContent = 'Unprioritized Customer Feedback';
+  countEl.textContent = unprioritizedRecords.length + ' item'
+    + (unprioritizedRecords.length !== 1 ? 's' : '') + ' not yet prioritized';
+
+  bodyEl.innerHTML = '';
+
+  if (!unprioritizedRecords.length) {
+    bodyEl.innerHTML = '<p style="color:var(--text3);font-size:13px">All feedback has been prioritized.</p>';
+    return;
+  }
+
+  unprioritizedRecords.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = buildUnprioritizedCardHTML(r);
+    wireUnprioritizedCard(card, r);
+    bodyEl.appendChild(card);
+  });
+}
+
+/* ── Search panel ── */
+
+function openSearchPanel() {
+  panelMode = 'search';
+  renderBaseBody = renderSearchBody;
+  resetSearchInput();
+  renderBaseBody();
+  openPanel();
+  // Autofocus only on desktop — on mobile it pops the keyboard over the
+  // freshly opened drawer (and iOS zooms the page to the focused input)
+  if (!window.matchMedia('(max-width: 640px)').matches) {
+    setTimeout(() => {
+      const input = document.getElementById('search-input');
+      if (input) input.focus();
+    }, 200);
+  }
+}
+
+function renderSearchBody() {
+  const titleEl = document.getElementById('panel-title');
+  const countEl = document.getElementById('panel-count');
+  const bodyEl = document.getElementById('panel-body');
+
+  titleEl.textContent = 'Search issues';
+  countEl.textContent = 'Find any issue across every category';
+  bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
+  renderSearchResults('');
+}
+
+function resetSearchInput() {
+  const panelInput = document.getElementById('search-input');
+  if (panelInput) panelInput.value = '';
+  const toolbarInput = document.getElementById('toolbar-search-input');
+  if (toolbarInput) toolbarInput.value = '';
+}
+
+function searchableTextForItem(item) {
+  return [
+    item.id,
+    item.title,
+    item.s,
+    item.effort,
+    item.impact,
+    item.sig,
+    item.trust,
+    TIER[item.t] || '',
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+function searchableTextForUnprioritized(r) {
+  return [
+    r.subject,
+    r.request_description,
+    r.customer_name,
+    r.prospect_name,
+    expandCustomerName(r.customer_name || r.prospect_name || ''),
+    r.priority,
+    r.status,
+    ...(r.products || []),
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+function renderSearchResults(query) {
+  const bodyEl = document.getElementById('panel-body');
+  if (!bodyEl) return;
+  let resultsEl = document.getElementById('search-results');
+  if (!resultsEl) {
+    bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
+    resultsEl = document.getElementById('search-results');
+  }
+  const q = query.trim().toLowerCase();
+
+  // Respect the active category filter — show only that category + unprioritized
+  const categories = active ? SK.filter(s => s === active) : SK;
+
+  // Group prioritized items by category, in SK order
+  const groups = categories.map(s => ({
+    category: s,
+    color: SURF[s]?.c || '#888',
+    items: D
+      .filter(i => i.s === s)
+      .filter(i => !q || searchableTextForItem(i).includes(q))
+      .sort((a, b) => a.id - b.id),
+  }));
+
+  // Unprioritized group last
+  const unprioritizedMatches = unprioritizedRecords.filter(r =>
+    !q || searchableTextForUnprioritized(r).includes(q)
+  );
+
+  const totalMatches = groups.reduce((n, g) => n + g.items.length, 0) + unprioritizedMatches.length;
+
+  if (q) {
+    const countEl = document.getElementById('panel-count');
+    const titleEl = document.getElementById('panel-title');
+    if (countEl) countEl.textContent = totalMatches + ' match' + (totalMatches !== 1 ? 'es' : '') + ' for "' + query.trim() + '"';
+    if (titleEl) titleEl.textContent = 'Search results';
+  }
+
+  if (q && totalMatches === 0) {
+    resultsEl.innerHTML = '<div class="search-empty">No results found</div>';
+    return;
+  }
+
+  resultsEl.innerHTML = '';
+
+  groups.forEach(g => {
+    if (!g.items.length) return;
+    const header = document.createElement('div');
+    header.className = 'search-group-header';
+    header.innerHTML = `<span class="search-group-dot" style="background:${g.color}"></span>
+      <span class="search-group-label">${categoryLabel(g.category)}</span>
+      <span class="search-group-count">${g.items.length}</span>`;
+    resultsEl.appendChild(header);
+    g.items.forEach(item => {
+      resultsEl.appendChild(buildItemCard(item, g.color));
+    });
+  });
+
+  if (unprioritizedMatches.length) {
+    const header = document.createElement('div');
+    header.className = 'search-group-header';
+    header.innerHTML = `<span class="search-group-dot" style="background:var(--text3)"></span>
+      <span class="search-group-label">Unprioritized</span>
+      <span class="search-group-count">${unprioritizedMatches.length}</span>`;
+    resultsEl.appendChild(header);
+    unprioritizedMatches.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = buildUnprioritizedCardHTML(r);
+      wireUnprioritizedCard(card, r);
+      resultsEl.appendChild(card);
+    });
+  }
+}
+
+function buildUnprioritizedCardHTML(r) {
+  const who = expandCustomerName(r.customer_name || r.prospect_name || '');
+  const desc = expandAcronyms(r.request_description || r.subject || '');
+  const tags = [];
+  if (r.priority) tags.push(r.priority);
+  if (r.status) tags.push(r.status);
+  if (r.products && r.products.length) tags.push(...r.products);
+
+  const categoryOptions = SK
+    .map(s => `<option value="${s}">${categoryLabel(s)}</option>`)
+    .join('');
+
+  return `<div class="card-top">
+    <div class="item-num" style="background:var(--text3)">&ndash;</div>
+    <div style="flex:1;min-width:0">
+      <div class="item-title">${r.subject || 'Untitled'}</div>
+      <div class="tags">${tags.map(t => '<span class="tag">' + t + '</span>').join('')}</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div><div class="detail-label">Request</div><div class="detail-text">${desc}</div></div>
+    <div><div class="detail-label">Source</div><div class="detail-text">${who || 'No customer attributed'}</div></div>
+  </div>
+  <div class="promote-row">
+    <select class="promote-select" data-action="category">
+      <option value="" disabled selected>Make this a priority</option>
+      ${categoryOptions}
+    </select>
+    <span class="promote-confirm"></span>
+  </div>`;
+}
+
+function wireUnprioritizedCard(cardEl, record) {
+  const select = cardEl.querySelector('[data-action="category"]');
+  const confirm = cardEl.querySelector('.promote-confirm');
+
+  select.addEventListener('change', () => {
+    const category = select.value;
+    if (!category) return;
+    select.disabled = true;
+    confirm.textContent = 'Adding to ' + categoryLabel(category) + '...';
+    confirm.classList.add('visible');
+    promoteToPriority(record, category, cardEl);
+  });
+}
+
+function updateUnprioritizedCount() {
+  const n = unprioritizedRecords.length;
+  const countEl = document.getElementById('panel-count');
+  if (countEl) countEl.textContent = n + ' item' + (n !== 1 ? 's' : '') + ' not yet prioritized';
+  const upBtn = document.getElementById('unprioritized-btn');
+  if (upBtn) {
+    upBtn.textContent = 'Unprioritized (' + n + ')';
+    upBtn.style.display = n ? '' : 'none';
+  }
+}
+
+/* ── Promote / Remove ── */
+
+function inferScores(category) {
+  const peers = D.filter(i => i.s === category && !i.manual);
+  if (!peers.length) return { effort: 4.0, impact: 6.0 };
+  const avgEffort = peers.reduce((sum, p) => sum + (p.x / 10), 0) / peers.length;
+  const avgImpact = peers.reduce((sum, p) => sum + ((100 - p.y) / 10), 0) / peers.length;
+  const effort = Math.max(0.5, Math.min(9.5, avgEffort - 0.5 + (Math.random() * 1.0)));
+  const impact = Math.max(0.5, Math.min(9.5, avgImpact + 0.5 + (Math.random() * 1.0)));
+  return { effort: Math.round(effort * 10) / 10, impact: Math.round(impact * 10) / 10 };
+}
+
+function promoteToPriority(record, category, cardEl) {
+  const nextOrder = (D.length ? Math.max(...D.map(i => i.id)) : 0) + 1;
+  const { effort, impact } = inferScores(category);
+
+  const feedbackMap = {};
+  feedbackMap[record.notion_id] = [record];
+  const newItem = {
+    id: nextOrder,
+    s: category,
+    t: tierFromScores(effort, impact),
+    x: effort * 10,
+    y: 100 - (impact * 10),
+    title: record.subject || 'Untitled',
+    effort: effortLabel(effort),
+    impact: impactLabel(impact),
+    sig: buildSignal(feedbackMap, [record.notion_id]),
+    trust: polishGrammar(record.request_benefit || ''),
+    urgent: false,
+    manual: true,
+    _record: record,
+  };
+  D.push(newItem);
+
+  // Remove from unprioritized list
+  const idx = unprioritizedRecords.indexOf(record);
+  if (idx > -1) unprioritizedRecords.splice(idx, 1);
+
+  // Animate card out of panel
+  cardEl.style.transition = 'opacity .3s, transform .3s';
+  cardEl.style.opacity = '0';
+  cardEl.style.transform = 'translateX(20px)';
+  setTimeout(() => {
+    cardEl.remove();
+    updateUnprioritizedCount();
+  }, 300);
+
+  // Re-render dots and filters. Session-only — nothing persists across reload.
+  mkFilters(document.getElementById('hfilters'));
+  renderDots();
+}
+
+function removeFromPriority(item) {
+  const idx = D.indexOf(item);
+  if (idx > -1) D.splice(idx, 1);
+
+  // Return the record to the unprioritized list
+  if (item._record) unprioritizedRecords.push(item._record);
+  updateUnprioritizedCount();
+
+  mkFilters(document.getElementById('hfilters'));
+  renderDots();
+}
+
+/* ── Filters & interaction ── */
+
+// Surface values ARE the on-screen labels now, so no key->label mapping is needed.
+function categoryLabel(s) {
+  return s;
+}
+
+// Display text already uses the live vocabulary; no category relabeling needed.
+function relabelCategoriesInText(text) {
+  return text;
+}
+
+function mkFilters(el) {
+  el.innerHTML = '';
+  SK.forEach(s => {
+    const c = SURF[s].c;
+    const cnt = D.filter(i => i.s === s).length;
+    const btn = document.createElement('button');
+    btn.className = 'fbtn';
+    btn.dataset.s = s;
+    btn.textContent = categoryLabel(s) + ' (' + cnt + ')';
+    btn.style.cssText = 'color:' + c + ';border-color:' + c;
+    btn.onclick = () => {
+      if (active === s) {
+        closePanel();
+        return;
+      }
+      active = s;
+      updateFilterButtonStyles();
+      sync();
+      openCategoryListPanel(s);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function updateFilterButtonStyles() {
+  document.querySelectorAll('.fbtn[data-s]').forEach(b => {
+    const name = b.dataset.s;
+    const c = SURF[name]?.c;
+    if (!c) return;
+    if (active === name) {
+      b.style.background = c;
+      b.style.color = 'white';
+    } else {
+      b.style.background = 'transparent';
+      b.style.color = c;
+    }
+  });
+  const upBtn = document.getElementById('unprioritized-btn');
+  if (upBtn) upBtn.classList.toggle('fbtn-active', active === '__unprioritized__');
+}
+
+function sync() {
+  D.forEach(item => {
+    const d = document.getElementById('d' + item.id);
+    if (!d) return;
+    let show;
+    if (!active) show = true;
+    else if (active === '__unprioritized__') show = false;
+    else show = item.s === active;
+    d.style.opacity = show ? '1' : '0.09';
+    d.style.pointerEvents = show ? 'auto' : 'none';
+  });
+  const mf = document.getElementById('mod-footnotes');
+  if (mf) mf.style.opacity = active ? '0.35' : '1';
+}
+
+function resolveCollisions(items) {
+  // Dot is 28px physical. Convert to % of the actual plot dimensions —
+  // critical for mobile where the plot is ~360px wide (dot ≈ 8% wide).
+  const scatter = document.getElementById('scatter');
+  const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
+  const dotPx = 28;
+  const padding = 4; // breathing room between dots
+  const dotW = ((dotPx + padding) / Math.max(1, rect.width)) * 100;
+  const dotH = ((dotPx + padding) / Math.max(1, rect.height)) * 100;
+
+  // Work on copies of positions
+  const positions = items.map(item => ({ id: item.id, x: item.x, y: item.y }));
+
+  // Simple iterative nudge: push overlapping dots apart
+  for (let pass = 0; pass < 10; pass++) {
+    let moved = false;
+    for (let i = 0; i < positions.length; i++) {
+      for (let j = i + 1; j < positions.length; j++) {
+        const a = positions[i], b = positions[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        // Footprint-normalized distance: still decides "too close" and push strength.
+        const dist = Math.sqrt((dx / dotW) ** 2 + (dy / dotH) ** 2);
+        if (dist < 1.0) {
+          // Direction comes from the raw 0-100 dx/dy, so it does NOT depend on the
+          // live plot pixel size. Nearby dots separate along a stable axis instead of
+          // rotating as the window resizes. Exactly-coincident dots use a fixed axis.
+          const len = Math.sqrt(dx * dx + dy * dy);
+          const ux = len === 0 ? 1 : dx / len;
+          const uy = len === 0 ? 0 : dy / len;
+          const push = (1.0 - dist) * 0.55;
+          const step = push * Math.sqrt(dotW * dotH); // magnitude reflects dot footprint
+          b.x = Math.max(2, Math.min(98, b.x + ux * step));
+          b.y = Math.max(2, Math.min(98, b.y + uy * step));
+          a.x = Math.max(2, Math.min(98, a.x - ux * step));
+          a.y = Math.max(2, Math.min(98, a.y - uy * step));
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  // Map back
+  const posMap = {};
+  positions.forEach(p => { posMap[p.id] = { x: p.x, y: p.y }; });
+  return posMap;
+}
+
+function renderDots() {
+  const scatter = document.getElementById('scatter');
+  scatter.querySelectorAll('.dot').forEach(d => d.remove());
+  const maxId = D.length + 1;
+  const posMap = resolveCollisions(D);
+  D.forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (item.manual ? ' dot-manual' : '');
+    d.id = 'd' + item.id;
+    const c = SURF[item.s]?.c || '#888';
+    const pos = posMap[item.id] || { x: item.x, y: item.y };
+    if (item.manual) {
+      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y
+        + '%;background:transparent;border:2px dashed ' + c
+        + ';color:' + c
+        + ';z-index:' + (maxId - item.id);
+    } else {
+      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c
+        + ';z-index:' + (maxId - item.id)
+        + (item._recommended ? ';box-shadow:0 0 0 6px ' + c + '33' : '');
+    }
+    d.textContent = item.id;
+    d.dataset.title = item.title;
+    d.onclick = () => openCategoryPanel(item);
+    scatter.appendChild(d);
+  });
+}
+
+function buildUI() {
+  mkFilters(document.getElementById('hfilters'));
+  renderDots();
+}
+
+// Re-resolve collisions when the plot resizes (orientation change, etc.)
+let resizeRaf;
+window.addEventListener('resize', () => {
+  if (resizeRaf) cancelAnimationFrame(resizeRaf);
+  resizeRaf = requestAnimationFrame(() => {
+    if (D && D.length) renderDots();
+  });
+});
+
+/* ── Live date eyebrow ── */
+const eyebrow = document.getElementById('hero-eyebrow');
+if (eyebrow) {
+  const now = new Date();
+  const formatted = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  eyebrow.textContent = formatted + ' — Clustered by Atrium customer feedback';
+}
+
+/* ── Init ── */
+
+async function init() {
+  const [clusters, cascades] = await Promise.all([loadClusters(), loadCascades()]);
+
+  clusters.forEach(c => {
+    if (CATEGORY_MERGE[c.surface]) c.surface = CATEGORY_MERGE[c.surface];
+  });
+
+  const allNotionIds = [...new Set(clusters.flatMap(c => c.notion_ids || []))];
+  const feedbackMap = await loadFeedback(allNotionIds);
+  D = clusters.map(c => mapClusterToItem(c, feedbackMap));
+
+  const categoryNames = [...new Set(clusters.map(c => c.surface).filter(Boolean))];
+  SK = CATEGORY_ORDER.filter(s => categoryNames.includes(s));
+  categoryNames.forEach(s => { if (!SK.includes(s)) SK.push(s); });
+  SK.forEach((name, i) => {
+    SURF[name] = { c: categoryColor(name), brief: '', effort: '', order: i + 1 };
+  });
+
+  // Find the most strategically significant item
+  const alertEl = document.getElementById('alert-banner');
+  let topItem = D.find(i => i.urgent);
+  if (!topItem && D.length) {
+    topItem = D.reduce((best, item) => {
+      const itemValue = ((100 - item.y) / 10) / Math.max(0.5, item.x / 10);
+      const bestValue = ((100 - best.y) / 10) / Math.max(0.5, best.x / 10);
+      return itemValue > bestValue ? item : best;
+    });
+  }
+  if (alertEl && topItem) {
+    const c = SURF[topItem.s]?.c || '#D85A30';
+    alertEl.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px">${topItem.id}</div>
+      <div class="alert-body">
+        <div class="alert-eyebrow">Recommended Priority</div>
+        <div class="alert-title">${topItem.title}</div>
+        <div class="alert-desc">${topItem.trust || topItem.sig}</div>
+      </div>`;
+    alertEl.style.display = '';
+    alertEl.style.cursor = 'pointer';
+    alertEl.onclick = () => openCategoryPanel(topItem);
+    topItem._recommended = true;
+  } else if (alertEl) {
+    alertEl.style.display = 'none';
+  }
+
+  renderCascadesTable(cascades);
+
+  // Load unprioritized records into memory
+  const allFeedback = await loadAllFeedback();
+  const prioritizedSet = new Set(allNotionIds);
+  unprioritizedRecords = allFeedback.filter(r => !prioritizedSet.has(r.notion_id));
+
+  // Show the unprioritized button in the toolbar
+  const upBtn = document.getElementById('unprioritized-btn');
+  if (upBtn && unprioritizedRecords.length) {
+    upBtn.textContent = 'Unprioritized (' + unprioritizedRecords.length + ')';
+    upBtn.style.display = '';
+    upBtn.onclick = () => {
+      if (active === '__unprioritized__') {
+        closePanel();
+        return;
+      }
+      active = '__unprioritized__';
+      updateFilterButtonStyles();
+      sync();
+      openUnprioritizedPanel();
+    };
+  }
+
+  // Wire panel controls
+  document.getElementById('panel-close').addEventListener('click', closePanel);
+  document.getElementById('panel-overlay').addEventListener('click', closePanel);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closePanel();
+  });
+  const searchBtn = document.getElementById('search-btn');
+  if (searchBtn) searchBtn.addEventListener('click', openSearchPanel);
+
+  const panelInput = document.getElementById('search-input');
+  const toolbarInput = document.getElementById('toolbar-search-input');
+
+  const handleSearch = (q, sourceInput) => {
+    // Sync the other input
+    if (sourceInput !== panelInput && panelInput) panelInput.value = q;
+    if (sourceInput !== toolbarInput && toolbarInput) toolbarInput.value = q;
+    if (q.trim()) {
+      // If panel is closed, open it in search mode first
+      if (!document.getElementById('side-panel').classList.contains('open')) {
+        openSearchPanel();
+        // Re-sync the panel input after open (it may have been reset)
+        if (panelInput) panelInput.value = q;
+        if (toolbarInput) toolbarInput.value = q;
+      }
+      renderSearchResults(q);
+    } else if (renderBaseBody) {
+      renderBaseBody();
+    }
+  };
+
+  if (panelInput) {
+    panelInput.addEventListener('input', () => handleSearch(panelInput.value, panelInput));
+  }
+  if (toolbarInput) {
+    toolbarInput.addEventListener('input', () => handleSearch(toolbarInput.value, toolbarInput));
+    // On mobile the toolbar field acts as a button: cancel the focus at
+    // pointerdown (no keyboard, no iOS zoom) and just open the drawer
+    toolbarInput.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!document.getElementById('side-panel').classList.contains('open')) {
+        openSearchPanel();
+      }
+    });
+    // Keyboard/AT fallback: tabbing into the field still opens the panel
+    toolbarInput.addEventListener('focus', () => {
+      if (!document.getElementById('side-panel').classList.contains('open')) {
+        openSearchPanel();
+      }
+    });
+  }
+
+  buildUI();
+}
+
+init();

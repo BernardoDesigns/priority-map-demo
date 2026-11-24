@@ -1,0 +1,6 @@
+.vercel
+
+# Synthetic-data toolkit: keep the de-anonymization key and review file local-only.
+# The anonymized fixtures (seed/*.json data files) are safe to share/commit.
+seed/aliases.json
+seed/_unmapped.json

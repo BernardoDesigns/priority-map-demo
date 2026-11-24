@@ -1,0 +1,181 @@
+[
+  {
+    "display_title": "Speaker labels that survive crosstalk",
+    "surface": "Capture",
+    "wave": 1,
+    "effort_score": 3,
+    "impact_score": 8,
+    "rationale": "Six customers and two prospects flag the same failure: the moment people talk over each other, the transcript scrambles who said what. Cedarpoint's deal team calls it useless when six people are on a diligence call. Pemberton says accurate attribution is the line between a note-taker and a system of record, and won't sign without it. Small model fix, outsized trust payoff.",
+    "is_urgent": true,
+    "notion_ids": [
+      "1a3179f1687f1053f77531828f425a9f",
+      "0d59b6ebea52cdc01ece03e0996fd85a",
+      "b418809953997d5fbb9948d6fd031b5d",
+      "00379d0309d110a77fc2cf238648e1c2",
+      "819af9cc9c765b474e581c716346e053"
+    ],
+    "display_order": 1
+  },
+  {
+    "display_title": "Offline capture for spotty conference-room wifi",
+    "surface": "Capture",
+    "wave": 2,
+    "effort_score": 5,
+    "impact_score": 5,
+    "rationale": "Recordings cut out where the wifi does: warehouse floors, lab dead zones, on-site client visits with no guest network. Four accounts lose the back half of standups this way. Mid lift, steady demand, not a deal-maker on its own.",
+    "is_urgent": false,
+    "notion_ids": [
+      "264c45b2545e7e9b26dd79326214b34c",
+      "a7323c5351af8507cd3b5a21a343e13d",
+      "134bd1c66988f8784d614fed79e9351e",
+      "32ebbea0605076a205412eed39de8064"
+    ],
+    "display_order": 2
+  },
+  {
+    "display_title": "Search that understands \"that thing Dana said about pricing\"",
+    "surface": "Recall",
+    "wave": 1,
+    "effort_score": 6,
+    "impact_score": 8,
+    "rationale": "The most-requested Recall capability. Customers want natural-language search across months of calls, not keyword matching. Cedarpoint and Stillwater both want to pull every mention of a topic across an engagement or portfolio. High lift, but it's the feature that turns a recording archive into a reason to stay.",
+    "is_urgent": false,
+    "notion_ids": [
+      "1f90abbe7968234ea0c9302e130d1ba2",
+      "0a593d18fb48e1261e69ef8015985a05",
+      "4738ff6270be4cf8dce3b742767b14d3",
+      "c5838437d4f6f58c73e3c73ad62e2879",
+      "4392558dfb71cdfef31c46617a39827b"
+    ],
+    "display_order": 3
+  },
+  {
+    "display_title": "Retention controls per workspace",
+    "surface": "Recall",
+    "wave": 2,
+    "effort_score": 4,
+    "impact_score": 6,
+    "rationale": "Regulated and confidentiality-bound accounts need configurable auto-delete windows. Brightline and Lighthouse treat a retention schedule as a hard requirement, not a nice-to-have. Moderate lift, unlocks a class of buyer.",
+    "is_urgent": false,
+    "notion_ids": [
+      "6ccb9534929524c48252a23836824ed6",
+      "211102c2e15fcccda137024b0d01a50d",
+      "118b15bfbff275ed30293ab45f3cc7d3",
+      "595024241c33c47471a9f87c5e463adf"
+    ],
+    "display_order": 4
+  },
+  {
+    "display_title": "Action items that actually assign owners",
+    "surface": "Brief",
+    "wave": 1,
+    "effort_score": 3,
+    "impact_score": 7,
+    "rationale": "Today the brief lists tasks but not owners, so nothing gets routed. Foundry and Quillstone want owners and due dates auto-extracted and pushed to their tracker. Pemberton says owner assignment alone would replace their manual recap. Cheap to ship, immediately felt.",
+    "is_urgent": false,
+    "notion_ids": [
+      "9e13a7ee35b828d9767b6f25b870dd7c",
+      "027c88f376df4121d3b39c6c85eef451",
+      "77544d1a6e0f82079a5ef789336dd2cc",
+      "1d268e4c6952e8a3a3c8191a608dfa4e",
+      "3d0c1d6e4807c19b05e9b48beb0afaf9"
+    ],
+    "display_order": 5
+  },
+  {
+    "display_title": "Summary tone presets (exec vs engineering)",
+    "surface": "Brief",
+    "wave": 3,
+    "effort_score": 2,
+    "impact_score": 4,
+    "rationale": "Same call, two audiences: leadership wants a terse TL;DR, engineering wants the detail, client-facing recaps need a different voice than internal ones. Low effort, modest but real quality-of-life win.",
+    "is_urgent": false,
+    "notion_ids": [
+      "454429f82327240d78fd9d6ec78b542c",
+      "d6d70e935372e7abf2930b54acb4f25a",
+      "b7863eda4b805ba84a7d020e5923818b"
+    ],
+    "display_order": 6
+  },
+  {
+    "display_title": "Follow-up email drafts from the meeting",
+    "surface": "Brief",
+    "wave": 2,
+    "effort_score": 4,
+    "impact_score": 6,
+    "rationale": "Customers want a drafted follow-up email ready the second a call ends, in their own voice. Tessellate says post-call client drafts save close to an hour a day. Moderate lift, strong daily-habit pull.",
+    "is_urgent": false,
+    "notion_ids": [
+      "35e853bea4e6b3104fa59b545b2c2f03",
+      "3a2f5ac4a3f503691b8892fccd6d573c",
+      "d45ecaeaee51df3b95699f9391fbb5aa",
+      "27dc1b83506693107bee603d579ec22d"
+    ],
+    "display_order": 7
+  },
+  {
+    "display_title": "Two-way CRM sync for sales calls",
+    "surface": "Connect",
+    "wave": 1,
+    "effort_score": 7,
+    "impact_score": 8,
+    "rationale": "Every sales-led account wants call outcomes pushed to their CRM and deal context pulled into the brief. For Wexford and Granite it's a gating requirement before they'll roll out to reps. Big integration lift, but it's the wall between us and the whole sales-team segment.",
+    "is_urgent": false,
+    "notion_ids": [
+      "73c5b2090beb42b731ac76a03c5d793e",
+      "31cea245514e14e9ab36bf02e109b6eb",
+      "57c2a59e22c5268b87d9250ff1795728",
+      "6e7e728da9ef4f1ec7161173a31ed18b",
+      "b996ef1128114f362bc4b6f775e5e2b7"
+    ],
+    "display_order": 8
+  },
+  {
+    "display_title": "Calendar-aware auto-join",
+    "surface": "Connect",
+    "wave": 2,
+    "effort_score": 2,
+    "impact_score": 5,
+    "rationale": "People forget to add the note-taker. Accounts want it to auto-join from the calendar invite with no manual step. Low effort, removes the most common reason a meeting goes uncaptured.",
+    "is_urgent": false,
+    "notion_ids": [
+      "f9adf27a244d33c7c3d5f19c1af1ab94",
+      "1bb9d3a30837f58afeba9e910190a266",
+      "76cdb671350a611e235a85d249c2e3af"
+    ],
+    "display_order": 9
+  },
+  {
+    "display_title": "SSO and exportable audit trail for regulated buyers",
+    "surface": "Admin",
+    "wave": 1,
+    "effort_score": 8,
+    "impact_score": 9,
+    "rationale": "Every enterprise and regulated prospect stalls at security review. Brightline, Apex, and Lighthouse name SAML SSO and exportable audit logs as hard procurement gates. Not a delight feature, a deal-unlock, and the biggest single blocker on six-figure contracts.",
+    "is_urgent": true,
+    "notion_ids": [
+      "d25e8b83bb5beffa6a0b1fc3191efc8a",
+      "f18bef5d9640130091a0bcb965ba6751",
+      "4ed2d585fb1dec0dd76015ef33f0c39a",
+      "02807aedb1a0c0beed4e4569bf3aaf0f",
+      "8b7633f10aab73987b828c5e03f8f06a"
+    ],
+    "display_order": 10
+  },
+  {
+    "display_title": "Granular sharing, who sees which meetings",
+    "surface": "Admin",
+    "wave": 2,
+    "effort_score": 5,
+    "impact_score": 6,
+    "rationale": "Partner calls can't be visible to the whole org, clinical meetings can't sit next to admin ones, deal calls stay with the deal team. Several accounts want per-meeting visibility controls. Moderate lift, recurring ask from larger orgs.",
+    "is_urgent": false,
+    "notion_ids": [
+      "32d68758c295800b68b4b1b7e0a2e279",
+      "414de447085203c155280aa2b7fcb991",
+      "fbeb36bef8eea16cccfb4b29d42e2455",
+      "fbb646133f3f8192140df03d0823773b"
+    ],
+    "display_order": 11
+  }
+]
