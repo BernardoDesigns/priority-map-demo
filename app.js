@@ -265,16 +265,26 @@ function renderCascadesTable(rows) {
 
 /* ── Side panel (dual-mode) ── */
 
+// The page narrows while the side panel is open on desktop, so dots get
+// re-spaced once the slide finishes.
+let respaceTimer;
+function respaceAfterSlide() {
+  clearTimeout(respaceTimer);
+  respaceTimer = setTimeout(repositionDots, 380);
+}
+
 function openPanel() {
   document.getElementById('side-panel').classList.add('open');
   document.getElementById('panel-overlay').classList.add('open');
   document.body.classList.add('panel-open');
+  respaceAfterSlide();
 }
 
 function closePanel() {
   document.getElementById('side-panel').classList.remove('open');
   document.getElementById('panel-overlay').classList.remove('open');
   document.body.classList.remove('panel-open');
+  respaceAfterSlide();
   document.querySelectorAll('.dot-selected').forEach(d => {
     d.classList.remove('dot-selected');
     d.style.boxShadow = '';
@@ -398,6 +408,7 @@ function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
   const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
+  const recTag = item._recommended ? '<span class="tag tag-recommended">recommended priority</span>' : '';
   const accountsTag = item.accounts
     ? '<span class="tag">' + item.accounts + ' account' + (item.accounts !== 1 ? 's' : '') + ' asking</span>'
     : '';
@@ -411,6 +422,7 @@ function buildItemCard(item, c) {
     <div style="flex:1;min-width:0">
       <div class="item-title">${item.title}</div>
       <div class="tags">
+        ${recTag}
         ${manualTag}
         ${accountsTag}
         <span class="tag">${TIER[item.t] || '—'}</span>
@@ -811,54 +823,67 @@ function dotSize(item) {
   return Math.round(DOT_MIN + t * (DOT_MAX - DOT_MIN));
 }
 
+// Push dots apart until none overlap. Works in real pixels so the gap holds
+// at any plot size (desktop, narrowed by the side panel, or phone). Each dot
+// keeps a clear ring around it; the recommended dot gets extra room for its glow.
+const DOT_GAP = 8;
+const GLOW = 6;
 function resolveCollisions(items) {
-  // Dot is 28px physical. Convert to % of the actual plot dimensions —
-  // critical for mobile where the plot is ~360px wide (dot ≈ 8% wide).
   const scatter = document.getElementById('scatter');
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
-  const padding = 4; // breathing room between dots
+  const W = Math.max(1, rect.width), H = Math.max(1, rect.height);
 
-  // Work on copies of positions
-  const positions = items.map(item => ({ id: item.id, x: item.x, y: item.y, px: dotSize(item) }));
+  const pts = items.map((item, i) => {
+    const r = dotSize(item) / 2 + (item._recommended ? GLOW : 0);
+    return { id: item.id, x: item.x / 100 * W, y: item.y / 100 * H, r, i };
+  });
+  const clamp = p => {
+    p.x = Math.max(p.r + 2, Math.min(W - p.r - 2, p.x));
+    p.y = Math.max(p.r + 2, Math.min(H - p.r - 2, p.y));
+  };
+  pts.forEach(clamp);
 
-  // Simple iterative nudge: push overlapping dots apart
-  for (let pass = 0; pass < 10; pass++) {
+  for (let pass = 0; pass < 300; pass++) {
     let moved = false;
-    for (let i = 0; i < positions.length; i++) {
-      for (let j = i + 1; j < positions.length; j++) {
-        const a = positions[i], b = positions[j];
-        // Pair footprint: average of the two diameters, so big dots claim more room
-        const pairPx = (a.px + b.px) / 2 + padding;
-        const dotW = (pairPx / Math.max(1, rect.width)) * 100;
-        const dotH = (pairPx / Math.max(1, rect.height)) * 100;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        // Footprint-normalized distance: still decides "too close" and push strength.
-        const dist = Math.sqrt((dx / dotW) ** 2 + (dy / dotH) ** 2);
-        if (dist < 1.0) {
-          // Direction comes from the raw 0-100 dx/dy, so it does NOT depend on the
-          // live plot pixel size. Nearby dots separate along a stable axis instead of
-          // rotating as the window resizes. Exactly-coincident dots use a fixed axis.
-          const len = Math.sqrt(dx * dx + dy * dy);
-          const ux = len === 0 ? 1 : dx / len;
-          const uy = len === 0 ? 0 : dy / len;
-          const push = (1.0 - dist) * 0.55;
-          const step = push * Math.sqrt(dotW * dotH); // magnitude reflects dot footprint
-          b.x = Math.max(2, Math.min(98, b.x + ux * step));
-          b.y = Math.max(2, Math.min(98, b.y + uy * step));
-          a.x = Math.max(2, Math.min(98, a.x - ux * step));
-          a.y = Math.max(2, Math.min(98, a.y - uy * step));
-          moved = true;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j];
+        const minD = a.r + b.r + DOT_GAP;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        if (d >= minD) continue;
+        if (d < 0.01) {
+          // Exactly stacked: separate along a fixed, index-based angle so the
+          // result is the same on every load
+          const ang = (a.i * 2.399963) % (Math.PI * 2);
+          dx = Math.cos(ang); dy = Math.sin(ang); d = 1;
         }
+        const push = (minD - d) / 2 + 0.5;
+        const ux = dx / d, uy = dy / d;
+        a.x -= ux * push; a.y -= uy * push;
+        b.x += ux * push; b.y += uy * push;
+        clamp(a); clamp(b);
+        moved = true;
       }
     }
     if (!moved) break;
   }
 
-  // Map back
   const posMap = {};
-  positions.forEach(p => { posMap[p.id] = { x: p.x, y: p.y }; });
+  pts.forEach(p => { posMap[p.id] = { x: p.x / W * 100, y: p.y / H * 100 }; });
   return posMap;
+}
+
+// Move existing dots to fresh collision-free positions without rebuilding
+// them, so selection, dimming and glow states survive a resize.
+function repositionDots() {
+  if (!D || !D.length) return;
+  const posMap = resolveCollisions(D);
+  D.forEach(item => {
+    const d = document.getElementById('d' + item.id);
+    const pos = posMap[item.id];
+    if (d && pos) { d.style.left = pos.x + '%'; d.style.top = pos.y + '%'; }
+  });
 }
 
 function renderDots() {
@@ -907,7 +932,7 @@ let resizeRaf;
 window.addEventListener('resize', () => {
   if (resizeRaf) cancelAnimationFrame(resizeRaf);
   resizeRaf = requestAnimationFrame(() => {
-    if (D && D.length) renderDots();
+    repositionDots();
   });
 });
 
@@ -959,7 +984,7 @@ async function init() {
       </div>`;
     alertEl.style.display = '';
     alertEl.style.cursor = 'pointer';
-    alertEl.onclick = () => openCategoryPanel(topItem);
+    alertEl.onclick = () => focusRecommended({ openPanelOnMobile: true });
     topItem._recommended = true;
   } else if (alertEl) {
     alertEl.style.display = 'none';
@@ -1041,6 +1066,20 @@ async function init() {
   }
 
   buildUI();
+
+  // First load: show the recommendation without a single click. Its surface
+  // pill is filled, the other surfaces dim, and on desktop the card is open.
+  focusRecommended({ openPanelOnMobile: false });
+}
+
+function focusRecommended({ openPanelOnMobile }) {
+  const top = D.find(i => i._recommended);
+  if (!top) return;
+  active = top.s;
+  updateFilterButtonStyles();
+  sync();
+  const desktop = window.matchMedia('(min-width: 1024px)').matches;
+  if (desktop || openPanelOnMobile) openCategoryPanel(top);
 }
 
 init();

@@ -115,12 +115,17 @@ body {
   max-width: 920px;
   margin: 0 auto;
   padding: 36px 28px 96px;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+  transition: margin .35s cubic-bezier(.4, 0, .2, 1), max-width .35s cubic-bezier(.4, 0, .2, 1);
 }
 
+/* Desktop with the panel open: the page shares the screen with the 520px
+   panel instead of sliding under it. It stays centered in the space left
+   over and narrows when there isn't room (e.g. 1280px laptops). */
 @media (min-width: 1024px) {
   body.panel-open .main {
-    transform: translateX(-260px);
+    max-width: min(920px, calc(100vw - 520px));
+    margin-left: max(0px, calc((100vw - 520px - 920px) / 2));
+    margin-right: 520px;
   }
 }
 
@@ -342,6 +347,15 @@ body {
 }
 
 .item-num:hover { transform: scale(1.15) }
+
+.tag.tag-recommended {
+  border-color: #B07A2E;
+  color: #D9A441;
+}
+
+@media (prefers-color-scheme: light) {
+  .tag.tag-recommended { color: #8A5A14 }
+}
 
 .item-num-empty {
   background: transparent;

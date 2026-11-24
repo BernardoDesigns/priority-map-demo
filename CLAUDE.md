@@ -19,5 +19,8 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Dots carry no numbers or codes. Names show on hover and in the card.
+- Dots never overlap: the collision pass works in pixels and keeps an 8px gap (plus room for the recommended dot's glow) at every width.
+- First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
+- With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."
