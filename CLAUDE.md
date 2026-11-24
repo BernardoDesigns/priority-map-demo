@@ -19,9 +19,10 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Dots carry no numbers or codes. Names show on hover and in the card.
-- Dots never overlap: the collision pass works in pixels and keeps an 8px gap (plus room for the recommended dot's glow) at every width.
+- Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus ring) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
+- The banner follows selection: it shows the recommended priority by default, switches to "Selected cluster" (with a "Back to the recommendation" link) when any cluster is selected, and returns to the recommendation when the panel closes. Every way of selecting a cluster goes through `selectCluster()`.
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
 - Urgent is a **visible PM override**, never hidden: amber flag on the dot (and in the legend), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."

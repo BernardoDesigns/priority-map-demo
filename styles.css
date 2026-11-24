@@ -288,7 +288,10 @@ body {
   letter-spacing: 0;
   padding: 6px 10px;
   border-radius: 6px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 240px;
+  white-space: normal;
+  text-align: left;
   pointer-events: none;
   opacity: 0;
   transition: opacity .12s ease;
@@ -1115,4 +1118,55 @@ html, body { overflow-x: clip }
 
 @media (max-width: 580px) {
   .alert-override { flex-direction: column; gap: 6px }
+}
+
+/* ── Tooltip placement ──
+   Set per dot from its position (see resolveCollisions in app.js) so the
+   hover label never leaves the chart: below for dots near the top, pinned to
+   the left or right edge for dots near the sides. */
+.dot.tip-left::after { left: 0; transform: scale(calc(1 / 1.3)); transform-origin: bottom left }
+.dot.tip-right::after { left: auto; right: 0; transform: scale(calc(1 / 1.3)); transform-origin: bottom right }
+.dot.tip-below::after { bottom: auto; top: calc(100% + 10px); transform-origin: top center }
+.dot.tip-below.tip-left::after { transform-origin: top left }
+.dot.tip-below.tip-right::after { transform-origin: top right }
+.dot.tip-below::before {
+  bottom: auto;
+  top: calc(100% + 4px);
+  border-top-color: transparent;
+  border-bottom-color: var(--tooltip-bg);
+}
+.dot.tip-left::before { left: 50% }
+
+/* ── Banner: selected-cluster state ── */
+.alert-eyebrow-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.alert-back {
+  flex-shrink: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text2);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.alert-back:hover { color: var(--text) }
+
+.alert-banner { transition: border-color .2s }
+
+.override-pill-quiet {
+  color: var(--text2);
+  border-color: var(--border-md);
+}
+
+@media (prefers-color-scheme: light) {
+  .override-pill-quiet { color: var(--text2); border-color: var(--border-md) }
 }

@@ -306,12 +306,14 @@ function closePanel() {
   }
   panelMode = null;
   renderBaseBody = null;
+  renderBanner(D.find(i => i._recommended));
 }
 
 /* ── Category detail panel (dot click) ── */
 
 function openCategoryPanel(selectedItem) {
   panelMode = 'category';
+  renderBanner(selectedItem);
   const category = selectedItem.s;
   const c = SURF[category]?.c || '#888';
 
@@ -451,7 +453,7 @@ function buildItemCard(item, c) {
     closePanel();
   };
   const numEl = el.querySelector('.item-num');
-  if (numEl) numEl.onclick = () => openCategoryPanel(item);
+  if (numEl) numEl.onclick = () => selectCluster(item);
   return el;
 }
 
@@ -836,18 +838,26 @@ function dotSize(item) {
 // keeps a clear ring around it; the recommended dot gets extra room for its glow.
 const DOT_GAP = 8;
 const GLOW = 6;
+const EDGE = 6;        // breathing room between any dot state and the chart border
+const STATE_SCALE = 1.3; // matches .dot:hover / .dot-selected in styles.css
 function resolveCollisions(items) {
   const scatter = document.getElementById('scatter');
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
   const W = Math.max(1, rect.width), H = Math.max(1, rect.height);
 
+  // r: resting radius (plus glow for the recommended dot).
+  // big: the largest the dot ever gets, when hovered or selected (scaled 1.3x
+  // with a 6px ring). Edges are kept clear of `big`, so no state of any dot
+  // can spill past the chart's border.
   const pts = items.map((item, i) => {
-    const r = dotSize(item) / 2 + (item._recommended ? GLOW : 0);
-    return { id: item.id, x: item.x / 100 * W, y: item.y / 100 * H, r, i };
+    const half = dotSize(item) / 2;
+    const r = half + (item._recommended ? GLOW : 0);
+    const big = (half + GLOW) * STATE_SCALE;
+    return { id: item.id, x: item.x / 100 * W, y: item.y / 100 * H, r, big, i };
   });
   const clamp = p => {
-    p.x = Math.max(p.r + 2, Math.min(W - p.r - 2, p.x));
-    p.y = Math.max(p.r + 2, Math.min(H - p.r - 2, p.y));
+    p.x = Math.max(p.big + EDGE, Math.min(W - p.big - EDGE, p.x));
+    p.y = Math.max(p.big + EDGE, Math.min(H - p.big - EDGE, p.y));
   };
   pts.forEach(clamp);
 
@@ -856,7 +866,9 @@ function resolveCollisions(items) {
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const a = pts[i], b = pts[j];
-        const minD = a.r + b.r + DOT_GAP;
+        // Only one dot is ever selected at a time, so each pair needs room for
+        // one of them at full size next to the other at rest.
+        const minD = Math.max(a.big + b.r, a.r + b.big, a.r + b.r + DOT_GAP);
         let dx = b.x - a.x, dy = b.y - a.y;
         let d = Math.hypot(dx, dy);
         if (d >= minD) continue;
@@ -877,8 +889,15 @@ function resolveCollisions(items) {
     if (!moved) break;
   }
 
+  // Tooltip placement: flip below near the top, pin to an edge near the sides,
+  // so the hover label stays inside the chart too.
   const posMap = {};
-  pts.forEach(p => { posMap[p.id] = { x: p.x / W * 100, y: p.y / H * 100 }; });
+  pts.forEach(p => {
+    posMap[p.id] = {
+      x: p.x / W * 100, y: p.y / H * 100,
+      tip: (p.y < 70 ? 'tip-below' : '') + (p.x < 150 ? ' tip-left' : p.x > W - 150 ? ' tip-right' : ''),
+    };
+  });
   return posMap;
 }
 
@@ -890,7 +909,11 @@ function repositionDots() {
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
     const pos = posMap[item.id];
-    if (d && pos) { d.style.left = pos.x + '%'; d.style.top = pos.y + '%'; }
+    if (d && pos) {
+      d.style.left = pos.x + '%'; d.style.top = pos.y + '%';
+      d.classList.remove('tip-below', 'tip-left', 'tip-right');
+      pos.tip.split(' ').filter(Boolean).forEach(t => d.classList.add(t));
+    }
   });
 }
 
@@ -900,7 +923,7 @@ function renderDots() {
   const posMap = resolveCollisions(D);
   D.forEach(item => {
     const d = document.createElement('div');
-    d.className = 'dot' + (item.manual ? ' dot-manual' : '');
+    d.className = 'dot' + (item.manual ? ' dot-manual' : '') + (posMap[item.id]?.tip ? ' ' + posMap[item.id].tip.trim() : '');
     d.id = 'd' + item.id;
     const c = SURF[item.s]?.c || '#888';
     const pos = posMap[item.id] || { x: item.x, y: item.y };
@@ -929,9 +952,9 @@ function renderDots() {
     d.setAttribute('role', 'button');
     d.setAttribute('tabindex', '0');
     d.setAttribute('aria-label', d.dataset.title);
-    d.onclick = () => openCategoryPanel(item);
+    d.onclick = () => selectCluster(item);
     d.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCategoryPanel(item); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCluster(item); }
     };
     scatter.appendChild(d);
   });
@@ -991,33 +1014,9 @@ async function init() {
   let topItem = urgentItems.length ? bestOf(urgentItems) : (D.length ? bestOf(D) : null);
   // What the map alone would pick. When an override beats it, the banner says so.
   const mapPick = D.length ? bestOf(D) : null;
-  if (alertEl && topItem) {
-    const c = SURF[topItem.s]?.c || '#D85A30';
-    alertEl.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
-      <div class="alert-body">
-        <div class="alert-eyebrow">Recommended Priority</div>
-        <div class="alert-title">${topItem.title}</div>
-        <div class="alert-desc">${topItem.trust || topItem.sig}</div>
-        ${topItem.urgent && mapPick && mapPick !== topItem ? `<div class="alert-override">
-          <span class="override-pill">${topItem.urgentBy} override</span>
-          <span>The map's own pick is <button type="button" class="override-link" id="map-pick-link">${mapPick.title}</button>, the best impact for the effort. ${topItem.urgentReason}</span>
-        </div>` : ''}
-      </div>`;
-    const pickLink = document.getElementById('map-pick-link');
-    if (pickLink) pickLink.onclick = e => {
-      e.stopPropagation();
-      active = mapPick.s;
-      updateFilterButtonStyles();
-      sync();
-      openCategoryPanel(mapPick);
-    };
-    alertEl.style.display = '';
-    alertEl.style.cursor = 'pointer';
-    alertEl.onclick = () => focusRecommended({ openPanelOnMobile: true });
-    topItem._recommended = true;
-  } else if (alertEl) {
-    alertEl.style.display = 'none';
-  }
+  MAP_PICK = mapPick;
+  if (topItem) topItem._recommended = true;
+  if (!alertEl || !topItem) { if (alertEl) alertEl.style.display = 'none'; }
 
   renderCascadesTable(cascades);
 
@@ -1104,11 +1103,83 @@ async function init() {
 function focusRecommended({ openPanelOnMobile }) {
   const top = D.find(i => i._recommended);
   if (!top) return;
-  active = top.s;
+  const desktop = window.matchMedia('(min-width: 1024px)').matches;
+  if (desktop || openPanelOnMobile) {
+    selectCluster(top);
+  } else {
+    active = top.s;
+    updateFilterButtonStyles();
+    sync();
+    renderBanner(top);
+  }
+}
+
+// One way in for "look at this cluster": fill its surface pill, dim the rest,
+// open its card, and put it in the banner.
+function selectCluster(item) {
+  active = item.s;
   updateFilterButtonStyles();
   sync();
-  const desktop = window.matchMedia('(min-width: 1024px)').matches;
-  if (desktop || openPanelOnMobile) openCategoryPanel(top);
+  openCategoryPanel(item);
+}
+
+/* ── Banner ──
+ * Shows the recommended priority by default, and whatever cluster is
+ * selected while one is. Closing the panel brings the recommendation back.
+ */
+let MAP_PICK = null;
+let bannerItem = null;
+
+function renderBanner(item) {
+  const el = document.getElementById('alert-banner');
+  if (!el || !item) return;
+  bannerItem = item;
+  const rec = D.find(i => i._recommended);
+  const isRec = item === rec;
+  const c = SURF[item.s]?.c || '#D85A30';
+  const n = item.accounts || 0;
+
+  let note = '';
+  if (isRec && item.urgent && MAP_PICK && MAP_PICK !== item) {
+    note = `<div class="alert-override">
+      <span class="override-pill">${item.urgentBy} override</span>
+      <span>The map's own pick is <button type="button" class="override-link" data-go="map">${MAP_PICK.title}</button>, the best impact for the effort. ${item.urgentReason}</span>
+    </div>`;
+  } else if (!isRec && item.urgent) {
+    note = `<div class="alert-override">
+      <span class="override-pill">${item.urgentBy} override</span>
+      <span>${item.urgentReason}</span>
+    </div>`;
+  } else if (!isRec && item === MAP_PICK && rec) {
+    note = `<div class="alert-override alert-note">
+      <span class="override-pill override-pill-quiet">Map's pick</span>
+      <span>The best impact for the effort on the map. A PM override puts <button type="button" class="override-link" data-go="rec">${rec.title}</button> ahead of it.</span>
+    </div>`;
+  }
+
+  el.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
+    <div class="alert-body">
+      <div class="alert-eyebrow-row">
+        <div class="alert-eyebrow">${isRec ? 'Recommended priority' : 'Selected cluster'}${n ? ' · ' + n + ' account' + (n !== 1 ? 's' : '') + ' asking' : ''}</div>
+        ${isRec ? '' : '<button type="button" class="alert-back" data-go="rec">Back to the recommendation</button>'}
+      </div>
+      <div class="alert-title">${item.title}</div>
+      <div class="alert-desc">${item.trust || item.sig}</div>
+      ${note}
+    </div>`;
+  el.style.display = '';
+  el.style.cursor = 'pointer';
+  el.style.borderColor = isRec ? '' : c;
+  el.classList.toggle('alert-selected', !isRec);
+
+  el.querySelectorAll('[data-go]').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      if (b.dataset.go === 'map') selectCluster(MAP_PICK);
+      else focusRecommended({ openPanelOnMobile: true });
+    };
+  });
+  el.onclick = () => (bannerItem === rec ? focusRecommended({ openPanelOnMobile: true }) : selectCluster(bannerItem));
 }
 
 init();
