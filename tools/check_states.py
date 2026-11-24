@@ -1,0 +1,48 @@
+import sys, pathlib, mimetypes, asyncio
+from playwright.async_api import async_playwright
+ROOT=pathlib.Path(sys.argv[1]); OUT=pathlib.Path(sys.argv[2])
+MEASURE="""async () => {
+  const plot=document.getElementById('scatter').getBoundingClientRect();
+  const res=[]; 
+  for (const item of D) {
+    selectCluster(item);
+    await new Promise(r=>setTimeout(r,450));
+    const d=document.getElementById('d'+item.id), r=d.getBoundingClientRect();
+    const pr=document.getElementById('scatter').getBoundingClientRect();
+    const ring=6*1.3;
+    const out=Math.min(r.left-ring-pr.left, pr.right-(r.right+ring), r.top-ring-pr.top, pr.bottom-(r.bottom+ring));
+    const banner=document.querySelector('.alert-title').textContent;
+    const eyebrow=document.querySelector('.alert-eyebrow').textContent;
+    res.push([item.title.slice(0,22), Math.round(out*10)/10, banner===item.title, eyebrow.slice(0,22)]);
+  }
+  closePanel(); await new Promise(r=>setTimeout(r,450));
+  res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30)]);
+  return res;
+}"""
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch()
+    for w,h in [(1440,900),(1280,800),(1024,768),(390,844)]:
+      pg=await b.new_page(viewport={'width':w,'height':h},color_scheme='dark')
+      errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+      async def hd(route):
+        path=route.request.url.split('demo.local',1)[1].split('?')[0]
+        if path in('','/'):path='/index.html'
+        f=ROOT/path.lstrip('/')
+        await (route.fulfill(body=f.read_bytes(),content_type=mimetypes.guess_type(str(f))[0] or 'text/plain') if f.exists() else route.fulfill(status=404,body=''))
+      await pg.route('http://demo.local/**',hd); await pg.goto('http://demo.local/'); await pg.wait_for_timeout(1500)
+      res=await pg.evaluate(MEASURE)
+      worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
+      print(w,'min clearance px:',worst,'| banner follows selection:',allmatch,'|',res[-1],errs)
+      if w==1440:
+        await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
+        await pg.screenshot(path=str(OUT/'selected_top.png'))
+        await pg.evaluate("closePanel()"); await pg.wait_for_timeout(500)
+        for name,cond in [('tip_top',"Action Items"),('tip_right',"SSO and"),('tip_left',"Calendar")]:
+          el=await pg.evaluate_handle(f"document.getElementById('d'+D.find(i=>i.title.startsWith('{cond}')).id)")
+          await el.hover(); await pg.wait_for_timeout(300)
+          box=await pg.evaluate("(()=>{const r=document.getElementById('scatter').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
+          await pg.screenshot(path=str(OUT/f'{name}.png'),clip={'x':box[0]-30,'y':box[1]-30,'width':box[2]+60,'height':box[3]+60})
+      await pg.close()
+    await b.close()
+asyncio.run(main())
