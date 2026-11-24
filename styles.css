@@ -1029,3 +1029,90 @@ html, body { overflow-x: clip }
   .dot::after,
   .dot::before { display: none }
 }
+
+/* ── PM override ──
+   An urgent flag is a person overruling the map. It's shown, never hidden:
+   a small amber flag on the dot, a tag and a reason on the card, and a line
+   in the banner naming what the map would have picked instead. */
+.dot-flag {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #D9A441;
+  border: 2px solid var(--bg);
+  pointer-events: none;
+}
+
+.tag.tag-override {
+  border-color: #D9A441;
+  border-style: dashed;
+  color: #D9A441;
+}
+
+.override-block {
+  border-left: 2px solid #D9A441;
+  border-radius: 0;
+  padding-left: 12px;
+}
+
+.alert-override {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-md);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.override-pill {
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #D9A441;
+  border: 1px dashed #D9A441;
+  border-radius: 100px;
+  padding: 2px 8px;
+}
+
+.override-link {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.legend-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-flag::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #D9A441;
+}
+
+@media (prefers-color-scheme: light) {
+  .tag.tag-override, .override-pill { color: #8A5A14; border-color: #B07A2E }
+  .dot-flag, .legend-flag::before { background: #B07A2E }
+  .override-block { border-left-color: #B07A2E }
+}
+
+@media (max-width: 580px) {
+  .alert-override { flex-direction: column; gap: 6px }
+}

@@ -14,7 +14,9 @@
       "00379d0309d110a77fc2cf238648e1c2",
       "819af9cc9c765b474e581c716346e053"
     ],
-    "display_order": 1
+    "display_order": 1,
+    "urgent_set_by": "PM",
+    "urgent_reason": "Pemberton evaluated three tools and won't standardize on one that can't keep attribution straight under crosstalk. Brightline's compliance notes depend on it too."
   },
   {
     "display_title": "Offline capture for spotty conference-room wifi",
@@ -160,7 +162,9 @@
       "02807aedb1a0c0beed4e4569bf3aaf0f",
       "8b7633f10aab73987b828c5e03f8f06a"
     ],
-    "display_order": 10
+    "display_order": 10,
+    "urgent_set_by": "PM",
+    "urgent_reason": "Lighthouse and Apex both have security reviews stalled on SSO and audit export. Nothing else moves those deals."
   },
   {
     "display_title": "Granular sharing, who sees which meetings",

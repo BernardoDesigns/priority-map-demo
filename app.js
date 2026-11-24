@@ -242,6 +242,8 @@ function mapClusterToItem(row, feedbackMap) {
     sig: relabelCategoriesInText(buildSignal(feedbackMap, row.notion_ids)),
     trust: relabelCategoriesInText(polishGrammar(row.rationale || '')),
     urgent: row.is_urgent || false,
+    urgentBy: row.urgent_set_by || 'PM',
+    urgentReason: row.urgent_reason || '',
     accounts: countAccounts(feedbackMap, row.notion_ids),
   };
 }
@@ -409,6 +411,10 @@ function buildItemCard(item, c) {
   el.className = 'card' + (item.manual ? ' card-manual' : '');
   const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
   const recTag = item._recommended ? '<span class="tag tag-recommended">recommended priority</span>' : '';
+  const overrideTag = item.urgent ? '<span class="tag tag-override">' + item.urgentBy + ' override</span>' : '';
+  const overrideBlock = item.urgent && item.urgentReason
+    ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' moved this up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
+    : '';
   const accountsTag = item.accounts
     ? '<span class="tag">' + item.accounts + ' account' + (item.accounts !== 1 ? 's' : '') + ' asking</span>'
     : '';
@@ -423,6 +429,7 @@ function buildItemCard(item, c) {
       <div class="item-title">${item.title}</div>
       <div class="tags">
         ${recTag}
+        ${overrideTag}
         ${manualTag}
         ${accountsTag}
         <span class="tag">${TIER[item.t] || '—'}</span>
@@ -434,6 +441,7 @@ function buildItemCard(item, c) {
     ${removeBtn}
   </div>
   <div class="card-body">
+    ${overrideBlock}
     <div><div class="detail-label">Why this matters</div><div class="detail-text">${item.trust}</div></div>
     <div><div class="detail-label">Customer signal</div><div class="detail-text">${item.sig}</div></div>
   </div>`;
@@ -910,7 +918,14 @@ function renderDots() {
     d.style.width = size + 'px';
     d.style.height = size + 'px';
     const n = item.accounts || 0;
-    d.dataset.title = item.title + (n ? '  ·  ' + n + ' account' + (n !== 1 ? 's' : '') : '');
+    d.dataset.title = item.title + (n ? '  ·  ' + n + ' account' + (n !== 1 ? 's' : '') : '')
+      + (item.urgent ? '  ·  ' + item.urgentBy + ' override' : '');
+    if (item.urgent) {
+      const flag = document.createElement('span');
+      flag.className = 'dot-flag';
+      flag.setAttribute('aria-hidden', 'true');
+      d.appendChild(flag);
+    }
     d.setAttribute('role', 'button');
     d.setAttribute('tabindex', '0');
     d.setAttribute('aria-label', d.dataset.title);
@@ -974,6 +989,8 @@ async function init() {
   const bestOf = items => items.reduce((best, item) => (value(item) > value(best) ? item : best));
   const urgentItems = D.filter(i => i.urgent);
   let topItem = urgentItems.length ? bestOf(urgentItems) : (D.length ? bestOf(D) : null);
+  // What the map alone would pick. When an override beats it, the banner says so.
+  const mapPick = D.length ? bestOf(D) : null;
   if (alertEl && topItem) {
     const c = SURF[topItem.s]?.c || '#D85A30';
     alertEl.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
@@ -981,7 +998,19 @@ async function init() {
         <div class="alert-eyebrow">Recommended Priority</div>
         <div class="alert-title">${topItem.title}</div>
         <div class="alert-desc">${topItem.trust || topItem.sig}</div>
+        ${topItem.urgent && mapPick && mapPick !== topItem ? `<div class="alert-override">
+          <span class="override-pill">${topItem.urgentBy} override</span>
+          <span>The map's own pick is <button type="button" class="override-link" id="map-pick-link">${mapPick.title}</button>, the best impact for the effort. ${topItem.urgentReason}</span>
+        </div>` : ''}
       </div>`;
+    const pickLink = document.getElementById('map-pick-link');
+    if (pickLink) pickLink.onclick = e => {
+      e.stopPropagation();
+      active = mapPick.s;
+      updateFilterButtonStyles();
+      sync();
+      openCategoryPanel(mapPick);
+    };
     alertEl.style.display = '';
     alertEl.style.cursor = 'pointer';
     alertEl.onclick = () => focusRecommended({ openPanelOnMobile: true });
