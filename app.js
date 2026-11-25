@@ -202,9 +202,9 @@ const accountsAsking = n => countCopy(n, { many: 'accounts asking', one: '1 acco
 // `open` is what still counts. `list` is what the section shows, including the
 // quiet done line each decided card leaves behind.
 const TRIAGE_SECTIONS = {
-  needs: { label: 'Needs a human', open: openNeeds, list: () => TRIAGE.needs,
+  needs: { label: 'Needs a Human', open: openNeeds, list: () => TRIAGE.needs,
     copy: { many: "requests need a person's call", one: "One request left that needs a person's call", zero: 'Nothing is waiting on a person' } },
-  themes: { label: 'Emerging themes', open: openThemes, list: () => TRIAGE.themes,
+  themes: { label: 'Emerging Themes', open: openThemes, list: () => TRIAGE.themes,
     copy: { many: 'themes no cluster covers yet', one: 'One theme no cluster covers yet', zero: 'Every theme is on the map' } },
   other: { label: 'Other', open: openOther,
     list: () => TRIAGE.needs.filter(r => r.decision?.type === 'separate' || r.decision?.prev).concat(TRIAGE.other),
@@ -231,19 +231,19 @@ function buildSignal(feedbackMap, notionIds) {
   return parts.join(' <span style="opacity:.3">&middot;</span> ') || 'Customer feedback pending sync.';
 }
 
-// Title Case for cluster titles. Preserves tokens that already carry uppercase
+// Title Case for every header and label; only descriptions and paragraphs stay
+// in sentence case. Hyphenated and slashed words get each part capped. Preserves tokens that already carry uppercase
 // (acronyms like X, AI, UX) and keeps minor words lowercase unless first/last.
 const TITLE_MINOR = new Set(['a','an','and','as','at','but','by','for','if','in','of','on','or','the','to','v','vs','via','with','per','nor']);
 function toTitleCase(text) {
   const words = text.split(/(\s+)/); // keep whitespace tokens
   const lastIdx = words.length - 1;
-  return words.map((w, i) => {
-    if (!w.trim()) return w;                      // whitespace
-    if (/[A-Z]/.test(w)) return w;                // already-cased token (AI, UX, X)
-    const lower = w.toLowerCase();
-    if (i !== 0 && i !== lastIdx && TITLE_MINOR.has(lower)) return lower;
-    return w.replace(/[a-z]/, l => l.toUpperCase()); // first letter, past any opening parenthesis
-  }).join('');
+  return words.map((w, i) => w.split(/([-\/])/).map((part, k, parts) => {
+    if (/[A-Z]/.test(part)) return part;          // already-cased token (AI, UX, X)
+    const inner = parts.length > 1 ? k > 0 && k < parts.length - 1 : i > 0 && i < lastIdx;
+    if (inner && TITLE_MINOR.has(part)) return part;
+    return part.replace(/[a-z]/, l => l.toUpperCase()); // first letter, past any opening parenthesis
+  }).join('')).join('');
 }
 
 // Unique accounts (customers or prospects) behind a set of feedback records.
@@ -291,7 +291,7 @@ function renderCascadesTable(rows) {
   const tbody = document.querySelector('#mod-footnotes .fn-table tbody');
   if (!tbody) return;
   tbody.innerHTML = rows.map(r => `<tr>
-    <td>${relabelCategoriesInText(r.component || r.component_name || '')}</td>
+    <td>${toTitleCase(relabelCategoriesInText(r.component || r.component_name || ''))}</td>
     <td>${r.source_items || r.source_item_ids || ''}</td>
     <td>${relabelCategoriesInText(r.cascade_description || r.description || '')}</td>
   </tr>`).join('');
@@ -416,7 +416,7 @@ function renderCategoryBody(selectedItem) {
   if (siblings.length) {
     const divider = document.createElement('div');
     divider.className = 'panel-divider-labeled';
-    divider.innerHTML = '<span class="panel-divider-label">Other items on this surface</span><div class="panel-divider"></div>';
+    divider.innerHTML = '<span class="panel-divider-label">Other Items on This Surface</span><div class="panel-divider"></div>';
     bodyEl.appendChild(divider);
   }
 
@@ -446,13 +446,13 @@ function buildScoreHTML(item) {
   const rows = item.bars.map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
-      value = accountSplit(item.nids);
+      value = toTitleCase(accountSplit(item.nids));
       if (item.parts?.accounts) fraction = Math.min(1, b.fraction * item.accounts / item.parts.accounts);
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     }
     return `<div class="score-row">
-      <div class="score-head"><span>${b.label}</span><span class="detail-strong">${value}</span></div>
+      <div class="score-head"><span>${toTitleCase(b.label)}</span><span class="detail-strong">${value}</span></div>
       <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
     </div>`;
   }).join('');
@@ -485,7 +485,7 @@ function themeSummary(theme) {
 function buildImpactHTML(item) {
   const summary = joinSentences(item.trust, fitReason(item.bars));
   return `<div>
-    <div class="impact-heading">Potential impact: ${item.impactScore.toFixed(1)} out of 10</div>
+    <div class="impact-heading">Potential Impact: ${item.impactScore.toFixed(1)} out of 10</div>
     ${summary ? `<div class="detail-text">${summary}</div>` : ''}
     ${buildScoreHTML(item)}
   </div>`;
@@ -519,10 +519,10 @@ function buildAIMatchesHTML(item) {
     groups.get(key).accounts.add(expandCustomerName(m.account));
   });
   const rows = [...groups.values()].map(m => `<div class="ai-match">
-    <div class="ai-match-head"><span class="tag tag-ai">AI-matched</span><span><span class="suggest-title">${m.subject}</span> · ${m.confidence.toFixed(2)} · ${m.confidence_word}</span></div>
+    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · ${m.confidence.toFixed(2)} · ${toTitleCase(m.confidence_word)}</span></div>
     <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
   </div>`).join('');
-  const label = countCopy(item.aiMatches.length, { many: 'requests matched by AI, confirmed in review', one: 'One request matched by AI, confirmed in review', zero: '' });
+  const label = countCopy(item.aiMatches.length, { many: 'Requests Matched by AI, Confirmed in Review', one: 'One Request Matched by AI, Confirmed in Review', zero: '' });
   return `<div><div class="detail-label">${label}</div>${rows}</div>`;
 }
 
@@ -537,18 +537,18 @@ function buildTags(labels) {
   return labels.filter(Boolean).filter(l => {
     const key = String(l).toLowerCase();
     return !seen.has(key) && seen.add(key);
-  }).map(l => '<span class="tag">' + l + '</span>').join('');
+  }).map(l => '<span class="tag">' + toTitleCase(String(l)) + '</span>').join('');
 }
 
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
-  const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
-  const recTag = item._recommended ? '<span class="tag tag-recommended">recommended priority</span>' : '';
+  const manualTag = item.manual ? '<span class="tag tag-manual">Estimated, Needs Review</span>' : '';
+  const recTag = item._recommended ? '<span class="tag tag-recommended">Recommended Priority</span>' : '';
   const overrideTag = item.urgent ? '<span class="tag tag-override">' + priorityLabel(item) + '</span>' : '';
   const statusTags = recTag + overrideTag + manualTag;
   const overrideBlock = item.urgent && item.urgentReason
-    ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' moved this up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
+    ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' Moved This Up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
     : '';
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
@@ -662,18 +662,18 @@ function openMissionPanel() {
 
 function renderMissionBody() {
   const { name, one_liner, mission, primary_customer: customer, pillars, weighting: w } = COMPANY;
-  document.getElementById('panel-title').textContent = name + "'s mission";
+  document.getElementById('panel-title').textContent = name + "'s Mission";
   document.getElementById('panel-count').textContent = one_liner;
   const card = inner => '<div class="card"><div class="card-body">' + inner + '</div></div>';
   const block = (label, inner) => '<div><div class="detail-label">' + label + '</div>' + inner + '</div>';
   document.getElementById('panel-body').innerHTML =
     card(block('Mission', '<div class="item-title">' + mission + '</div>')
-      + block('How it counts', '<div class="detail-text">Impact is ' + Math.round(w.mission_fit * 100) + '% mission fit and '
+      + block('How It Counts', '<div class="detail-text">Impact is ' + Math.round(w.mission_fit * 100) + '% mission fit and '
         + Math.round(w.demand * 100) + '% customer demand. Leadership owns the mission and the weights. The AI applies them and gives a reason on every score.</div>'))
-    + card(block('Primary customer', '<div class="detail-text">' + customer.segment + '</div>')
-      + block('Who signs', '<div class="detail-text">' + customer.economic_buyer + '</div>'))
-    + card(block('Three pillars', pillars.map(p =>
-        '<div class="pillar"><div class="item-title">' + p.name + '</div><div class="detail-text">' + p.description + '</div></div>').join('')));
+    + card(block('Primary Customer', '<div class="detail-text">' + customer.segment + '</div>')
+      + block('Who Signs', '<div class="detail-text">' + customer.economic_buyer + '</div>'))
+    + card(block('Three Pillars', pillars.map(p =>
+        '<div class="pillar"><div class="item-title">' + toTitleCase(p.name) + '</div><div class="detail-text">' + p.description + '</div></div>').join('')));
 }
 
 /* ── Search panel ── */
@@ -699,7 +699,7 @@ function renderSearchBody() {
   const countEl = document.getElementById('panel-count');
   const bodyEl = document.getElementById('panel-body');
 
-  titleEl.textContent = 'Search issues';
+  titleEl.textContent = 'Search Issues';
   countEl.textContent = 'Clusters and triage, every surface';
   bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
   renderSearchResults('');
@@ -775,7 +775,7 @@ function renderSearchResults(query) {
     const countEl = document.getElementById('panel-count');
     const titleEl = document.getElementById('panel-title');
     if (countEl) countEl.textContent = totalMatches + ' match' + (totalMatches !== 1 ? 'es' : '') + ' for "' + query.trim() + '"';
-    if (titleEl) titleEl.textContent = 'Search results';
+    if (titleEl) titleEl.textContent = 'Search Results';
   }
 
   if (q && totalMatches === 0) {
@@ -822,8 +822,8 @@ function buildTriageCard(r, section) {
 }
 
 const REASON_LABEL = {
-  'model and reviewer disagree': 'Why the reviewer disagreed',
-  'reviewer unsure': "Why it's unsure",
+  'model and reviewer disagree': 'Why the Reviewer Disagreed',
+  'reviewer unsure': "Why It's Unsure",
 };
 
 function buildUnprioritizedCardHTML(r, section) {
@@ -837,7 +837,7 @@ function buildUnprioritizedCardHTML(r, section) {
   if (isTheme) {
     const fit = r.impact_bars?.[0];
     blocks.push(['', joinSentences(themeSummary(r), fitReason(r.impact_bars))]);
-    if (fit) blocks.push(['Mission fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>']);
+    if (fit) blocks.push(['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>']);
     blocks.push(['Customer Signals · ' + r.notion_ids.length, buildSignal(FEEDBACK, r.notion_ids)]);
   } else {
     if (section === 'needs' && r.reason) blocks.push([REASON_LABEL[r.why] || 'Reason', r.reason]);
@@ -846,20 +846,20 @@ function buildUnprioritizedCardHTML(r, section) {
 
   let actions;
   if (isTheme) {
-    actions = '<button type="button" class="fbtn fbtn-go" data-action="promote-theme">Promote to the map</button>';
+    actions = '<button type="button" class="fbtn fbtn-go" data-action="promote-theme">Promote to the Map</button>';
   } else if (section === 'needs') {
     actions = r.suggestions.map(x => {
       const item = D.find(i => i.id === x.cluster);
       if (!item) return '';
       return `<div class="suggest-row">
         <span class="search-group-dot" style="background:${SURF[item.s]?.c || '#888'}"></span>
-        <div class="suggest-text"><span class="suggest-title">${item.title}</span> · ${x.confidence.toFixed(2)} · ${x.confidence_word}</div>
+        <div class="suggest-text"><span class="suggest-title">${item.title}</span> · ${x.confidence.toFixed(2)} · ${toTitleCase(x.confidence_word)}</div>
         <button type="button" class="fbtn fbtn-go" data-action="accept" data-cluster="${x.cluster}" aria-label="Accept into ${item.title}">Accept</button>
       </div>`;
-    }).join('') + '<button type="button" class="fbtn fbtn-section" data-action="separate">Keep separate</button>';
+    }).join('') + '<button type="button" class="fbtn fbtn-section" data-action="separate">Keep Separate</button>';
   } else {
-    actions = `<select class="promote-select" data-action="category" aria-label="Make this a priority">
-      <option value="" disabled selected>Make this a priority</option>
+    actions = `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
+      <option value="" disabled selected>Make This a Priority</option>
       ${SK.map(s => `<option value="${s}">${categoryLabel(s)}</option>`).join('')}
     </select>`;
   }
@@ -867,7 +867,7 @@ function buildUnprioritizedCardHTML(r, section) {
   return `<div class="card-top">
     <div class="item-num item-num-empty" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
-      <div class="item-title">${r.title || r.subject || 'Untitled'}</div>
+      <div class="item-title">${toTitleCase(r.title || r.subject || 'Untitled')}</div>
       <div class="tags">${buildTags(tags)}</div>
     </div>
   </div>
@@ -877,9 +877,9 @@ function buildUnprioritizedCardHTML(r, section) {
   <div class="promote-row${section === 'needs' ? ' promote-row-stack' : ''}">${actions}</div>`;
 }
 
-// "9/10 · A record you can defend", or a plain statement when it serves no pillar.
+// "9/10 · A Record You Can Defend", or a plain statement when it serves no pillar.
 function fitValue(bar, fit) {
-  return fit && fit.pillar === 'none' ? bar.value + ' · serves no pillar' : bar.value;
+  return toTitleCase(fit && fit.pillar === 'none' ? bar.value + ' · serves no pillar' : bar.value);
 }
 
 function buildDecisionHTML(r) {
@@ -897,8 +897,8 @@ function buildDecisionHTML(r) {
     text = "Kept separate. It's in Other now.";
   }
   return `<span class="search-group-dot" style="background:${c || 'var(--text3)'}"></span>
-    <div class="done-text"><span class="suggest-title">${r.title || r.subject}</span><br>${text}</div>
-    <button type="button" class="remove-btn" data-action="undo" aria-label="Undo for ${r.title || r.subject}">Undo</button>`;
+    <div class="done-text"><span class="suggest-title">${toTitleCase(r.title || r.subject)}</span><br>${text}</div>
+    <button type="button" class="remove-btn" data-action="undo" aria-label="Undo for ${toTitleCase(r.title || r.subject)}">Undo</button>`;
 }
 
 function wireUnprioritizedCard(cardEl, r) {
@@ -1126,7 +1126,7 @@ function paintDot(d, item) {
   d.style.height = size + 'px';
   d.style.zIndex = 100 - size;
   const n = item.accounts || 0;
-  d.dataset.title = item.title + (n ? '  ·  ' + n + ' account' + (n !== 1 ? 's' : '') : '')
+  d.dataset.title = item.title + (n ? '  ·  ' + n + ' Account' + (n !== 1 ? 's' : '') : '')
     + (item.urgent ? '  ·  ' + priorityLabel(item) : '');
   d.setAttribute('aria-label', d.dataset.title);
 }
@@ -1447,7 +1447,7 @@ function renderBanner() {
 
   el.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
     <div class="alert-body">
-      <div class="alert-eyebrow">Recommended priority${rec.accounts ? ' · ' + accountsAsking(rec.accounts) : ''}</div>
+      <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>
       <div class="alert-desc">${rec.trust || rec.sig}</div>
       ${note}
