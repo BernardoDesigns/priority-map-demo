@@ -962,8 +962,8 @@ body {
 }
 
 /* Already decided: reads as a record, not a request for attention */
-.card-decided { background: transparent }
-.card-decided .item-title { color: var(--text2) }
+.card-omitted { background: transparent }
+.card-omitted .item-title { color: var(--text2) }
 
 .account-list { list-style: none }
 
@@ -974,7 +974,10 @@ body {
 
 .fbtn-section:hover { color: var(--text); background: var(--raised) }
 
-.fbtn-section[aria-pressed="true"] {
+/* The active section is filled in every state. Hover changes nothing, and the
+   keyboard ring sits outside the fill. */
+.fbtn-section[aria-pressed="true"],
+.fbtn-section[aria-pressed="true"]:is(:hover, :focus, :focus-visible, :active) {
   color: var(--bg);
   background: var(--text);
   border-color: var(--text);
@@ -1000,16 +1003,6 @@ body {
 
 .detail-strong { color: var(--text); font-weight: 500 }
 
-.promote-row.promote-row-stack { flex-wrap: wrap }
-
-.suggest-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.suggest-text,
 .done-text {
   flex: 1;
   min-width: 0;
@@ -1229,9 +1222,9 @@ body {
   .panel-body .promote-select { min-height: 44px }
 
   .card-done .remove-btn,
-  .card-decided .remove-btn { position: relative }
+  .card-omitted .remove-btn { position: relative }
   .card-done .remove-btn::after,
-  .card-decided .remove-btn::after { content: ''; position: absolute; inset: -14px -10px }
+  .card-omitted .remove-btn::after { content: ''; position: absolute; inset: -14px -10px }
 
 }
 
