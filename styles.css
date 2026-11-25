@@ -11,6 +11,7 @@
   --text2: #A5A39D;
   --text3: #959590;
   --title-accent: #1D9E75;
+  --recommended: var(--title-accent);
   /* Score bars: one cool-to-hot scale, away from every surface color */
   --score-cool: #646D98;
   --score-warm: #DB857C;
@@ -33,6 +34,7 @@
     --text: #1A1918;
     --text2: #6A6866;
     --text3: #4d4d4d;
+    --recommended: #0F6E50;
     --score-cool: #56658C;
     --score-warm: #C0605F;
     --score-hot: #D63A18;
@@ -329,12 +331,8 @@ body {
 .item-num:hover { transform: scale(1.15) }
 
 .tag.tag-recommended {
-  border-color: #B07A2E;
-  color: #D9A441;
-}
-
-@media (prefers-color-scheme: light) {
-  .tag.tag-recommended { color: #8A5A14 }
+  border-color: var(--recommended);
+  color: var(--recommended);
 }
 
 .item-num-empty {
@@ -522,7 +520,7 @@ body {
 /* ── Alert banner ── */
 .alert-banner {
   background: var(--raised);
-  border: 1.5px solid #B07A2E;
+  border: 1.5px solid var(--recommended);
   border-radius: var(--r);
   padding: 16px 20px;
   margin-bottom: 28px;
@@ -541,7 +539,7 @@ body {
   justify-content: center;
   flex-shrink: 0;
   margin-top: 1px;
-  box-shadow: rgba(29,158,117,0.2) 0px 0px 0px 5px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--recommended) 35%, transparent);
   color: white;
   font-family: 'DM Mono', monospace;
   font-size: 12px;

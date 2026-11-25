@@ -1407,7 +1407,7 @@ function renderBanner() {
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  el.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
+  el.innerHTML = `<div class="alert-icon" style="background:${c}" aria-hidden="true"></div>
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>
