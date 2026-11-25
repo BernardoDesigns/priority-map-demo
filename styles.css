@@ -825,6 +825,8 @@ body {
   line-height: 1.5;
 }
 
+.impact-heading + .detail-text { margin-top: 4px }
+
 .impact-split {
   font-size: 12px;
   color: var(--text3);
@@ -843,6 +845,7 @@ body {
   color: var(--text2);
 }
 
+.score-head > :first-child { flex-shrink: 0 }
 .score-head .detail-strong { text-align: right }
 
 .score-track {

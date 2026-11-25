@@ -28,7 +28,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Impact = 55% mission fit + 45% demand. Mission fit is scored against Atrium's profile in `data/company.json` (mission, enterprise regulated customer, three pillars, not-our-focus). Leadership owns the profile and weights; the AI applies them, with a reason on every score.
 - Dots carry no numbers or codes. Names show on hover and in the card.
-- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no date in the eyebrow. The PM Priority key is the only key, and it sits in the pill row. The mission isn't called out under the title: "Atrium's mission" is a quiet link in the footer note that opens the mission panel.
+- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no eyebrow above the title. The PM Priority key is the only key, and it sits in the pill row. The mission isn't called out under the title: the footer note says "Clustered from Atrium customer feedback and scoped against the company's mission," and "the company's mission" is the link that opens the mission panel.
 - Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus the 6px ring and halo) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
@@ -37,7 +37,11 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Clicking empty space on the chart while a cluster is selected closes the panel, same as closing it by hand. Clicking a dot selects it, dimmed dots included.
 - Filled surface pills keep white text with a subtle text shadow. Surface colors don't change.
 - Score bars never take a surface color. Every fill shows one cool-to-hot gradient (`--score-cool`, `--score-warm`, `--score-hot`) mapped across the full track, so only a long bar reaches the hot end.
-- Every card shows each tag once (`buildTags()`).
+- Cluster card header is the title plus only the status tags that apply: recommended priority, PM Priority, "estimated, needs review." None apply, the title stands alone. No accounts, tier, effort, impact or quadrant tags.
+- Cluster card body leads with "Potential impact: X out of 10" (one decimal, after the PM's reason when there is one), a quiet "55% mission fit, 45% demand," the summary, then the five score bars. The score appears once. A single promoted request has no bars, so it skips the split line.
+- Customer Signals is an accordion, closed by default, with the request count in its header. AI-matched records live inside it with their marker, confidence and reason. Triage theme cards show the same signals open, since they're the evidence for promoting.
+- No source chips on cards. Effort isn't shown on cards: it comes from the engineering estimate, positions the dots and feeds the recommendation.
+- Triage cards show each tag once (`buildTags()`).
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
 - Urgent is a **visible PM Priority**, never hidden: title-green flag on the dot (`--pm-priority`, no amber) and a "PM Priority" key in the surface pill row, right after Triage, a "PM Priority" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the PM Priority beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "estimated, needs review."
@@ -55,7 +59,7 @@ Find things here instead of reading the whole file. Function names, not line num
 | Selection | `selectCluster()` (only entry point), `focusRecommended()`, `paintSelection()` (ring, glow, banner dim), global `selected` | Dots |
 | Banner | `renderBanner()`, `MAP_PICK` | Alert banner, Banner: dimmed, PM Priority |
 | Mission | `openMissionPanel()`, `renderMissionBody()`; footer link `#mission-link` | Mission |
-| Score sources | `buildScoreHTML()`, `buildSourcesHTML()`, `buildAIMatchesHTML()` | Score sources |
+| Card impact + signals | `buildImpactHTML()`, `buildScoreHTML()`, `buildSignalsHTML()`, `buildAIMatchesHTML()` | Impact and score bars, Customer Signals |
 | Panel shell | `openPanel()`, `closePanel()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-body` | Side panel |
 | Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
 | Unprioritized (becomes Triage) | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `buildUnprioritizedCardHTML()`, `wireUnprioritizedCard()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Promote action |
@@ -64,7 +68,7 @@ Find things here instead of reading the whole file. Function names, not line num
 
 ## Reuse, don't rebuild
 
-The triage queue and score sources extend v1 pieces. One card builder, one promote flow, each taught to do more. No near-copies.
+The triage queue and score bars extend v1 pieces. One card builder, one promote flow, each taught to do more. No near-copies.
 
 | New | Extend this | New code |
 |---|---|---|
@@ -73,7 +77,7 @@ The triage queue and score sources extend v1 pieces. One card builder, one promo
 | "Triage (n)" | `updateUnprioritizedCount()` | n = `counts.needs_human` minus accepted/kept |
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
 | Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
-| Score bars + chips | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first, with its `reason`), chips from `sources`, "AI-matched" from `ai_matches` |
-| Mission link | Footer note | "Atrium's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
+| Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first, with its `reason`), "AI-matched" from `ai_matches` inside Customer Signals |
+| Mission link | Footer note | "the company's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
 
-Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry `sources` and enriched `ai_matches`. Don't edit the pipeline during UI work.
+Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry enriched `ai_matches` (and `sources`, which the card no longer shows). Don't edit the pipeline during UI work.
