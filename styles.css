@@ -311,6 +311,14 @@ body {
   opacity: 1;
 }
 
+/* Dimmed: another surface, or triage, has the map. Still selectable, so it lights
+   up under the pointer (or keyboard focus) with its label, like any other dot. */
+.dot-dim { opacity: .09 }
+.dot-dim:focus-visible { opacity: 1 }
+@media (hover: hover) {
+  .dot-dim:hover { opacity: 1 }
+}
+
 .dot-active {
   animation: dot-pulse 1.2s ease-in-out 2;
 }

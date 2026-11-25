@@ -1,17 +1,17 @@
 import sys, pathlib, mimetypes, asyncio, itertools, math
 from playwright.async_api import async_playwright
 ROOT=pathlib.Path(sys.argv[1]); OUT=pathlib.Path(sys.argv[2])
-JS="""(()=>{const ds=[...document.querySelectorAll('.dot')].map(d=>{const r=d.getBoundingClientRect();return {t:d.dataset.title.slice(0,24),x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2,op:d.style.opacity,rec:d.style.boxShadow!==''}});
+JS="""(()=>{const ds=[...document.querySelectorAll('.dot')].map(d=>{const r=d.getBoundingClientRect();return {t:d.dataset.title.slice(0,24),x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2,dim:d.classList.contains('dot-dim'),rec:d.style.boxShadow!==''}});
 let worst=1e9,pair=null;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const a=ds[i],b=ds[j];const g=Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r;if(g<worst){worst=g;pair=[a.t,b.t]}}
 const pill=[...document.querySelectorAll('.fbtn-filled')].map(b=>b.dataset.s);
 const main=document.querySelector('.main').getBoundingClientRect();
-return {minGap:Math.round(worst*10)/10,pair,activePill:pill,panelOpen:document.getElementById('side-panel').classList.contains('open'),dimmed:ds.filter(d=>d.op==='0.09').length,mainLeft:Math.round(main.left),mainRight:Math.round(main.right),scrollW:document.documentElement.scrollWidth}})()"""
+return {minGap:Math.round(worst*10)/10,pair,activePill:pill,panelOpen:document.getElementById('side-panel').classList.contains('open'),dimmed:ds.filter(d=>d.dim).length,mainLeft:Math.round(main.left),mainRight:Math.round(main.right),scrollW:document.documentElement.scrollWidth}})()"""
 # The state on first load, and again after anything closes: nothing open or selected,
 # the recommendation's two dots wearing the halo and no ring, every other dot plain, its surface filled and the rest dimmed.
 REST="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),halo=e=>e.classList.contains('dot-halo')&&!e.classList.contains('dot-ring')&&/6px/.test(s(e));
 return {nothingOpen:!document.getElementById('side-panel').classList.contains('open')&&!selected&&!document.querySelector('.dot-selected'),
 bannerDotHalo:halo(bd),matrixDotHalo:halo(md)&&s(md)===s(bd),othersPlain:D.every(i=>i===rec||s(document.getElementById('d'+i.id))==='none'),bannerFull:!b.classList.contains('alert-dim')&&getComputedStyle(b).opacity==='1',
-onlyItsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>(document.getElementById('d'+i.id).style.opacity==='1')===(i.s===rec.s))}})()"""
+onlyItsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>document.getElementById('d'+i.id).classList.contains('dot-dim')===(i.s!==rec.s))}})()"""
 # The recommendation selected: its card open, the same ring and halo on the banner, the matrix and the card.
 OPEN="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),card=document.querySelector('#panel-body .card');
 return {cardOpen:document.getElementById('side-panel').classList.contains('open')&&card.querySelector('.item-title').textContent===rec.title,

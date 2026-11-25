@@ -1101,8 +1101,7 @@ function sync() {
     // Triage dims the map, except what this session's decisions have touched
     else if (active === '__unprioritized__') show = item.manual || item.joined.length > 0;
     else show = item.s === active;
-    d.style.opacity = show ? '1' : '0.09';
-    d.style.pointerEvents = show ? 'auto' : 'none';
+    d.classList.toggle('dot-dim', !show);
   });
   const mf = document.getElementById('mod-footnotes');
   if (mf) mf.style.opacity = active ? '0.35' : '1';
@@ -1414,16 +1413,10 @@ async function init() {
     });
   }
 
-  // Empty space on the chart closes the open card. Dimmed dots let clicks
-  // through, so a click that lands on one selects it instead, card open or not.
+  // Empty space on the chart closes the open card. Dots handle their own
+  // clicks, dimmed or not.
   document.getElementById('scatter').addEventListener('click', e => {
-    if (e.target.closest('.dot') || (panelMode && !selected)) return;
-    const hit = D.find(item => {
-      const r = document.getElementById('d' + item.id)?.getBoundingClientRect();
-      return r && Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2;
-    });
-    if (hit) selectCluster(hit);
-    else if (selected) closePanel();
+    if (selected && !e.target.closest('.dot')) closePanel();
   });
 
   buildUI();

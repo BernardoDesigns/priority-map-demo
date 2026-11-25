@@ -24,6 +24,24 @@ MEASURE="""async () => {
   res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30), 'dimmed: '+el.classList.contains('alert-dim'), 'ringed: '+el.querySelector('.alert-icon').classList.contains('dot-ring')]);
   return res;
 }"""
+# Every dimmed dot, with nothing open, with each surface's pill filled, and in triage:
+# it lights up with its label under the pointer, and a real click selects it.
+async def dimmed(pg,w):
+  bad=[]; n=0
+  modes=[('rest',"closePanel()")]
+  if w>=1024: modes+=[(s,f"closePanel();setSurface(null);document.querySelector('.fbtn[data-s={s}]').click()") for s in await pg.evaluate("SK")]+[('triage',"closePanel();document.getElementById('unprioritized-btn').click()")]
+  for name,js in modes:
+    await pg.evaluate(js); await pg.wait_for_timeout(800)
+    for i in await pg.evaluate("[...document.querySelectorAll('.dot-dim')].map(d=>+d.id.slice(1))"):
+      await pg.evaluate(js); await pg.wait_for_timeout(700); n+=1
+      x,y=await pg.evaluate(f"(()=>{{const e=document.getElementById('d{i}');e.scrollIntoView({{block:'center'}});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()")
+      await pg.mouse.move(5,5); await pg.mouse.move(x,y); await pg.wait_for_timeout(350)
+      lit=await pg.evaluate(f"(()=>{{const e=document.getElementById('d{i}');return [getComputedStyle(e).opacity,getComputedStyle(e).cursor,getComputedStyle(e.querySelector('.dot-label')).opacity].join()}})()")
+      await pg.mouse.click(x,y); await pg.wait_for_timeout(120)
+      sel=await pg.evaluate("selected&&selected.id")
+      if lit!='1,pointer,1' or sel!=i: bad.append((name,i,lit,sel))
+  await pg.mouse.move(5,5); await pg.evaluate("closePanel()"); await pg.wait_for_timeout(500)
+  return f'{n} dimmed hovers and clicks: '+('True' if not bad else 'FAIL '+str(bad[:6]))
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -39,6 +57,7 @@ async def main():
       res=await pg.evaluate(MEASURE)
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
       print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
+      print(w,await dimmed(pg,w),errs)
       if w==1440:
         await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT/'selected_top.png'))
