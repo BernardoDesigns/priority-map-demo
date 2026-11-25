@@ -556,6 +556,15 @@ function buildAIMatchesHTML(item) {
   return `<div><div class="detail-label">${label}</div>${rows}</div>`;
 }
 
+// Plain tags, each label once per card no matter what the data repeats.
+function buildTags(labels) {
+  const seen = new Set();
+  return labels.filter(Boolean).filter(l => {
+    const key = String(l).toLowerCase();
+    return !seen.has(key) && seen.add(key);
+  }).map(l => '<span class="tag">' + l + '</span>').join('');
+}
+
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
@@ -564,9 +573,6 @@ function buildItemCard(item, c) {
   const overrideTag = item.urgent ? '<span class="tag tag-override">' + item.urgentBy + ' override</span>' : '';
   const overrideBlock = item.urgent && item.urgentReason
     ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' moved this up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
-    : '';
-  const accountsTag = item.accounts
-    ? '<span class="tag">' + item.accounts + ' account' + (item.accounts !== 1 ? 's' : '') + ' asking</span>'
     : '';
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
@@ -581,11 +587,8 @@ function buildItemCard(item, c) {
         ${recTag}
         ${overrideTag}
         ${manualTag}
-        ${accountsTag}
-        <span class="tag">${TIER[item.t] || '—'}</span>
-        <span class="tag">effort: ${item.effort}</span>
-        <span class="tag">impact: ${item.impact}</span>
-        <span class="tag">${quadrant(item.x, item.y)}</span>
+        ${buildTags([item.accounts && accountsAsking(item.accounts), TIER[item.t] || '—',
+          'effort: ' + item.effort, 'impact: ' + item.impact, quadrant(item.x, item.y)])}
       </div>
     </div>
     ${removeBtn}
@@ -894,7 +897,7 @@ function buildUnprioritizedCardHTML(r, section) {
     <div class="item-num item-num-empty" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${r.title || r.subject || 'Untitled'}</div>
-      <div class="tags">${tags.filter(Boolean).map(t => '<span class="tag">' + t + '</span>').join('')}</div>
+      <div class="tags">${buildTags(tags)}</div>
     </div>
   </div>
   <div class="card-body">

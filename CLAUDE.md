@@ -34,7 +34,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - The banner follows selection: it shows the recommended priority by default, switches to "Selected cluster" (with a "Back to the recommendation" link) when any cluster is selected, and returns to the recommendation when the panel closes. Every way of selecting a cluster goes through `selectCluster()`.
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
 - Urgent is a **visible PM override**, never hidden: amber flag on the dot (and a "PM override" key in the surface pill row, right after Triage), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
-- Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."
+- Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "estimated, needs review."
 
 ## Code map
 

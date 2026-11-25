@@ -50,9 +50,9 @@ After any action the card becomes one quiet line in place: what happened, and Un
 
 ## Assumptions
 
-**Needs your call**
-1. A promoted theme keeps its pipeline impact instead of the surface average. Its card already shows 6.0; landing anywhere else would contradict it. Effort is still the average, and it's still flagged.
-2. Section pills, not three stacked sections.
+**Confirmed by Bernardo (2026-11-25)**
+1. A promoted theme keeps its pipeline impact instead of the surface average. Its card already shows 6.0; landing anywhere else would contradict it. Effort is still the average, and it's still flagged. **Confirmed.**
+2. Section pills, not three stacked sections. **Confirmed.**
 
 **For the record**
 3. Dot-size scale freezes at load, so accepting into the biggest cluster grows that dot and doesn't shrink the rest.
