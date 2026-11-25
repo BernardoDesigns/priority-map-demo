@@ -3,9 +3,21 @@ from playwright.async_api import async_playwright
 ROOT=pathlib.Path(sys.argv[1]); OUT=pathlib.Path(sys.argv[2])
 JS="""(()=>{const ds=[...document.querySelectorAll('.dot')].map(d=>{const r=d.getBoundingClientRect();return {t:d.dataset.title.slice(0,24),x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2,op:d.style.opacity,rec:d.style.boxShadow!==''}});
 let worst=1e9,pair=null;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const a=ds[i],b=ds[j];const g=Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r;if(g<worst){worst=g;pair=[a.t,b.t]}}
-const pill=[...document.querySelectorAll('.fbtn[data-s]')].filter(b=>b.style.background&&b.style.background!=='transparent').map(b=>b.dataset.s);
+const pill=[...document.querySelectorAll('.fbtn-filled')].map(b=>b.dataset.s);
 const main=document.querySelector('.main').getBoundingClientRect();
 return {minGap:Math.round(worst*10)/10,pair,activePill:pill,panelOpen:document.getElementById('side-panel').classList.contains('open'),dimmed:ds.filter(d=>d.op==='0.09').length,mainLeft:Math.round(main.left),mainRight:Math.round(main.right),scrollW:document.documentElement.scrollWidth}})()"""
+# The state on first load, and again after anything closes: nothing open or selected,
+# both dots for the recommendation plain, its surface filled and the rest dimmed.
+REST="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),plain=e=>!e.classList.contains('dot-ring')&&getComputedStyle(e).boxShadow==='none';
+return {nothingOpen:!document.getElementById('side-panel').classList.contains('open')&&!selected&&!document.querySelector('.dot-selected'),
+bannerDotPlain:plain(b.querySelector('.alert-icon')),matrixDotPlain:plain(document.getElementById('d'+rec.id)),bannerFull:!b.classList.contains('alert-dim')&&getComputedStyle(b).opacity==='1',
+onlyItsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>(document.getElementById('d'+i.id).style.opacity==='1')===(i.s===rec.s))}})()"""
+# The recommendation selected: its card open, the same ring on the banner and the matrix.
+OPEN="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),card=document.querySelector('#panel-body .card');
+return {cardOpen:document.getElementById('side-panel').classList.contains('open')&&card.querySelector('.item-title').textContent===rec.title,
+bothRinged:s(bd)===s(md)&&s(bd)!=='none'&&bd.classList.contains('dot-ring'),bannerFull:!b.classList.contains('alert-dim'),
+cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
+def ok(r): return True if all(r.values()) else 'FAIL '+', '.join(k for k,v in r.items() if not v)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -18,11 +30,15 @@ async def main():
         f=ROOT/path.lstrip('/')
         await (route.fulfill(body=f.read_bytes(),content_type=mimetypes.guess_type(str(f))[0] or 'text/plain') if f.exists() else route.fulfill(status=404,body=''))
       await pg.route('http://demo.local/**',hd); await pg.goto('http://demo.local/'); await pg.wait_for_timeout(1500)
-      print(w,'load ',await pg.evaluate(JS), errs)
+      print(w,'load ',await pg.evaluate(JS),'| first load:',ok(await pg.evaluate(REST)),errs)
       await pg.screenshot(path=str(OUT/f'default_{w}.png'))
-      await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
-      print(w,'close',await pg.evaluate(JS))
-      if w==1440: await pg.screenshot(path=str(OUT/'closed_1440.png'))
+      for name,sel in [('banner','.alert-desc'),('banner dot','.alert-icon'),('matrix dot','#d'+str(await pg.evaluate("D.find(i=>i._recommended).id")))]:
+        await pg.click(sel); await pg.wait_for_timeout(800)
+        print(w,'open ',await pg.evaluate(JS) if name=='banner' else '','| from the',name+':',ok(await pg.evaluate(OPEN)))
+        if w==1440 and name=='banner': await pg.screenshot(path=str(OUT/'open_1440.png'))
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
+        print(w,'close',await pg.evaluate(JS) if name=='banner' else '','| back to first load:',ok(await pg.evaluate(REST)))
+      print(w,'page errors:',errs)
       await pg.close()
     await b.close()
 asyncio.run(main())

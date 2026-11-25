@@ -315,11 +315,8 @@ body {
   animation: dot-pulse 1.2s ease-in-out 2;
 }
 
-/* The recommendation's glow while nothing is selected */
-.dot-glow { box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface) 20%, transparent) }
-
-/* The one cluster-dot treatment: the selected dot on the matrix, its card header
-   and the banner. Solid ring against the dot, faint halo outside it. Together they
+/* The one cluster-dot treatment: the selected dot on the matrix, its card
+   header, and the banner when the recommendation is the one selected. Solid ring against the dot, faint halo outside it. Together they
    stay within GLOW (6px) in app.js, which is what the collision pass keeps clear.
    On the matrix the 1.3x scale grows dot, ring and halo together. */
 .dot-ring {

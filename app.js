@@ -324,31 +324,33 @@ function closePanel() {
   document.getElementById('panel-overlay').classList.remove('open');
   document.body.classList.remove('panel-open');
   respaceAfterSlide();
-  // Reset the active category filter — closing the panel returns the map to default state
-  if (active) {
-    active = null;
-    updateFilterButtonStyles();
-    sync();
-  }
   panelMode = null;
   renderBaseBody = null;
   selected = null;
   paintSelection();
+  setSurface(D.find(i => i._recommended)?.s);
 }
 
-// The ring on the selected dot, the resting glow on the recommendation, and
-// whether the banner is dimmed. All three follow `selected`.
+// Fill one surface's pill and dim the rest of the map. With no surface, the
+// whole map is lit.
+function setSurface(s) {
+  active = s || null;
+  updateFilterButtonStyles();
+  sync();
+}
+
+// The ring on the selected dot, on the banner's dot when that's the
+// recommendation, and whether the banner is dimmed. All three follow `selected`.
 function paintSelection() {
-  const resting = !selected && (!panelMode || panelMode === 'search');
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
     if (!d) return;
     d.classList.toggle('dot-selected', item === selected);
     d.classList.toggle('dot-ring', item === selected);
-    d.classList.toggle('dot-glow', resting && !!item._recommended);
   });
-  document.getElementById('alert-banner')
-    ?.classList.toggle('alert-dim', !!selected && !selected._recommended);
+  const banner = document.getElementById('alert-banner');
+  banner?.classList.toggle('alert-dim', !!selected && !selected._recommended);
+  banner?.querySelector('.alert-icon')?.classList.toggle('dot-ring', !!selected?._recommended);
 }
 
 /* ── Category detail panel (dot click) ── */
@@ -646,9 +648,7 @@ function openMissionPanel() {
   if (panelMode === 'mission') { closePanel(); return; }
   panelMode = 'mission';
   // The mission ranks everything, so nothing is singled out
-  active = null;
-  updateFilterButtonStyles();
-  sync();
+  setSurface(null);
   clearSelection();
   renderBaseBody = renderMissionBody;
   resetSearchInput();
@@ -1057,12 +1057,13 @@ function mkFilters(el) {
     btn.style.cssText = 'color:' + c + ';border-color:' + c;
     btn.onclick = () => {
       if (active === s) {
-        closePanel();
+        // A filled pill toggles off: it closes its panel, or, with nothing
+        // open, lights the whole map
+        if (panelMode) closePanel();
+        else setSurface(null);
         return;
       }
-      active = s;
-      updateFilterButtonStyles();
-      sync();
+      setSurface(s);
       openCategoryListPanel(s);
     };
     el.appendChild(btn);
@@ -1169,7 +1170,7 @@ function labelSize(item) {
 
 // Push dots apart until none overlap. Works in real pixels so the gap holds
 // at any plot size (desktop, narrowed by the side panel, or phone). Each dot
-// keeps a clear ring around it; the recommended dot gets extra room for its glow.
+// keeps a clear ring around it; the recommended dot gets a little extra room.
 const DOT_GAP = 8;
 const GLOW = 6;
 const EDGE = 6;        // breathing room between any dot state and the chart border
@@ -1180,7 +1181,7 @@ function resolveCollisions(items) {
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
   const W = Math.max(1, rect.width), H = Math.max(1, rect.height);
 
-  // r: resting radius (plus glow for the recommended dot).
+  // r: resting radius (plus the extra room for the recommended dot).
   // big: the largest the dot ever gets, when hovered or selected (scaled 1.3x
   // with a 6px halo, its inner 2px the solid ring). Edges are kept clear of `big`, so no state of any dot
   // can spill past the chart's border.
@@ -1240,7 +1241,7 @@ function resolveCollisions(items) {
 }
 
 // Move existing dots to fresh collision-free positions without rebuilding
-// them, so selection, dimming and glow states survive a resize.
+// them, so selection and dimming survive a resize.
 function repositionDots() {
   if (!D || !D.length) return;
   const posMap = resolveCollisions(D);
@@ -1346,9 +1347,7 @@ async function init() {
         closePanel();
         return;
       }
-      active = '__unprioritized__';
-      updateFilterButtonStyles();
-      sync();
+      setSurface('__unprioritized__');
       openUnprioritizedPanel();
     };
   }
@@ -1412,50 +1411,35 @@ async function init() {
   }
 
   // Empty space on the chart closes the open card. Dimmed dots let clicks
-  // through, so a click that lands on one selects it instead.
+  // through, so a click that lands on one selects it instead, card open or not.
   document.getElementById('scatter').addEventListener('click', e => {
-    if (!selected || e.target.closest('.dot')) return;
+    if (e.target.closest('.dot') || (panelMode && !selected)) return;
     const hit = D.find(item => {
       const r = document.getElementById('d' + item.id)?.getBoundingClientRect();
       return r && Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2;
     });
     if (hit) selectCluster(hit);
-    else closePanel();
+    else if (selected) closePanel();
   });
 
   buildUI();
   renderBanner();
 
-  // First load: show the recommendation without a single click. Its surface
-  // pill is filled, the other surfaces dim, and on desktop the card is open.
-  focusRecommended({ openPanelOnMobile: false });
-}
-
-function focusRecommended({ openPanelOnMobile }) {
-  const top = D.find(i => i._recommended);
-  if (!top) return;
-  const desktop = window.matchMedia('(min-width: 1024px)').matches;
-  if (desktop || openPanelOnMobile) {
-    selectCluster(top);
-  } else {
-    active = top.s;
-    updateFilterButtonStyles();
-    sync();
-  }
+  // First load: nothing is open or selected. The banner names the
+  // recommendation, its surface pill is filled and the other surfaces dim.
+  closePanel();
 }
 
 // One way in for "look at this cluster": fill its surface pill, dim the rest
 // and open its card.
 function selectCluster(item) {
-  active = item.s;
-  updateFilterButtonStyles();
-  sync();
+  setSurface(item.s);
   openCategoryPanel(item);
 }
 
 /* ── Banner ──
- * Always the recommended priority. It dims while another cluster is selected,
- * and clicking it brings the recommendation back.
+ * Always the recommended priority. Clicking it selects the recommendation, which
+ * rings its dot here and on the matrix. It dims while another cluster is selected.
  */
 function renderBanner() {
   const el = document.getElementById('alert-banner');
@@ -1463,7 +1447,7 @@ function renderBanner() {
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  el.innerHTML = `<div class="alert-icon dot-ring" style="${dotFill(rec, c)}" aria-hidden="true"></div>
+  el.innerHTML = `<div class="alert-icon" style="${dotFill(rec, c)}" aria-hidden="true"></div>
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>
@@ -1471,7 +1455,8 @@ function renderBanner() {
     </div>`;
   el.style.display = '';
   el.style.cursor = 'pointer';
-  el.onclick = () => focusRecommended({ openPanelOnMobile: true });
+  el.onclick = () => selectCluster(rec);
+  paintSelection();
 }
 
 init();

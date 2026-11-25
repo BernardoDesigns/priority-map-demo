@@ -14,10 +14,12 @@ MEASURE="""async () => {
     const rec=D.find(i=>i._recommended), el=document.getElementById('alert-banner');
     const fixed=document.querySelector('.alert-title').textContent===rec.title;
     const dims=el.classList.contains('alert-dim')===(item!==rec);
-    res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims]);
+    const rings=el.querySelector('.alert-icon').classList.contains('dot-ring')===(item===rec);
+    res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims&&rings]);
   }
   closePanel(); await new Promise(r=>setTimeout(r,450));
-  res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30), 'dimmed: '+document.getElementById('alert-banner').classList.contains('alert-dim')]);
+  const el=document.getElementById('alert-banner');
+  res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30), 'dimmed: '+el.classList.contains('alert-dim'), 'ringed: '+el.querySelector('.alert-icon').classList.contains('dot-ring')]);
   return res;
 }"""
 async def main():
@@ -34,11 +36,11 @@ async def main():
       await pg.route('http://demo.local/**',hd); await pg.goto('http://demo.local/'); await pg.wait_for_timeout(1500)
       res=await pg.evaluate(MEASURE)
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
-      print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation:',allmatch,'|',res[-1],errs)
+      print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, dot ringed only on it:',allmatch,'|',res[-1],errs)
       if w==1440:
         await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT/'selected_top.png'))
-        await pg.evaluate("closePanel()"); await pg.wait_for_timeout(500)
+        await pg.evaluate("closePanel();setSurface(null)"); await pg.wait_for_timeout(500) # whole map lit, so every dot can be hovered
         for name,cond in [('tip_top',"Action Items"),('tip_right',"SSO and"),('tip_left',"Calendar")]:
           el=await pg.evaluate_handle(f"document.getElementById('d'+D.find(i=>i.title.startsWith('{cond}')).id)")
           await el.hover(); await pg.wait_for_timeout(300)
