@@ -8,9 +8,10 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 |---|---|---|---|---|---|---|
 | 2026-11-24 | Code (prep) | 20:37 | 20:40 | 0.05 | Claude (chat session) | Data prep for triage queue and score sources: enriched triage.json (record details, cluster titles, confidence words, counts) and clusters (impact_bars, sources, enriched ai_matches); code map and reuse table in CLAUDE.md |
 | 2026-11-25 | Code (prep) | 05:44 | 05:53 | 0.15 | Claude (chat session) | Mission fit: Atrium company profile (data/company.json), mission fit prompt and scores for 11 clusters and 17 emerging themes, impact = 55% fit + 45% demand, fifth bar in impact_bars; checks pass |
-| 2026-11-25 | Code | 06:37 | (running) | | Claude Code | Triage queue, score sources, Eames final check |
+| 2026-11-25 | Code | 06:37 | 06:52 | 0.25 | Claude Code | Triage queue (accept, keep separate, promote themes, undo), score sources (bars, chips, AI-matched, mission panel), 15 deck screenshots; includes the two Eames rows below |
 | 2026-11-25 | Code (Eames) | 06:37 | 06:39 | 0.03 | Claude Code, Eames | Triage spec (docs/triage-spec.md), counted inside the code session |
+| 2026-11-25 | Code (Eames) | 06:47 | 06:52 | 0.08 | Claude Code, Eames | Final check against conventions.md, viewer-visible fixes, docs/next.md; counted inside the code session |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 0.2. **Hours on the clock (first start to last finish):** 0.
+**Hours of work (all lanes):** 0.45 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 10.2.

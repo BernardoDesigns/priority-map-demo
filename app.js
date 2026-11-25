@@ -78,10 +78,11 @@ function categoryColor(name) {
 }
 
 function expandAcronyms(text) {
-  return text.replace(/\b[A-Z]{2,}\b/g, match => {
+  return text.replace(/\b[A-Z]{2,}\b/g, (match, at) => {
     const expanded = ACRONYMS[match];
     if (!expanded || expanded === match) return match;
-    return expanded;
+    const startsSentence = at === 0 || /[.!?]\s+$/.test(text.slice(0, at));
+    return startsSentence ? expanded.charAt(0).toUpperCase() + expanded.slice(1) : expanded;
   });
 }
 
@@ -272,7 +273,7 @@ function toTitleCase(text) {
     if (/[A-Z]/.test(w)) return w;                // already-cased token (AI, UX, X)
     const lower = w.toLowerCase();
     if (i !== 0 && i !== lastIdx && TITLE_MINOR.has(lower)) return lower;
-    return w.charAt(0).toUpperCase() + w.slice(1);
+    return w.replace(/[a-z]/, l => l.toUpperCase()); // first letter, past any opening parenthesis
   }).join('');
 }
 
@@ -473,7 +474,7 @@ function renderCategoryBody(selectedItem) {
   if (siblings.length) {
     const divider = document.createElement('div');
     divider.className = 'panel-divider-labeled';
-    divider.innerHTML = '<span class="panel-divider-label">Other items in this category</span><div class="panel-divider"></div>';
+    divider.innerHTML = '<span class="panel-divider-label">Other items on this surface</span><div class="panel-divider"></div>';
     bodyEl.appendChild(divider);
   }
 
@@ -518,8 +519,8 @@ function buildScoreHTML(item, c) {
   }).join('');
   const joined = item.joined.length
     ? '<div class="detail-text">' + countCopy(item.joined.length, {
-        many: 'requests accepted this session. Impact gets rescored on the next pipeline run.',
-        one: 'One request accepted this session. Impact gets rescored on the next pipeline run.', zero: '' }) + '</div>'
+        many: 'requests accepted this session. Impact and the summary update on the next pipeline run.',
+        one: 'One request accepted this session. Impact and the summary update on the next pipeline run.', zero: '' }) + '</div>'
     : '';
   return `<div><div class="detail-label">Impact ${item.impactScore.toFixed(1)}${split}</div><div class="score-rows">${rows}${joined}</div></div>`;
 }
@@ -723,7 +724,7 @@ function renderSearchBody() {
   const bodyEl = document.getElementById('panel-body');
 
   titleEl.textContent = 'Search issues';
-  countEl.textContent = 'Find any issue across every category';
+  countEl.textContent = 'Clusters and triage, every surface';
   bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
   renderSearchResults('');
 }
@@ -1465,7 +1466,7 @@ function renderBanner(item) {
   if (isRec && item.urgent && MAP_PICK && MAP_PICK !== item) {
     note = `<div class="alert-override">
       <span class="override-pill">${item.urgentBy} override</span>
-      <span>The map's own pick is <button type="button" class="override-link" data-go="map">${MAP_PICK.title}</button>, the best impact for the effort. ${item.urgentReason}</span>
+      <span>The map's own pick is <a href="#" class="override-link" data-go="map">${MAP_PICK.title}</a>, the best impact for the effort. ${item.urgentReason}</span>
     </div>`;
   } else if (!isRec && item.urgent) {
     note = `<div class="alert-override">
@@ -1475,7 +1476,7 @@ function renderBanner(item) {
   } else if (!isRec && item === MAP_PICK && rec) {
     note = `<div class="alert-override alert-note">
       <span class="override-pill override-pill-quiet">Map's pick</span>
-      <span>The best impact for the effort on the map. A PM override puts <button type="button" class="override-link" data-go="rec">${rec.title}</button> ahead of it.</span>
+      <span>The best impact for the effort on the map. A PM override puts <a href="#" class="override-link" data-go="rec">${rec.title}</a> ahead of it.</span>
     </div>`;
   }
 
@@ -1496,6 +1497,7 @@ function renderBanner(item) {
 
   el.querySelectorAll('[data-go]').forEach(b => {
     b.onclick = e => {
+      e.preventDefault();
       e.stopPropagation();
       if (b.dataset.go === 'map') selectCluster(MAP_PICK);
       else focusRecommended({ openPanelOnMobile: true });
