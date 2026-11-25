@@ -6,19 +6,38 @@
     "emerging_min_accounts": 3
   },
   "baseline_similarity": 0.619,
+  "counts": {
+    "needs_human": 31,
+    "emerging": 17,
+    "other": 51
+  },
   "needs_human": [
     {
       "notion_id": "65ff14b4fa52bb00a1589f3517d28b46",
       "why": "model and reviewer disagree",
       "reason": "Audio quality for phone callers, not offline recording.",
+      "subject": "Capture phone-dial-in participants cleanly",
+      "account": "Northwind Logistics",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2025-09-17",
       "suggestions": [
         {
           "cluster": 2,
-          "confidence": 0.847
+          "title": "Offline capture for spotty conference-room wifi",
+          "surface": "Capture",
+          "confidence": 0.847,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 1,
-          "confidence": 0.602
+          "title": "Speaker labels that survive crosstalk",
+          "surface": "Capture",
+          "confidence": 0.602,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -26,14 +45,28 @@
       "notion_id": "579eebdc81080d8f081d3d0583685d58",
       "why": "model and reviewer disagree",
       "reason": "About where recordings end up after the call, not about joining it.",
+      "subject": "Attach recordings to the calendar event",
+      "account": "Lumen Therapeutics",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "High",
+      "request_date": "2026-01-21",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.98
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.98,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 8,
-          "confidence": 0.45
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.45,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -41,14 +74,28 @@
       "notion_id": "e468c0035945be3dc7d5514a1f6638de",
       "why": "reviewer unsure",
       "reason": "Could mean CRM contacts (fits CRM sync) or a plain address book. The feedback does not say which.",
+      "subject": "Sync contacts so attendees are recognized",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-10",
       "suggestions": [
         {
           "cluster": 8,
-          "confidence": 0.733
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.733,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 9,
-          "confidence": 0.68
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.68,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -56,14 +103,29 @@
       "notion_id": "c94a95e5da874da439ae042ea748561d",
       "why": "reviewer unsure",
       "reason": "Overlaps with per-meeting visibility, but roles are a workspace-wide model. Could be the same project or a bigger one.",
+      "subject": "Role-based permissions for the workspace",
+      "account": "Sandbar Media",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin",
+        "Recall"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-01",
       "suggestions": [
         {
           "cluster": 11,
-          "confidence": 0.742
+          "title": "Granular sharing, who sees which meetings",
+          "surface": "Admin",
+          "confidence": 0.742,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 4,
-          "confidence": 0.475
+          "title": "Retention controls per workspace",
+          "surface": "Recall",
+          "confidence": 0.475,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -71,14 +133,28 @@
       "notion_id": "f4ec0f12c42970cf00405220eb8a97fa",
       "why": "model and reviewer disagree",
       "reason": "About editing a summary by hand, not choosing a tone preset.",
+      "subject": "Editable summaries before sending",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "High",
+      "request_date": "2026-03-19",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.884
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.884,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 7,
-          "confidence": 0.603
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.603,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -86,14 +162,28 @@
       "notion_id": "704ff372cfd35ba1310394a7b79eaec0",
       "why": "reviewer unsure",
       "reason": "Auto-join needs calendar access, but this may be a broader integration ask. Worth a PM call.",
+      "subject": "Calendar integration for both major providers",
+      "account": "Brightline Health",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2025-11-26",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.745
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.745,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 8,
-          "confidence": 0.361
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.361,
+          "confidence_word": "model has no real opinion"
         }
       ]
     },
@@ -101,14 +191,29 @@
       "notion_id": "437ae478688bbda20ba77f7cb8007fbe",
       "why": "model and reviewer disagree",
       "reason": "Wants one fixed structure; the cluster wants different versions per audience.",
+      "subject": "Summaries in a consistent template",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief",
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2025-10-20",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.84
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.84,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 1,
-          "confidence": 0.478
+          "title": "Speaker labels that survive crosstalk",
+          "surface": "Capture",
+          "confidence": 0.478,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -116,14 +221,28 @@
       "notion_id": "b05c3e89889f8f0da4a1e55ac996a93d",
       "why": "model and reviewer disagree",
       "reason": "Plans the next meeting; the cluster drafts follow-ups to this one.",
+      "subject": "Auto-generate a meeting agenda for next time",
+      "account": "Meridian Consulting",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-20",
       "suggestions": [
         {
           "cluster": 7,
-          "confidence": 0.9
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.9,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 5,
-          "confidence": 0.651
+          "title": "Action items that actually assign owners",
+          "surface": "Brief",
+          "confidence": 0.651,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -131,14 +250,29 @@
       "notion_id": "2a5a1fb635c87a2b2bc5061d3bc40b9a",
       "why": "model and reviewer disagree",
       "reason": "Extends search to attached files; the cluster is about searching what was said.",
+      "subject": "Search inside shared documents from calls",
+      "account": "Northwind Logistics",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall",
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-01-26",
       "suggestions": [
         {
           "cluster": 3,
-          "confidence": 0.875
+          "title": "Search that understands \"that thing Dana said about pricing\"",
+          "surface": "Recall",
+          "confidence": 0.875,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 6,
-          "confidence": 0.416
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.416,
+          "confidence_word": "model has no real opinion"
         }
       ]
     },
@@ -146,14 +280,29 @@
       "notion_id": "4b9fc1b062847058e3d2b32bab3a5972",
       "why": "model and reviewer disagree",
       "reason": "Proactive recommendations, not a search the user runs.",
+      "subject": "Surface related past meetings automatically",
+      "account": "Wexford Retail Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Recall",
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2025-09-04",
       "suggestions": [
         {
           "cluster": 3,
-          "confidence": 0.869
+          "title": "Search that understands \"that thing Dana said about pricing\"",
+          "surface": "Recall",
+          "confidence": 0.869,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 11,
-          "confidence": 0.745
+          "title": "Granular sharing, who sees which meetings",
+          "surface": "Admin",
+          "confidence": 0.745,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -161,14 +310,28 @@
       "notion_id": "03a462d9ae5933809dbbcadcbd635060",
       "why": "model and reviewer disagree",
       "reason": "About summary structure, not tone or audience.",
+      "subject": "Summaries grouped by topic, not chronology",
+      "account": "Quillstone Software",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "High",
+      "request_date": "2026-05-02",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.816
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.816,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 5,
-          "confidence": 0.452
+          "title": "Action items that actually assign owners",
+          "surface": "Brief",
+          "confidence": 0.452,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -176,14 +339,28 @@
       "notion_id": "4eab56b63100b5bf7304fb36a9e00fc1",
       "why": "model and reviewer disagree",
       "reason": "About audio balance between people in the room and online, not losing connectivity.",
+      "subject": "Capture in-room and remote attendees evenly",
+      "account": "Brightline Health",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-29",
       "suggestions": [
         {
           "cluster": 2,
-          "confidence": 0.987
+          "title": "Offline capture for spotty conference-room wifi",
+          "surface": "Capture",
+          "confidence": 0.987,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 1,
-          "confidence": 0.687
+          "title": "Speaker labels that survive crosstalk",
+          "surface": "Capture",
+          "confidence": 0.687,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -191,14 +368,29 @@
       "notion_id": "447ca509f64b1f7a165d1b97dd88bce1",
       "why": "model and reviewer disagree",
       "reason": "Audio quality for phone callers, not offline recording.",
+      "subject": "Capture phone-dial-in participants cleanly",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture",
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-04-22",
       "suggestions": [
         {
           "cluster": 2,
-          "confidence": 0.847
+          "title": "Offline capture for spotty conference-room wifi",
+          "surface": "Capture",
+          "confidence": 0.847,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 9,
-          "confidence": 0.735
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.735,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -206,14 +398,29 @@
       "notion_id": "61c68769608b62ab5c7888c469884d84",
       "why": "model and reviewer disagree",
       "reason": "About where recordings end up after the call, not about joining it.",
+      "subject": "Attach recordings to the calendar event",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Connect",
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2026-06-02",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.98
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.98,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 8,
-          "confidence": 0.45
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.45,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -221,14 +428,28 @@
       "notion_id": "c4276c2e2e62c87d53e2cbc1f27439b2",
       "why": "reviewer unsure",
       "reason": "Could mean CRM contacts (fits CRM sync) or a plain address book. The feedback does not say which.",
+      "subject": "Sync contacts so attendees are recognized",
+      "account": "Quillstone Software",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-01-13",
       "suggestions": [
         {
           "cluster": 8,
-          "confidence": 0.733
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.733,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 9,
-          "confidence": 0.68
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.68,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -236,14 +457,29 @@
       "notion_id": "5e8a2d48e65bf44dfa9ec1c25d6fc6b1",
       "why": "reviewer unsure",
       "reason": "Overlaps with per-meeting visibility, but roles are a workspace-wide model. Could be the same project or a bigger one.",
+      "subject": "Role-based permissions for the workspace",
+      "account": "Pemberton Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin",
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-04",
       "suggestions": [
         {
           "cluster": 11,
-          "confidence": 0.742
+          "title": "Granular sharing, who sees which meetings",
+          "surface": "Admin",
+          "confidence": 0.742,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 10,
-          "confidence": 0.47
+          "title": "SSO and exportable audit trail for regulated buyers",
+          "surface": "Admin",
+          "confidence": 0.47,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -251,14 +487,28 @@
       "notion_id": "42b54b3c89ff2e9f8e8bb0a5e080fb35",
       "why": "model and reviewer disagree",
       "reason": "About editing a summary by hand, not choosing a tone preset.",
+      "subject": "Editable summaries before sending",
+      "account": "Foundry Labs",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2025-12-04",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.884
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.884,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 7,
-          "confidence": 0.603
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.603,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -266,14 +516,28 @@
       "notion_id": "5fe1d1e65feb623c48f81aaf3099868a",
       "why": "reviewer unsure",
       "reason": "Auto-join needs calendar access, but this may be a broader integration ask. Worth a PM call.",
+      "subject": "Calendar integration for both major providers",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "High",
+      "request_date": "2026-05-17",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.745
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.745,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 8,
-          "confidence": 0.361
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.361,
+          "confidence_word": "model has no real opinion"
         }
       ]
     },
@@ -281,14 +545,29 @@
       "notion_id": "8f96b727db0b99e096962e8e6eb1cd5e",
       "why": "model and reviewer disagree",
       "reason": "Wants one fixed structure; the cluster wants different versions per audience.",
+      "subject": "Summaries in a consistent template",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief",
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-11-23",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.84
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.84,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 7,
-          "confidence": 0.447
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.447,
+          "confidence_word": "model has no real opinion"
         }
       ]
     },
@@ -296,14 +575,28 @@
       "notion_id": "2d98a1bcab711ab2f3f4f64bc722bc5b",
       "why": "model and reviewer disagree",
       "reason": "Plans the next meeting; the cluster drafts follow-ups to this one.",
+      "subject": "Auto-generate a meeting agenda for next time",
+      "account": "Meridian Consulting",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-01-05",
       "suggestions": [
         {
           "cluster": 7,
-          "confidence": 0.9
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.9,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 5,
-          "confidence": 0.651
+          "title": "Action items that actually assign owners",
+          "surface": "Brief",
+          "confidence": 0.651,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -311,14 +604,28 @@
       "notion_id": "e75b56acf29444a55f659ffd83c96883",
       "why": "model and reviewer disagree",
       "reason": "Extends search to attached files; the cluster is about searching what was said.",
+      "subject": "Search inside shared documents from calls",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "High",
+      "request_date": "2025-12-18",
       "suggestions": [
         {
           "cluster": 3,
-          "confidence": 0.875
+          "title": "Search that understands \"that thing Dana said about pricing\"",
+          "surface": "Recall",
+          "confidence": 0.875,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 4,
-          "confidence": 0.311
+          "title": "Retention controls per workspace",
+          "surface": "Recall",
+          "confidence": 0.311,
+          "confidence_word": "model has no real opinion"
         }
       ]
     },
@@ -326,14 +633,29 @@
       "notion_id": "3be09131a8b41dd4069b87ef14fa082d",
       "why": "model and reviewer disagree",
       "reason": "Proactive recommendations, not a search the user runs.",
+      "subject": "Surface related past meetings automatically",
+      "account": "Brightline Health",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall",
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-02-02",
       "suggestions": [
         {
           "cluster": 3,
-          "confidence": 0.869
+          "title": "Search that understands \"that thing Dana said about pricing\"",
+          "surface": "Recall",
+          "confidence": 0.869,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 6,
-          "confidence": 0.46
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.46,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -341,14 +663,28 @@
       "notion_id": "941688d5ea6d0c60b83e59205a9b1ab6",
       "why": "model and reviewer disagree",
       "reason": "About summary structure, not tone or audience.",
+      "subject": "Summaries grouped by topic, not chronology",
+      "account": "Lighthouse Public Sector",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-10-28",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.816
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.816,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 5,
-          "confidence": 0.452
+          "title": "Action items that actually assign owners",
+          "surface": "Brief",
+          "confidence": 0.452,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -356,14 +692,28 @@
       "notion_id": "be5aee2d6b41e38fa4292bafcc4aef4b",
       "why": "model and reviewer disagree",
       "reason": "About audio balance between people in the room and online, not losing connectivity.",
+      "subject": "Capture in-room and remote attendees evenly",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-03-13",
       "suggestions": [
         {
           "cluster": 2,
-          "confidence": 0.987
+          "title": "Offline capture for spotty conference-room wifi",
+          "surface": "Capture",
+          "confidence": 0.987,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 1,
-          "confidence": 0.687
+          "title": "Speaker labels that survive crosstalk",
+          "surface": "Capture",
+          "confidence": 0.687,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -371,14 +721,28 @@
       "notion_id": "176c783541726a53fd05d6c30b1c2f2c",
       "why": "model and reviewer disagree",
       "reason": "Audio quality for phone callers, not offline recording.",
+      "subject": "Capture phone-dial-in participants cleanly",
+      "account": "Brightline Health",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-06-03",
       "suggestions": [
         {
           "cluster": 2,
-          "confidence": 0.847
+          "title": "Offline capture for spotty conference-room wifi",
+          "surface": "Capture",
+          "confidence": 0.847,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 1,
-          "confidence": 0.602
+          "title": "Speaker labels that survive crosstalk",
+          "surface": "Capture",
+          "confidence": 0.602,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -386,14 +750,28 @@
       "notion_id": "b08711c6058494302247f9df89e75811",
       "why": "model and reviewer disagree",
       "reason": "About where recordings end up after the call, not about joining it.",
+      "subject": "Attach recordings to the calendar event",
+      "account": "Sandbar Media",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "High",
+      "request_date": "2025-12-19",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.98
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.98,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 8,
-          "confidence": 0.45
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.45,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -401,14 +779,28 @@
       "notion_id": "0625407b7e477a5a8eb40141f5efcf11",
       "why": "reviewer unsure",
       "reason": "Could mean CRM contacts (fits CRM sync) or a plain address book. The feedback does not say which.",
+      "subject": "Sync contacts so attendees are recognized",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2025-11-03",
       "suggestions": [
         {
           "cluster": 8,
-          "confidence": 0.733
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.733,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 9,
-          "confidence": 0.68
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.68,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -416,14 +808,28 @@
       "notion_id": "6cfe7caf250e5ea69a7e6e538bdf267e",
       "why": "reviewer unsure",
       "reason": "Overlaps with per-meeting visibility, but roles are a workspace-wide model. Could be the same project or a bigger one.",
+      "subject": "Role-based permissions for the workspace",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-25",
       "suggestions": [
         {
           "cluster": 11,
-          "confidence": 0.742
+          "title": "Granular sharing, who sees which meetings",
+          "surface": "Admin",
+          "confidence": 0.742,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 10,
-          "confidence": 0.47
+          "title": "SSO and exportable audit trail for regulated buyers",
+          "surface": "Admin",
+          "confidence": 0.47,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -431,14 +837,28 @@
       "notion_id": "dfd434f76e6195de46a323e60b0cb07c",
       "why": "model and reviewer disagree",
       "reason": "About editing a summary by hand, not choosing a tone preset.",
+      "subject": "Editable summaries before sending",
+      "account": "Granite Dynamics",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-04-06",
       "suggestions": [
         {
           "cluster": 6,
-          "confidence": 0.884
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.884,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 7,
-          "confidence": 0.603
+          "title": "Follow-up email drafts from the meeting",
+          "surface": "Brief",
+          "confidence": 0.603,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -446,14 +866,29 @@
       "notion_id": "9435c58da5f06547767d21dcec8ff93e",
       "why": "model and reviewer disagree",
       "reason": "Analysis of tone in a call, unrelated to search.",
+      "subject": "Sentiment read on the conversation",
+      "account": "Quillstone Software",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief",
+        "Recall"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-01",
       "suggestions": [
         {
           "cluster": 3,
-          "confidence": 0.775
+          "title": "Search that understands \"that thing Dana said about pricing\"",
+          "surface": "Recall",
+          "confidence": 0.775,
+          "confidence_word": "model is confident"
         },
         {
           "cluster": 6,
-          "confidence": 0.671
+          "title": "Summary tone presets (exec vs engineering)",
+          "surface": "Brief",
+          "confidence": 0.671,
+          "confidence_word": "model is unsure"
         }
       ]
     },
@@ -461,14 +896,28 @@
       "notion_id": "bd2941d907e7f9708377b78e6be6a126",
       "why": "reviewer unsure",
       "reason": "Auto-join needs calendar access, but this may be a broader integration ask. Worth a PM call.",
+      "subject": "Calendar integration for both major providers",
+      "account": "Foundry Labs",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-18",
       "suggestions": [
         {
           "cluster": 9,
-          "confidence": 0.745
+          "title": "Calendar-aware auto-join",
+          "surface": "Connect",
+          "confidence": 0.745,
+          "confidence_word": "model is unsure"
         },
         {
           "cluster": 8,
-          "confidence": 0.361
+          "title": "Two-way CRM sync for sales calls",
+          "surface": "Connect",
+          "confidence": 0.361,
+          "confidence_word": "model has no real opinion"
         }
       ]
     }
@@ -491,6 +940,11 @@
         "recency": 0.73,
         "raw": 2.567
       },
+      "accounts": [
+        "Cedarpoint Capital",
+        "Granite Dynamics",
+        "Northwind Logistics"
+      ],
       "impact_score": 3.4
     },
     {
@@ -510,6 +964,11 @@
         "recency": 1.0,
         "raw": 2.45
       },
+      "accounts": [
+        "Birchwood Advisory",
+        "Stillwater Ventures",
+        "Tessellate Design"
+      ],
       "impact_score": 3.2
     },
     {
@@ -529,6 +988,11 @@
         "recency": 0.87,
         "raw": 2.427
       },
+      "accounts": [
+        "Apex Health Group",
+        "Birchwood Advisory",
+        "Lighthouse Public Sector"
+      ],
       "impact_score": 3.2
     },
     {
@@ -548,6 +1012,11 @@
         "recency": 0.6,
         "raw": 2.4
       },
+      "accounts": [
+        "Birchwood Advisory",
+        "Granite Dynamics",
+        "Pemberton Group"
+      ],
       "impact_score": 3.1
     },
     {
@@ -567,6 +1036,11 @@
         "recency": 0.73,
         "raw": 2.053
       },
+      "accounts": [
+        "Foundry Labs",
+        "Lighthouse Public Sector",
+        "Sandbar Media"
+      ],
       "impact_score": 2.7
     },
     {
@@ -586,6 +1060,11 @@
         "recency": 0.87,
         "raw": 2.08
       },
+      "accounts": [
+        "Foundry Labs",
+        "Stillwater Ventures",
+        "Vantage Freight"
+      ],
       "impact_score": 2.7
     },
     {
@@ -605,6 +1084,11 @@
         "recency": 0.6,
         "raw": 1.92
       },
+      "accounts": [
+        "Brightline Health",
+        "Driftwood Studios",
+        "Stillwater Ventures"
+      ],
       "impact_score": 2.5
     },
     {
@@ -624,6 +1108,11 @@
         "recency": 0.73,
         "raw": 1.797
       },
+      "accounts": [
+        "Brightline Health",
+        "Northwind Logistics",
+        "Vantage Freight"
+      ],
       "impact_score": 2.4
     },
     {
@@ -643,6 +1132,11 @@
         "recency": 0.73,
         "raw": 1.76
       },
+      "accounts": [
+        "Cedarpoint Capital",
+        "Halcyon Robotics",
+        "Quillstone Software"
+      ],
       "impact_score": 2.3
     },
     {
@@ -662,6 +1156,11 @@
         "recency": 0.6,
         "raw": 1.68
       },
+      "accounts": [
+        "Driftwood Studios",
+        "Pemberton Group",
+        "Quillstone Software"
+      ],
       "impact_score": 2.2
     },
     {
@@ -681,6 +1180,11 @@
         "recency": 0.6,
         "raw": 1.47
       },
+      "accounts": [
+        "Granite Dynamics",
+        "Lumen Therapeutics",
+        "Quillstone Software"
+      ],
       "impact_score": 1.9
     },
     {
@@ -700,6 +1204,11 @@
         "recency": 0.6,
         "raw": 1.47
       },
+      "accounts": [
+        "Birchwood Advisory",
+        "Cedarpoint Capital",
+        "Lighthouse Public Sector"
+      ],
       "impact_score": 1.9
     },
     {
@@ -719,6 +1228,11 @@
         "recency": 0.73,
         "raw": 1.32
       },
+      "accounts": [
+        "Foundry Labs",
+        "Kestrel Security",
+        "Quillstone Software"
+      ],
       "impact_score": 1.7
     },
     {
@@ -738,6 +1252,11 @@
         "recency": 0.73,
         "raw": 1.32
       },
+      "accounts": [
+        "Cedarpoint Capital",
+        "Meridian Consulting",
+        "Sandbar Media"
+      ],
       "impact_score": 1.7
     },
     {
@@ -757,6 +1276,11 @@
         "recency": 0.6,
         "raw": 1.26
       },
+      "accounts": [
+        "Kestrel Security",
+        "Stillwater Ventures",
+        "Tessellate Design"
+      ],
       "impact_score": 1.7
     },
     {
@@ -776,6 +1300,11 @@
         "recency": 0.6,
         "raw": 1.26
       },
+      "accounts": [
+        "Northwind Logistics",
+        "Quillstone Software",
+        "Tessellate Design"
+      ],
       "impact_score": 1.7
     },
     {
@@ -795,60 +1324,585 @@
         "recency": 0.6,
         "raw": 0.96
       },
+      "accounts": [
+        "Lighthouse Public Sector",
+        "Meridian Consulting",
+        "Vantage Freight"
+      ],
       "impact_score": 1.3
     }
   ],
   "other": [
-    "426bfeb14470b99787d1b1386ba593ef",
-    "982b927836f05dadbb4ce4023cc24bbd",
-    "67ee917ebde0cc60f68a51adb4aa7425",
-    "0b83356262fdd0b0364a2a860fc41a54",
-    "9bb8cdc3772d4cd8c4e916396f740a02",
-    "52b2336fc1c0f1d0e803b7fc9f2f83ec",
-    "66a13997842bb758c572cddc5c45ca80",
-    "d390ecf6780bc0faa1344339721e0870",
-    "021dc013117911ba24aa0d365333d2b9",
-    "0a81cd5ef141d00f4441b7c0ab8543f0",
-    "296b19fa48e52f09a72067eecb096693",
-    "5bc4c9ac85f877d01bef3b7189c20841",
-    "7fe371a651b8eed88f3057e5524f382f",
-    "c504413eef3fbfc5b1000ea0f1570011",
-    "88959828350632b4ec32afe75010e82d",
-    "1911e180b8fae48a34aaced947b5708b",
-    "42bc6426f4dacce395d6d50632a79272",
-    "6a2e700630182c398432fb910ecd15ae",
-    "79ea43049faa7f11f43874ddd93d256e",
-    "7f1e9f155975c81eedcd3bdbdfef960b",
-    "4861b4bca3128861bda1c7a176b9bed5",
-    "2b0851f23d92e54c8cec974423ab4cc0",
-    "de25df16c90cfcca9baa4196ddc736e5",
-    "c6371f33a7e8340d90eb75069e38efde",
-    "82fdb8ad4b9b9f49ce1790fec21b8ba7",
-    "d9f66626b7bd123e769e77ccffe8e2e7",
-    "f23188695c300a46fd8ec699ac66e63a",
-    "1ba68d49399c86fc2946659e1724886f",
-    "49ce8484e9ab7eb66b2d1aebabc62f25",
-    "2c59bafb59b8ed4667b5b4e2aa59bed3",
-    "57e74a06b3265e9f883bbff610aa3a10",
-    "8344c61d55bd822896fd6edf228fac39",
-    "074967d06f0806369f1282889290419d",
-    "bb0b4fea845e57afa89c07504f78790b",
-    "e3cfab6d152f4745c8b8ace630fbe548",
-    "a2e59c2fe66ace49abab0153948dd339",
-    "0c895f81ef8bef40bb2e7ab3a45c983e",
-    "dda558d11774df6770b3d6f6333a964a",
-    "c2ecb397e1ef374ddea52c30cc82e5e3",
-    "890d4be482e7148df38a2b4c96f57ce7",
-    "683797ce6faf96d42984f3f127714d3a",
-    "7b2402dff0fb5e68fe0767f35d27a20f",
-    "63b8d67b1048905f2eb90d33659bbade",
-    "ef551072de03a7e815b6f24fdca1d233",
-    "9295805d035cef716b5fb2ee726ea8bc",
-    "ecd2e3c31ad926982ed8114356253c26",
-    "b0a80e56f59e306a78e35f9c307b8f72",
-    "5278f315307e3f9affd5bd407fb8f6a4",
-    "5ebe8b2ba2147b7877c6609842b9bb76",
-    "ec54192a1654eb68d58604391b425afe",
-    "c1c8e2411d3bdbaf0b9f2ca7957fcf47"
+    {
+      "notion_id": "426bfeb14470b99787d1b1386ba593ef",
+      "subject": "Bulk user provisioning",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Low",
+      "request_date": "2026-03-15"
+    },
+    {
+      "notion_id": "982b927836f05dadbb4ce4023cc24bbd",
+      "subject": "Bulk user provisioning",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin",
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-11-10"
+    },
+    {
+      "notion_id": "67ee917ebde0cc60f68a51adb4aa7425",
+      "subject": "Bulk user provisioning",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-16"
+    },
+    {
+      "notion_id": "0b83356262fdd0b0364a2a860fc41a54",
+      "subject": "Offboarding transfers a user's meetings",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2025-11-02"
+    },
+    {
+      "notion_id": "9bb8cdc3772d4cd8c4e916396f740a02",
+      "subject": "Offboarding transfers a user's meetings",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-11"
+    },
+    {
+      "notion_id": "52b2336fc1c0f1d0e803b7fc9f2f83ec",
+      "subject": "Offboarding transfers a user's meetings",
+      "account": "Brightline Health",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin",
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-12-14"
+    },
+    {
+      "notion_id": "66a13997842bb758c572cddc5c45ca80",
+      "subject": "Sentiment read on the conversation",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-03-24"
+    },
+    {
+      "notion_id": "d390ecf6780bc0faa1344339721e0870",
+      "subject": "Sentiment read on the conversation",
+      "account": "Lumen Therapeutics",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-12-09"
+    },
+    {
+      "notion_id": "021dc013117911ba24aa0d365333d2b9",
+      "subject": "Capture reactions and decisions, not filler",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-31"
+    },
+    {
+      "notion_id": "0a81cd5ef141d00f4441b7c0ab8543f0",
+      "subject": "Capture reactions and decisions, not filler",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "High",
+      "request_date": "2026-01-06"
+    },
+    {
+      "notion_id": "296b19fa48e52f09a72067eecb096693",
+      "subject": "Capture reactions and decisions, not filler",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-06-01"
+    },
+    {
+      "notion_id": "5bc4c9ac85f877d01bef3b7189c20841",
+      "subject": "Pause and resume during a call",
+      "account": "Pemberton Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2025-09-28"
+    },
+    {
+      "notion_id": "7fe371a651b8eed88f3057e5524f382f",
+      "subject": "Pause and resume during a call",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-12-09"
+    },
+    {
+      "notion_id": "c504413eef3fbfc5b1000ea0f1570011",
+      "subject": "Connect to our video conferencing platform",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2026-04-24"
+    },
+    {
+      "notion_id": "88959828350632b4ec32afe75010e82d",
+      "subject": "Connect to our video conferencing platform",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-09-04"
+    },
+    {
+      "notion_id": "1911e180b8fae48a34aaced947b5708b",
+      "subject": "Highlight and save clips from a call",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-11"
+    },
+    {
+      "notion_id": "42bc6426f4dacce395d6d50632a79272",
+      "subject": "Highlight and save clips from a call",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Recall",
+        "Capture"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-10-10"
+    },
+    {
+      "notion_id": "6a2e700630182c398432fb910ecd15ae",
+      "subject": "Send summaries to a shared doc workspace",
+      "account": "Vantage Freight",
+      "account_type": "prospect",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-23"
+    },
+    {
+      "notion_id": "79ea43049faa7f11f43874ddd93d256e",
+      "subject": "Send summaries to a shared doc workspace",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2025-10-17"
+    },
+    {
+      "notion_id": "7f1e9f155975c81eedcd3bdbdfef960b",
+      "subject": "Webhook for custom workflows",
+      "account": "Pemberton Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Connect",
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2025-10-14"
+    },
+    {
+      "notion_id": "4861b4bca3128861bda1c7a176b9bed5",
+      "subject": "Webhook for custom workflows",
+      "account": "Driftwood Studios",
+      "account_type": "prospect",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "High",
+      "request_date": "2025-12-24"
+    },
+    {
+      "notion_id": "2b0851f23d92e54c8cec974423ab4cc0",
+      "subject": "Search across a folder of related meetings",
+      "account": "Tessellate Design",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "High",
+      "request_date": "2026-04-19"
+    },
+    {
+      "notion_id": "de25df16c90cfcca9baa4196ddc736e5",
+      "subject": "Search across a folder of related meetings",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "High",
+      "request_date": "2025-11-28"
+    },
+    {
+      "notion_id": "c6371f33a7e8340d90eb75069e38efde",
+      "subject": "Pull out numbers and metrics mentioned",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief",
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-04-11"
+    },
+    {
+      "notion_id": "82fdb8ad4b9b9f49ce1790fec21b8ba7",
+      "subject": "Pull out numbers and metrics mentioned",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-01-27"
+    },
+    {
+      "notion_id": "d9f66626b7bd123e769e77ccffe8e2e7",
+      "subject": "Find unanswered questions across calls",
+      "account": "Sandbar Media",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall",
+        "Brief"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-09"
+    },
+    {
+      "notion_id": "f23188695c300a46fd8ec699ac66e63a",
+      "subject": "Find unanswered questions across calls",
+      "account": "Cedarpoint Capital",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "Low",
+      "request_date": "2025-11-07"
+    },
+    {
+      "notion_id": "1ba68d49399c86fc2946659e1724886f",
+      "subject": "Highlight risks and blockers raised",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "High",
+      "request_date": "2026-06-04"
+    },
+    {
+      "notion_id": "49ce8484e9ab7eb66b2d1aebabc62f25",
+      "subject": "Highlight risks and blockers raised",
+      "account": "Apex Health Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief",
+        "Recall"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-12"
+    },
+    {
+      "notion_id": "2c59bafb59b8ed4667b5b4e2aa59bed3",
+      "subject": "Better handling of accented speech",
+      "account": "Tessellate Design",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-11-02"
+    },
+    {
+      "notion_id": "57e74a06b3265e9f883bbff610aa3a10",
+      "subject": "Better handling of accented speech",
+      "account": "Granite Dynamics",
+      "account_type": "prospect",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-11"
+    },
+    {
+      "notion_id": "8344c61d55bd822896fd6edf228fac39",
+      "subject": "Single inbox for all meeting summaries",
+      "account": "Sandbar Media",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-20"
+    },
+    {
+      "notion_id": "074967d06f0806369f1282889290419d",
+      "subject": "Single inbox for all meeting summaries",
+      "account": "Birchwood Advisory",
+      "account_type": "customer",
+      "surfaces": [
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2025-12-29"
+    },
+    {
+      "notion_id": "bb0b4fea845e57afa89c07504f78790b",
+      "subject": "Configurable session timeouts",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2026-05-25"
+    },
+    {
+      "notion_id": "e3cfab6d152f4745c8b8ace630fbe548",
+      "subject": "Configurable session timeouts",
+      "account": "Lighthouse Public Sector",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2026-06-15"
+    },
+    {
+      "notion_id": "a2e59c2fe66ace49abab0153948dd339",
+      "subject": "Legal hold on specific recordings",
+      "account": "Meridian Consulting",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-03-27"
+    },
+    {
+      "notion_id": "0c895f81ef8bef40bb2e7ab3a45c983e",
+      "subject": "Legal hold on specific recordings",
+      "account": "Stillwater Ventures",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2025-10-17"
+    },
+    {
+      "notion_id": "dda558d11774df6770b3d6f6333a964a",
+      "subject": "Tag meetings for easier retrieval",
+      "account": "Birchwood Advisory",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "Low",
+      "request_date": "2026-01-26"
+    },
+    {
+      "notion_id": "c2ecb397e1ef374ddea52c30cc82e5e3",
+      "subject": "Tag meetings for easier retrieval",
+      "account": "Quillstone Software",
+      "account_type": "customer",
+      "surfaces": [
+        "Recall"
+      ],
+      "priority": "Low",
+      "request_date": "2025-12-17"
+    },
+    {
+      "notion_id": "890d4be482e7148df38a2b4c96f57ce7",
+      "subject": "Data residency options",
+      "account": "Birchwood Advisory",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2025-09-10"
+    },
+    {
+      "notion_id": "683797ce6faf96d42984f3f127714d3a",
+      "subject": "Data residency options",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Low",
+      "request_date": "2026-02-19"
+    },
+    {
+      "notion_id": "7b2402dff0fb5e68fe0767f35d27a20f",
+      "subject": "Per-workspace branding",
+      "account": "Kestrel Security",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Low",
+      "request_date": "2026-02-28"
+    },
+    {
+      "notion_id": "63b8d67b1048905f2eb90d33659bbade",
+      "subject": "Per-workspace branding",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin",
+        "Brief"
+      ],
+      "priority": "High",
+      "request_date": "2026-01-28"
+    },
+    {
+      "notion_id": "ef551072de03a7e815b6f24fdca1d233",
+      "subject": "Custom vocabulary for our product names",
+      "account": "Northwind Logistics",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture",
+        "Connect"
+      ],
+      "priority": "Low",
+      "request_date": "2025-09-10"
+    },
+    {
+      "notion_id": "9295805d035cef716b5fb2ee726ea8bc",
+      "subject": "Custom vocabulary for our product names",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Medium",
+      "request_date": "2025-10-08"
+    },
+    {
+      "notion_id": "ecd2e3c31ad926982ed8114356253c26",
+      "subject": "Reduce background noise from open offices",
+      "account": "Halcyon Robotics",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-06-13"
+    },
+    {
+      "notion_id": "b0a80e56f59e306a78e35f9c307b8f72",
+      "subject": "Reduce background noise from open offices",
+      "account": "Lumen Therapeutics",
+      "account_type": "customer",
+      "surfaces": [
+        "Capture"
+      ],
+      "priority": "Low",
+      "request_date": "2026-05-10"
+    },
+    {
+      "notion_id": "5278f315307e3f9affd5bd407fb8f6a4",
+      "subject": "Restrict export by role",
+      "account": "Granite Dynamics",
+      "account_type": "prospect",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "High",
+      "request_date": "2025-09-29"
+    },
+    {
+      "notion_id": "5ebe8b2ba2147b7877c6609842b9bb76",
+      "subject": "Restrict export by role",
+      "account": "Foundry Labs",
+      "account_type": "customer",
+      "surfaces": [
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-22"
+    },
+    {
+      "notion_id": "ec54192a1654eb68d58604391b425afe",
+      "subject": "Summaries that link back to the transcript",
+      "account": "Wexford Retail Group",
+      "account_type": "prospect",
+      "surfaces": [
+        "Brief",
+        "Admin"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-02-21"
+    },
+    {
+      "notion_id": "c1c8e2411d3bdbaf0b9f2ca7957fcf47",
+      "subject": "Summaries that link back to the transcript",
+      "account": "Meridian Consulting",
+      "account_type": "customer",
+      "surfaces": [
+        "Brief"
+      ],
+      "priority": "Medium",
+      "request_date": "2026-01-13"
+    }
   ]
 }

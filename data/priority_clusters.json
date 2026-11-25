@@ -27,7 +27,41 @@
       "recency": 0.76,
       "raw": 4.286
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "5 (3 customers, 2 prospects)",
+        "fraction": 0.417
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.20",
+        "fraction": 0.4
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.94",
+        "fraction": 0.9
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.76",
+        "fraction": 0.4
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": "PM"
+    }
   },
   {
     "display_title": "Offline capture for spotty conference-room wifi",
@@ -54,7 +88,41 @@
       "recency": 0.9,
       "raw": 4.163
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "4 (2 customers, 2 prospects)",
+        "fraction": 0.333
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.25",
+        "fraction": 0.5
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.93",
+        "fraction": 0.883
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.90",
+        "fraction": 0.75
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Search that understands \"that thing Dana said about pricing\"",
@@ -88,16 +156,69 @@
       {
         "notion_id": "a7d889879feac50e66083fef1c45be51",
         "confidence": 0.888,
+        "confidence_word": "model is confident",
         "model_proposed": 3,
-        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster."
+        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster.",
+        "subject": "Search by decision, action, or question",
+        "account": "Foundry Labs",
+        "account_type": "customer",
+        "surfaces": [
+          "Recall"
+        ],
+        "priority": "Low",
+        "request_date": "2026-01-24"
       },
       {
         "notion_id": "59892f31c74dc64e36b9cb30ff2d293d",
         "confidence": 0.888,
+        "confidence_word": "model is confident",
         "model_proposed": 3,
-        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster."
+        "reason": "Asks to find moments by meaning (a decision, an action) rather than exact words, which is the natural-language search cluster.",
+        "subject": "Search by decision, action, or question",
+        "account": "Halcyon Robotics",
+        "account_type": "customer",
+        "surfaces": [
+          "Recall",
+          "Capture"
+        ],
+        "priority": "Medium",
+        "request_date": "2025-09-03"
       }
-    ]
+    ],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "7 (6 customers, 1 prospects)",
+        "fraction": 0.583
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.07",
+        "fraction": 0.14
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.74",
+        "fraction": 0.567
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.71",
+        "fraction": 0.275
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Retention controls per workspace",
@@ -124,7 +245,41 @@
       "recency": 0.7,
       "raw": 2.914
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "4 (3 customers, 1 prospects)",
+        "fraction": 0.333
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.12",
+        "fraction": 0.24
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.93",
+        "fraction": 0.883
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.70",
+        "fraction": 0.25
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Action items that actually assign owners",
@@ -163,46 +318,145 @@
       {
         "notion_id": "8c8e17e4ca8bc47bdcd80096c78b9bb3",
         "confidence": 0.563,
+        "confidence_word": "model is unsure",
         "model_proposed": 5,
-        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for.",
+        "subject": "Flag commitments people made",
+        "account": "Driftwood Studios",
+        "account_type": "prospect",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "High",
+        "request_date": "2025-09-29"
       },
       {
         "notion_id": "65ba102f00f3cbcf3c89d98129de93e1",
         "confidence": 0.667,
+        "confidence_word": "model is unsure",
         "model_proposed": 8,
-        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better."
+        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better.",
+        "subject": "Sync action items to our task tracker",
+        "account": "Stillwater Ventures",
+        "account_type": "prospect",
+        "surfaces": [
+          "Connect"
+        ],
+        "priority": "High",
+        "request_date": "2026-03-13"
       },
       {
         "notion_id": "d1cf0f403e3901a9e6186dd15078fe27",
         "confidence": 0.84,
+        "confidence_word": "model is confident",
         "model_proposed": 9,
-        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask."
+        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask.",
+        "subject": "Notify owners in chat when assigned",
+        "account": "Granite Dynamics",
+        "account_type": "prospect",
+        "surfaces": [
+          "Connect",
+          "Capture"
+        ],
+        "priority": "Medium",
+        "request_date": "2025-10-07"
       },
       {
         "notion_id": "f0117b4780cd76079f629686e47f89c5",
         "confidence": 0.563,
+        "confidence_word": "model is unsure",
         "model_proposed": 5,
-        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for.",
+        "subject": "Flag commitments people made",
+        "account": "Lumen Therapeutics",
+        "account_type": "customer",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "Low",
+        "request_date": "2026-03-03"
       },
       {
         "notion_id": "e0bf0973aa10ffb8b1e865cb25880a7c",
         "confidence": 0.667,
+        "confidence_word": "model is unsure",
         "model_proposed": 8,
-        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better."
+        "reason": "The owners cluster already includes pushing assigned action items to a tracker. The model proposed CRM sync; owners fits better.",
+        "subject": "Sync action items to our task tracker",
+        "account": "Apex Health Group",
+        "account_type": "prospect",
+        "surfaces": [
+          "Connect"
+        ],
+        "priority": "Medium",
+        "request_date": "2025-11-23"
       },
       {
         "notion_id": "558e9e0f54e8a5a43f8351a0427c4608",
         "confidence": 0.84,
+        "confidence_word": "model is confident",
         "model_proposed": 5,
-        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask."
+        "reason": "Routing a task to its owner is the point of assigning owners; this is the delivery step of the same ask.",
+        "subject": "Notify owners in chat when assigned",
+        "account": "Kestrel Security",
+        "account_type": "customer",
+        "surfaces": [
+          "Connect",
+          "Brief"
+        ],
+        "priority": "Medium",
+        "request_date": "2025-10-27"
       },
       {
         "notion_id": "5d8c2f48ff1a783c7916086002bc9385",
         "confidence": 0.563,
+        "confidence_word": "model is unsure",
         "model_proposed": 5,
-        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for."
+        "reason": "A commitment is an action item with an owner attached; same extraction the cluster asks for.",
+        "subject": "Flag commitments people made",
+        "account": "Birchwood Advisory",
+        "account_type": "customer",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "Medium",
+        "request_date": "2026-03-05"
       }
-    ]
+    ],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "12 (7 customers, 5 prospects)",
+        "fraction": 1.0
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.21",
+        "fraction": 0.42
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.75",
+        "fraction": 0.583
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.67",
+        "fraction": 0.175
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Summary tone presets (exec vs engineering)",
@@ -228,7 +482,41 @@
       "recency": 0.87,
       "raw": 2.34
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "3 (3 customers, 0 prospects)",
+        "fraction": 0.25
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.00",
+        "fraction": 0.0
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.90",
+        "fraction": 0.833
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.87",
+        "fraction": 0.675
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Follow-up email drafts from the meeting",
@@ -262,22 +550,83 @@
       {
         "notion_id": "ae783c85417599ff96a09b137fdcf2c6",
         "confidence": 0.786,
+        "confidence_word": "model is confident",
         "model_proposed": 7,
-        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+        "reason": "A post-call follow-up draft, just sent to chat instead of email.",
+        "subject": "Draft a chat-ready recap",
+        "account": "Quillstone Software",
+        "account_type": "customer",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "Medium",
+        "request_date": "2026-04-22"
       },
       {
         "notion_id": "ea0ced56013de68e56eeb3c8ec4fa01e",
         "confidence": 0.786,
+        "confidence_word": "model is confident",
         "model_proposed": 7,
-        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+        "reason": "A post-call follow-up draft, just sent to chat instead of email.",
+        "subject": "Draft a chat-ready recap",
+        "account": "Brightline Health",
+        "account_type": "customer",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "Medium",
+        "request_date": "2026-05-10"
       },
       {
         "notion_id": "2ffaff6b0cb21bef97800e1652373cd1",
         "confidence": 0.786,
+        "confidence_word": "model is confident",
         "model_proposed": 7,
-        "reason": "A post-call follow-up draft, just sent to chat instead of email."
+        "reason": "A post-call follow-up draft, just sent to chat instead of email.",
+        "subject": "Draft a chat-ready recap",
+        "account": "Kestrel Security",
+        "account_type": "customer",
+        "surfaces": [
+          "Brief"
+        ],
+        "priority": "Low",
+        "request_date": "2025-12-17"
       }
-    ]
+    ],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "7 (6 customers, 1 prospects)",
+        "fraction": 0.583
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.07",
+        "fraction": 0.14
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.83",
+        "fraction": 0.717
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.94",
+        "fraction": 0.85
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Two-way CRM sync for sales calls",
@@ -305,7 +654,41 @@
       "recency": 0.84,
       "raw": 4.805
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "5 (2 customers, 3 prospects)",
+        "fraction": 0.417
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.30",
+        "fraction": 0.6
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.88",
+        "fraction": 0.8
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.84",
+        "fraction": 0.6
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "Calendar-aware auto-join",
@@ -331,7 +714,41 @@
       "recency": 0.87,
       "raw": 2.123
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "3 (2 customers, 1 prospects)",
+        "fraction": 0.25
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.17",
+        "fraction": 0.34
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.70",
+        "fraction": 0.5
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.87",
+        "fraction": 0.675
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   },
   {
     "display_title": "SSO and exportable audit trail for regulated buyers",
@@ -370,34 +787,113 @@
       {
         "notion_id": "f3524c152e35d5cec49fa711d9b2c0f8",
         "confidence": 0.65,
+        "confidence_word": "model is unsure",
         "model_proposed": 10,
-        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+        "reason": "An exportable audit trail is half of the SSO and audit cluster.",
+        "subject": "Audit log of admin actions",
+        "account": "Wexford Retail Group",
+        "account_type": "prospect",
+        "surfaces": [
+          "Admin"
+        ],
+        "priority": "Medium",
+        "request_date": "2025-10-29"
       },
       {
         "notion_id": "81b328296bd85508b2431e0b1d73d081",
         "confidence": 0.626,
+        "confidence_word": "model is unsure",
         "model_proposed": 10,
-        "reason": "Mandatory SSO is the other half of the same procurement gate."
+        "reason": "Mandatory SSO is the other half of the same procurement gate.",
+        "subject": "Enforce SSO for all members",
+        "account": "Quillstone Software",
+        "account_type": "customer",
+        "surfaces": [
+          "Admin"
+        ],
+        "priority": "Low",
+        "request_date": "2026-04-13"
       },
       {
         "notion_id": "45685b5fef9c5259878129a935077bef",
         "confidence": 0.65,
+        "confidence_word": "model is unsure",
         "model_proposed": 10,
-        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+        "reason": "An exportable audit trail is half of the SSO and audit cluster.",
+        "subject": "Audit log of admin actions",
+        "account": "Vantage Freight",
+        "account_type": "prospect",
+        "surfaces": [
+          "Admin"
+        ],
+        "priority": "Medium",
+        "request_date": "2026-03-17"
       },
       {
         "notion_id": "b435c458ec8965d54355d67f70c232b0",
         "confidence": 0.626,
+        "confidence_word": "model is unsure",
         "model_proposed": 10,
-        "reason": "Mandatory SSO is the other half of the same procurement gate."
+        "reason": "Mandatory SSO is the other half of the same procurement gate.",
+        "subject": "Enforce SSO for all members",
+        "account": "Quillstone Software",
+        "account_type": "customer",
+        "surfaces": [
+          "Admin"
+        ],
+        "priority": "Medium",
+        "request_date": "2026-05-28"
       },
       {
         "notion_id": "81fccde04878f2b5a0a8df1c61c9c016",
         "confidence": 0.65,
+        "confidence_word": "model is unsure",
         "model_proposed": 10,
-        "reason": "An exportable audit trail is half of the SSO and audit cluster."
+        "reason": "An exportable audit trail is half of the SSO and audit cluster.",
+        "subject": "Audit log of admin actions",
+        "account": "Brightline Health",
+        "account_type": "customer",
+        "surfaces": [
+          "Admin"
+        ],
+        "priority": "Low",
+        "request_date": "2025-09-05"
       }
-    ]
+    ],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "8 (4 customers, 4 prospects)",
+        "fraction": 0.667
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.25",
+        "fraction": 0.5
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.79",
+        "fraction": 0.65
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.80",
+        "fraction": 0.5
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": "PM"
+    }
   },
   {
     "display_title": "Granular sharing, who sees which meetings",
@@ -424,6 +920,40 @@
       "recency": 0.7,
       "raw": 2.678
     },
-    "ai_matches": []
+    "ai_matches": [],
+    "impact_bars": [
+      {
+        "key": "accounts",
+        "label": "Accounts asking",
+        "value": "4 (3 customers, 1 prospects)",
+        "fraction": 0.333
+      },
+      {
+        "key": "prospect_weight",
+        "label": "Deals waiting on it",
+        "value": "x1.12",
+        "fraction": 0.24
+      },
+      {
+        "key": "severity",
+        "label": "Severity",
+        "value": "0.85",
+        "fraction": 0.75
+      },
+      {
+        "key": "recency",
+        "label": "Recency",
+        "value": "0.70",
+        "fraction": 0.25
+      }
+    ],
+    "sources": {
+      "feedback": "customer team",
+      "cluster": "AI, reviewed",
+      "summary": "AI",
+      "impact": "formula",
+      "effort": "eng estimate",
+      "override": null
+    }
   }
 ]

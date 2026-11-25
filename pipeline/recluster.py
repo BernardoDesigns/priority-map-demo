@@ -90,6 +90,43 @@ def impact_parts(records):
     }
 
 
+def confidence_word(c):
+    """Plain-language label shown next to every confidence number in the UI."""
+    if c >= SUGGEST_LINE:
+        return "model is confident"
+    if c >= REVIEW_LINE:
+        return "model is unsure"
+    return "model has no real opinion"
+
+
+def record_view(r):
+    """What the triage UI shows for one feedback record."""
+    return {
+        "subject": r["subject"],
+        "account": account(r),
+        "account_type": "prospect" if r.get("prospect_name") else "customer",
+        "surfaces": list(dict.fromkeys(r["products"])),
+        "priority": r.get("priority"),
+        "request_date": r["request_date"][:10],
+    }
+
+
+def impact_bars(parts, max_accounts):
+    """Four inputs to the impact score, each with a 0-1 fill for the card's bars."""
+    clip = lambda v: round(max(0.0, min(1.0, v)), 3)
+    return [
+        {"key": "accounts", "label": "Accounts asking",
+         "value": f"{parts['accounts']} ({parts['customers']} customers, {parts['prospects']} prospects)",
+         "fraction": clip(parts["accounts"] / max(1, max_accounts))},
+        {"key": "prospect_weight", "label": "Deals waiting on it",
+         "value": f"x{parts['prospect_weight']:.2f}", "fraction": clip((parts["prospect_weight"] - 1) / 0.5)},
+        {"key": "severity", "label": "Severity",
+         "value": f"{parts['severity']:.2f}", "fraction": clip((parts["severity"] - 0.4) / 0.6)},
+        {"key": "recency", "label": "Recency",
+         "value": f"{parts['recency']:.2f}", "fraction": clip((parts["recency"] - 0.6) / 0.4)},
+    ]
+
+
 WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 
 
@@ -135,6 +172,10 @@ def main():
         cands = sorted(((conf(i, k), k) for k, s in seed_by_id.items() if s["surface"] in r["products"]), reverse=True)
         proposals[r["notion_id"]] = cands[:2]
 
+    def suggest(cands):
+        return [{"cluster": k, "title": seed_by_id[k]["display_title"], "surface": seed_by_id[k]["surface"],
+                 "confidence": c, "confidence_word": confidence_word(c)} for c, k in cands]
+
     # 3 + 4. Review and triage
     joined = collections.defaultdict(list)       # cluster -> [match]
     needs_human, leftover = [], []
@@ -144,15 +185,16 @@ def main():
         d = review.get(r["subject"])
         if d and d["decision"] == "same":
             k = d["cluster"]
-            joined[k].append({"notion_id": nid, "confidence": conf(idx[nid], k),
-                              "model_proposed": top[1], "reason": d["reason"]})
+            c = conf(idx[nid], k)
+            joined[k].append({"notion_id": nid, "confidence": c, "confidence_word": confidence_word(c),
+                              "model_proposed": top[1], "reason": d["reason"], **record_view(r)})
         elif d and d["decision"] == "unsure":
             needs_human.append({"notion_id": nid, "why": "reviewer unsure", "reason": d["reason"],
-                                "suggestions": [{"cluster": k, "confidence": c} for c, k in cands]})
+                                **record_view(r), "suggestions": suggest(cands)})
         elif top[0] >= SUGGEST_LINE:
             needs_human.append({"notion_id": nid, "why": "model and reviewer disagree",
                                 "reason": (d or {}).get("reason", "Reviewer judged this a different request."),
-                                "suggestions": [{"cluster": k, "confidence": c} for c, k in cands]})
+                                **record_view(r), "suggestions": suggest(cands)})
         else:
             leftover.append(nid)
 
@@ -171,7 +213,8 @@ def main():
         if parts["accounts"] >= EMERGING_MIN_ACCOUNTS:
             name = collections.Counter(r["subject"] for r in recs).most_common(1)[0][0]
             surfaces = collections.Counter(p for r in recs for p in r["products"]).most_common(1)[0][0]
-            emerging.append({"title": name, "surface": surfaces, "notion_ids": ids, "impact_parts": parts})
+            emerging.append({"title": name, "surface": surfaces, "notion_ids": ids, "impact_parts": parts,
+                             "accounts": sorted({account(r) for r in recs if account(r)})})
         else:
             other.extend(ids)
 
@@ -182,6 +225,7 @@ def main():
         ids = list(s["notion_ids"]) + [m["notion_id"] for m in joined[k]]
         parts = impact_parts([by_id[n] for n in ids])
         clusters_out.append((s, ids, parts))
+    max_accounts = max(p["accounts"] for _, _, p in clusters_out)
     top_raw = max([p["raw"] for _, _, p in clusters_out] + [e["impact_parts"]["raw"] for e in emerging])
     scale = lambda raw: round(max(0.5, IMPACT_CEILING * raw / top_raw), 1)
 
@@ -196,6 +240,15 @@ def main():
         row["impact_score_v1"] = s["impact_score"]
         row["impact_parts"] = parts
         row["ai_matches"] = joined[k]
+        row["impact_bars"] = impact_bars(parts, max_accounts)
+        row["sources"] = {
+            "feedback": "customer team",
+            "cluster": "AI, reviewed",
+            "summary": "AI",
+            "impact": "formula",
+            "effort": "eng estimate",
+            "override": s.get("urgent_set_by") if s.get("is_urgent") else None,
+        }
         text = summaries.get(str(k))
         if text:
             bad = check_counts(text, parts)
@@ -213,9 +266,10 @@ def main():
         "about": "Feedback not in a cluster, sorted by what it needs. Generated by pipeline/recluster.py.",
         "lines": {"suggest": SUGGEST_LINE, "review": REVIEW_LINE, "emerging_min_accounts": EMERGING_MIN_ACCOUNTS},
         "baseline_similarity": round(baseline, 3),
+        "counts": {"needs_human": len(needs_human), "emerging": len(emerging), "other": len(other)},
         "needs_human": needs_human,
         "emerging": emerging,
-        "other": other,
+        "other": [{"notion_id": n, **record_view(by_id[n])} for n in other],
     }, indent=2) + "\n")
 
     # Report

@@ -12,7 +12,10 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 
 - **This repo is the code lane.** Work runs in three parallel lanes (code, deck, words) with a foreman coordinating. Only the code lane edits `app.js`, `styles.css`, `data/` and `pipeline/`. End each task with a short STATUS block (done, commit, screenshot paths, hours, blockers) for the foreman.
 - **The hero diagram is a placeholder** Bernardo is revising. Don't polish or rebuild it.
-- **Do not start servers or tunnels yourself.** If a preview or public link is needed, say so and stop. Bernardo starts them from his own shell (`cc`, `devup`, `tunnel`).
+- **Do not start servers or tunnels yourself.** Bernardo watches the build on localhost with `cc`, run from this folder, and refreshes when he likes. If a public link is needed, say so and stop.
+- **Keep it watchable:** commit at every visible step, never leave the app broken between steps, and post a one-line "worth a look" note when something visible lands.
+- **Push freely.** Vercel isn't connected yet, so a push has no audience. Bernardo reviews screenshots whenever he gets to them; fixes go in the next commit. (Once Vercel is connected, pushes deploy: revisit this.)
+- **Run `tools/` checks once per task**, not after every edit.
 - **Cache busting:** JS and CSS bust on the `?v=` string in `index.html`, not on file contents. Bump the tag on the line for the file you edited.
 - **Deploy:** connected to Vercel via Git. `git push origin main` deploys. Never use `vercel deploy` or `vercel --prod` from the CLI. (Vercel project and domain get set up last.)
 - **Honesty:** keep the footer note that Atrium is fictional and the data is synthetic. Never add real client names from the original project.
@@ -28,3 +31,36 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
 - Urgent is a **visible PM override**, never hidden: amber flag on the dot (and in the legend), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."
+
+## Code map
+
+Find things here instead of reading the whole file. Function names, not line numbers (lines move).
+
+| Area | `app.js` | `styles.css` section |
+|---|---|---|
+| Data load | `init()` loads clusters, feedback, cascades. **`data/triage.json` isn't loaded yet**: add it to `init()` with `loadJSON()` | |
+| Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, urgent, urgentBy, urgentReason, manual`) | |
+| Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
+| Filters + dimming | `mkFilters()`, `updateFilterButtonStyles()`, `sync()`, global `active` | Filters |
+| Selection | `selectCluster()` (only entry point), `focusRecommended()` | |
+| Banner | `renderBanner()`, `MAP_PICK`, `bannerItem` | Alert banner, Banner: selected-cluster state, PM override |
+| Panel shell | `openPanel()`, `closePanel()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-body` | Side panel |
+| Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
+| Unprioritized (becomes Triage) | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `buildUnprioritizedCardHTML()`, `wireUnprioritizedCard()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Promote action |
+| Promote / undo | `promoteToPriority()`, `inferScores()`, `removeFromPriority()` | Manual items |
+| Search | `openSearchPanel()`, `renderSearchResults()`, `searchableTextForUnprioritized()` | Search panel |
+
+## Reuse, don't rebuild
+
+The triage queue and score sources extend v1 pieces. One card builder, one promote flow, each taught to do more. No near-copies.
+
+| New | Extend this | New code |
+|---|---|---|
+| Triage panel, 3 sections | `renderUnprioritizedBody()` | Split into Needs a human / Emerging themes / Other from `triage.json` |
+| Triage cards | `buildUnprioritizedCardHTML()` + `wireUnprioritizedCard()` | Suggestions row: cluster title, `confidence` + `confidence_word`, `reason` |
+| "Triage (n)" | `updateUnprioritizedCount()` | n = `counts.needs_human` minus accepted/kept |
+| Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
+| Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
+| Score bars + chips | `buildItemCard()`, `.tag`, `.detail-label` | Bars from `impact_bars` (label, value, fraction), chips from `sources`, "AI-matched" from `ai_matches` |
+
+Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters carry `impact_bars`, `sources` and enriched `ai_matches`. Don't edit the pipeline during UI work.
