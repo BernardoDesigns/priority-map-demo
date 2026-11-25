@@ -44,11 +44,11 @@
           "engineer_weeks": 2
         },
         {
-          "title": "Noise suppression for room mics",
+          "title": "Live captions during a call",
           "engineer_weeks": 3
         },
         {
-          "title": "Language detection per speaker",
+          "title": "Punctuation and paragraph breaks",
           "engineer_weeks": 3.5
         }
       ],
@@ -61,7 +61,7 @@
       "title": "Offline capture for spotty conference-room wifi",
       "similar_work": [
         {
-          "title": "Crash-safe recording recovery",
+          "title": "Battery saver for long recordings",
           "engineer_weeks": 3.5
         },
         {
@@ -118,19 +118,19 @@
       "title": "Action items that actually assign owners",
       "similar_work": [
         {
-          "title": "Decision highlights in summaries",
+          "title": "Brief read status",
           "engineer_weeks": 2
         },
         {
-          "title": "Mentions and notifications",
+          "title": "Talk-time breakdown",
           "engineer_weeks": 2.5
         },
         {
-          "title": "Task export to Asana and Jira",
+          "title": "Comment threads on a brief",
           "engineer_weeks": 3
         },
         {
-          "title": "Meeting templates",
+          "title": "Mobile view of the brief",
           "engineer_weeks": 4
         }
       ],
@@ -143,15 +143,15 @@
       "title": "Summary tone presets (exec vs engineering)",
       "similar_work": [
         {
-          "title": "Show or hide summary sections",
+          "title": "Thumbs up or down on a summary",
           "engineer_weeks": 1
         },
         {
-          "title": "Default summary recipients",
+          "title": "Regenerate a summary on request",
           "engineer_weeks": 1.5
         },
         {
-          "title": "Daily summary digest",
+          "title": "Print layout for briefs",
           "engineer_weeks": 2
         }
       ],
@@ -164,7 +164,7 @@
       "title": "Follow-up email drafts from the meeting",
       "similar_work": [
         {
-          "title": "Email delivery of summaries",
+          "title": "Suggested meeting titles",
           "engineer_weeks": 3
         },
         {
@@ -183,11 +183,11 @@
       "title": "Two-way CRM sync for sales calls",
       "similar_work": [
         {
-          "title": "One-way Salesforce export",
+          "title": "One-way learning system export",
           "engineer_weeks": 8
         },
         {
-          "title": "Slack and Teams two-way integration",
+          "title": "Two-way applicant tracking sync",
           "engineer_weeks": 18
         }
       ],
@@ -206,11 +206,11 @@
           "engineer_weeks": 1
         },
         {
-          "title": "Scheduled recording start",
+          "title": "Waiting room handling",
           "engineer_weeks": 2
         },
         {
-          "title": "Rejoin after a dropped call",
+          "title": "Leave when the call ends",
           "engineer_weeks": 2
         }
       ],
@@ -223,15 +223,15 @@
       "title": "SSO and exportable audit trail for regulated buyers",
       "similar_work": [
         {
-          "title": "SCIM user provisioning",
+          "title": "IP allowlisting",
           "engineer_weeks": 10
         },
         {
-          "title": "Admin activity log",
+          "title": "Managed device policies",
           "engineer_weeks": 14
         },
         {
-          "title": "Data residency controls",
+          "title": "Customer-managed encryption keys",
           "engineer_weeks": 18
         }
       ],
@@ -251,7 +251,7 @@
           "engineer_weeks": 5
         },
         {
-          "title": "Member groups",
+          "title": "Approval step for new members",
           "engineer_weeks": 6
         },
         {

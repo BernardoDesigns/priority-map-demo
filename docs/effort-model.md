@@ -81,6 +81,8 @@ Every effort score carries a confidence from 0 to 1. It uses the same lines as t
 
 **A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. That's the existing "Estimated, Needs Review" state with a number on it.
 
+Promoted requests and themes get a floor of 0.1 · Low. The points table alone would give 0, but a floor keeps "unknown until a spike" visible instead of looking like no score.
+
 ## Team pace: from effort to calendar time
 
 Effort is how much work it is. Pace is how long that takes this team right now. Pace comes from last quarter's tracker data: how many engineers the surface team has, and what share of their closed tickets was roadmap work (the rest went to bugs, support and upkeep).
@@ -120,25 +122,25 @@ Scores match `effort_score` in `data/priority_clusters.json`. Every row is confi
 The shipped epics are fictional Atrium work.
 
 **Action items that actually assign owners** (the recommendation). Brief team.
-- Similar work: Decision highlights in summaries (2), Mentions and notifications (2.5), Task export to Asana and Jira (3), Meeting templates (4). Median 2.75.
+- Similar work: Brief read status (2), Talk-time breakdown (2.5), Comment threads on a brief (3), Mobile view of the brief (4). Median 2.75.
 - No risk flags. Adjusted 2.75 engineer-weeks. **Score 3.**
 - Confidence **0.9 · High**: four similar pieces of work, actuals within 2× of each other, confirmed this quarter.
 - Pace: about 1 week of the Brief team's roadmap time.
 
 **Two-way CRM sync for sales calls.** Connect team.
-- Similar work: One-way Salesforce export (8), Slack and Teams two-way integration (18). Median 13.
+- Similar work: One-way learning system export (8), Two-way applicant tracking sync (18). Median 13.
 - Third-party dependency × 1.2. Adjusted 15.6 engineer-weeks. **Score 7.**
 - Confidence **0.65 · Medium**: only two similar pieces of work, and one took more than twice as long as the other.
 - Pace: about 10 weeks. The Connect team's roadmap time for most of a quarter.
 
 **Speaker labels that survive crosstalk.** Capture team.
-- Similar work: Speaker enrollment with voice profiles (2), Noise suppression for room mics (3), Language detection per speaker (3.5). Median 3.
+- Similar work: Speaker enrollment with voice profiles (2), Live captions during a call (3), Punctuation and paragraph breaks (3.5). Median 3.
 - No risk flags. Adjusted 3 engineer-weeks. **Score 3.**
 - Confidence **0.9 · High.**
 - Pace: about 1 week.
 
 **SSO and exportable audit trail for regulated buyers.** Admin team.
-- Similar work: SCIM user provisioning (10), Admin activity log (14), Data residency controls (18). Median 14.
+- Similar work: IP allowlisting (10), Managed device policies (14), Customer-managed encryption keys (18). Median 14.
 - Security or compliance review × 1.2, Cross-team work × 1.25. Adjusted 21 engineer-weeks. **Score 8.**
 - Confidence **0.9 · High**: big, but well understood. High effort and high confidence aren't opposites.
 - Pace: about 10 weeks.
@@ -163,7 +165,7 @@ Engineering's input lives in `pipeline/effort_estimates.json` (teams, similar wo
 
 ```json
 "effort_model": {
-  "analogues": [{ "title": "One-way Salesforce export", "engineer_weeks": 8 }],
+  "analogues": [{ "title": "One-way learning system export", "engineer_weeks": 8 }],
   "baseline_weeks": 13,
   "risks": [{ "label": "Third-party dependency", "multiplier": 1.2 }],
   "adjusted_weeks": 15.6,
