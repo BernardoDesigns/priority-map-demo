@@ -20,7 +20,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 09:40 | 09:42 | 0.03 | Claude Code | Round 3 follow-up: effort wording out of 10 summaries and into the prompt rules, recommendation in title green, README override lines rewritten; checks pass |
 | 2026-11-25 | Code | 09:58 | 09:58 | 0.02 | Claude Code | README: intro and banner lines match the app (no override, fixed banner) |
 | 2026-11-25 | Code (prep) | 11:35 | 11:39 | 0.07 | Claude (chat session) | Effort model spec (docs/effort-model.md): similar shipped work, risk multipliers, engineer sign-off, 0 to 10 scale, confidence, team pace; worked numbers for all 11 clusters that reproduce the current effort scores. Docs only, no app change |
+| 2026-11-25 | Code | 11:49 | 12:03 | 0.23 | Claude Code | Effort model: engineering's estimates, effort.py (stops if a score differs), effort_model on all 11 clusters, carried through recluster.py; Effort Confidence line in the hover label, placement measured from the label; CLAUDE.md and READMEs; checks pass |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 0.93 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 15.0
+**Hours of work (all lanes):** 1.16 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 15.4

@@ -276,6 +276,7 @@ function mapClusterToItem(row, feedbackMap) {
     bars: row.impact_bars || [],
     parts: row.impact_parts || null,
     aiMatches: row.ai_matches || [],
+    effortModel: row.effort_model || null,
   };
 }
 
@@ -1101,15 +1102,55 @@ function dotSize(item) {
   return Math.round(DOT_MIN + t * (DOT_MAX - DOT_MIN));
 }
 
+function dotName(item) {
+  const n = item.accounts || 0;
+  // Non-breaking, so a wrapped name never leaves a stray dot or splits the count
+  return item.title + (n ? '\u00a0·\u00a0' + n + '\u00a0Account' + (n !== 1 ? 's' : '') : '');
+}
+
 // Size, stacking and label: everything on a dot that follows its account count.
 function paintDot(d, item) {
   const size = dotSize(item);
   d.style.width = size + 'px';
   d.style.height = size + 'px';
   d.style.zIndex = 100 - size;
-  const n = item.accounts || 0;
-  d.dataset.title = item.title + (n ? '  ·  ' + n + ' Account' + (n !== 1 ? 's' : '') : '');
-  d.setAttribute('aria-label', d.dataset.title);
+  d.dataset.title = dotName(item);
+  const effort = effortLine(item);
+  d.setAttribute('aria-label', d.dataset.title + ', ' + effort);
+  fillLabel(d.querySelector('.dot-label'), d.dataset.title, effort);
+}
+
+// How sure engineering is of the effort score. A promoted request or theme has
+// no similar work on file and no sign-off.
+function effortLine(item) {
+  const { confidence, confidence_word } = item.effortModel || { confidence: 0.1, confidence_word: 'Low' };
+  return 'Effort Confidence: ' + confidence + ' · ' + confidence_word;
+}
+
+function fillLabel(el, name, effort) {
+  el.children[0].textContent = name;
+  el.children[1].textContent = effort;
+}
+
+function makeLabel(cls) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.setAttribute('aria-hidden', 'true');
+  el.append(document.createElement('div'), document.createElement('div'));
+  el.children[1].className = 'dot-label-effort';
+  return el;
+}
+
+// The label's real size, from a hidden copy in the chart. Names wrap to one,
+// two or three lines, so no fixed height works for all of them.
+let labelRuler;
+function labelSize(item) {
+  if (!labelRuler) {
+    labelRuler = makeLabel('dot-label dot-label-ruler');
+    document.getElementById('scatter').appendChild(labelRuler);
+  }
+  fillLabel(labelRuler, dotName(item), effortLine(item));
+  return { w: labelRuler.offsetWidth, h: labelRuler.offsetHeight };
 }
 
 // Push dots apart until none overlap. Works in real pixels so the gap holds
@@ -1119,6 +1160,7 @@ const DOT_GAP = 8;
 const GLOW = 6;
 const EDGE = 6;        // breathing room between any dot state and the chart border
 const STATE_SCALE = 1.3; // matches .dot:hover / .dot-selected in styles.css
+const LABEL_GAP = 10;    // matches the .dot-label offset in styles.css
 function resolveCollisions(items) {
   const scatter = document.getElementById('scatter');
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
@@ -1132,7 +1174,7 @@ function resolveCollisions(items) {
     const half = dotSize(item) / 2;
     const r = half + (item._recommended ? GLOW : 0);
     const big = (half + GLOW) * STATE_SCALE;
-    return { id: item.id, x: item.x / 100 * W, y: item.y / 100 * H, r, big, i };
+    return { id: item.id, x: item.x / 100 * W, y: item.y / 100 * H, r, big, i, half, label: labelSize(item) };
   });
   const clamp = p => {
     p.x = Math.max(p.big + EDGE, Math.min(W - p.big - EDGE, p.x));
@@ -1169,12 +1211,15 @@ function resolveCollisions(items) {
   }
 
   // Tooltip placement: flip below near the top, pin to an edge near the sides,
-  // so the hover label stays inside the chart too.
+  // so the hover label stays inside the chart too. Thresholds come from each
+  // label's own size, measured on the dot at full hover scale.
   const posMap = {};
   pts.forEach(p => {
+    const above = (p.half + LABEL_GAP) * STATE_SCALE + p.label.h + EDGE;
+    const side = p.label.w / 2 + EDGE;
     posMap[p.id] = {
       x: p.x / W * 100, y: p.y / H * 100,
-      tip: (p.y < 70 ? 'tip-below' : '') + (p.x < 150 ? ' tip-left' : p.x > W - 150 ? ' tip-right' : ''),
+      tip: (p.y < above ? 'tip-below' : '') + (p.x < side ? ' tip-left' : p.x > W - side ? ' tip-right' : ''),
     };
   });
   return posMap;
@@ -1215,6 +1260,7 @@ function renderDots() {
       d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c;
     }
     d.style.setProperty('--surface', c);
+    d.appendChild(makeLabel('dot-label'));
     paintDot(d, item);
     d.setAttribute('role', 'button');
     d.setAttribute('tabindex', '0');
@@ -1231,6 +1277,9 @@ function buildUI() {
   mkFilters(document.getElementById('hfilters'));
   renderDots();
 }
+
+// Labels are measured, so measure again once the web fonts are in
+document.fonts?.ready.then(repositionDots);
 
 // Re-resolve collisions when the plot resizes (orientation change, etc.)
 let resizeRaf;

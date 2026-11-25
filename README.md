@@ -15,7 +15,7 @@ The sample dataset is synthetic, built for Atrium, a fictional company: the meet
 | **Size** | How many unique accounts are asking for it |
 | **Green banner** | The recommended priority: the best impact for the effort. There's no override in the tool |
 
-Dots carry no numbers, because position already does the ranking. Names show on hover and in the card.
+Dots carry no numbers, because position already does the ranking. Names show on hover and in the card. The hover label also says how sure the effort score is.
 
 **On first load** the recommended priority is already in focus: its surface pill is filled, the other surfaces dim, and its card opens in the side panel. No clicks needed to see what the tool recommends and why.
 
@@ -33,7 +33,7 @@ Feedback flows through six steps. Each one drives a specific part of the interfa
 | **2. Embed** | Each request (subject, description, benefit) is turned into a vector with a small local model (MiniLM), so requests that mean the same thing sit close together even when worded differently | (behind the scenes) |
 | **3. Match + confidence** | Each unclustered request is scored against every cluster in its surface. Confidence is relative: 1.0 means it fits as well as a typical item already in that cluster | The triage queue |
 | **4. Review** | Every match the model proposes gets a second read: same request, different request, or unsure. A confident score alone never puts anything on the map | Which records join a cluster, and the "AI-matched" marker |
-| **5. Score** | Impact (0 to 10) = **55% mission fit + 45% demand**. Mission fit is scored against the company profile, with a one-line reason. Demand = unique accounts × prospect weight × severity × recency. Effort comes from the engineering estimate (how it's graded: `docs/effort-model.md`, a design shown with synthetic data) | Dot position and size |
+| **5. Score** | Impact (0 to 10) = **55% mission fit + 45% demand**. Mission fit is scored against the company profile, with a one-line reason. Demand = unique accounts × prospect weight × severity × recency. Effort is sized from similar shipped work, adjusted for known risks and confirmed by the engineer who owns the surface (`docs/effort-model.md`). It's a design shown with synthetic data: no tracker integration is built | Dot position and size, and the Effort Confidence line on hover |
 | **6. Summarize** | Each cluster gets a short "why this matters" written from its own records. Every count it states is checked against the data | Cluster cards and the banner |
 
 ### Mission fit
