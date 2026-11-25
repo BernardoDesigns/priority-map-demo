@@ -23,6 +23,9 @@ Stages (each one maps to a row of the "engine" diagram):
                  and the weights, the AI applies them.
   6. Summaries   "why this matters" text from summaries.json, checked so every
                  count it states matches the records behind the card.
+  7. Effort      effort.py puts effort_model on every cluster from engineering's
+                 input (effort_estimates.json), and stops the run before anything is
+                 written if a computed score differs from effort_score.
 
 Outputs: data/priority_clusters.json, data/triage.json, pipeline/out/report.md
 """
@@ -34,6 +37,8 @@ import re
 import sys
 
 import numpy as np
+
+import effort
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PIPE = ROOT / "pipeline"
@@ -291,6 +296,9 @@ def main():
         e["impact_score"] = impact(e["impact_parts"]["raw"], fit["fit"])
         e["impact_bars"] = impact_bars(e["impact_parts"], max_accounts, fit)
     emerging.sort(key=lambda e: -e["impact_score"])
+
+    # 7. Effort model, before anything is written
+    effort.attach(rows)
 
     (DATA / "priority_clusters.json").write_text(json.dumps(rows, indent=2) + "\n")
     (DATA / "triage.json").write_text(json.dumps({

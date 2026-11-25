@@ -1,0 +1,269 @@
+{
+  "about": "Engineering's input to the effort model (docs/effort-model.md). Fictional: Atrium's teams, shipped work, tracker stats and sign-offs are made up, shaped like what a Jira or Linear export would return. No tracker is connected. Read by pipeline/effort.py.",
+  "synthetic": true,
+  "quarter": "2026-Q4",
+  "teams": {
+    "Capture": {
+      "engineers": 5,
+      "roadmap_share": 0.6,
+      "median_days_to_close": 4,
+      "open_tickets": 38
+    },
+    "Recall": {
+      "engineers": 4,
+      "roadmap_share": 0.55,
+      "median_days_to_close": 5,
+      "open_tickets": 31
+    },
+    "Brief": {
+      "engineers": 4,
+      "roadmap_share": 0.6,
+      "median_days_to_close": 3,
+      "open_tickets": 22
+    },
+    "Connect": {
+      "engineers": 3,
+      "roadmap_share": 0.5,
+      "median_days_to_close": 6,
+      "open_tickets": 41
+    },
+    "Admin": {
+      "engineers": 4,
+      "roadmap_share": 0.5,
+      "median_days_to_close": 6,
+      "open_tickets": 35
+    }
+  },
+  "estimates": [
+    {
+      "cluster": 1,
+      "title": "Speaker labels that survive crosstalk",
+      "similar_work": [
+        {
+          "title": "Speaker enrollment with voice profiles",
+          "engineer_weeks": 2
+        },
+        {
+          "title": "Noise suppression for room mics",
+          "engineer_weeks": 3
+        },
+        {
+          "title": "Language detection per speaker",
+          "engineer_weeks": 3.5
+        }
+      ],
+      "risks": [],
+      "confirmed_by": "Engineering lead, Capture",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 2,
+      "title": "Offline capture for spotty conference-room wifi",
+      "similar_work": [
+        {
+          "title": "Crash-safe recording recovery",
+          "engineer_weeks": 3.5
+        },
+        {
+          "title": "Desktop recorder app",
+          "engineer_weeks": 9.5
+        }
+      ],
+      "risks": [
+        "New infrastructure"
+      ],
+      "confirmed_by": "Engineering lead, Capture",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 3,
+      "title": "Search that understands \"that thing Dana said about pricing\"",
+      "similar_work": [
+        {
+          "title": "Keyword search across transcripts",
+          "engineer_weeks": 8
+        }
+      ],
+      "risks": [
+        "New infrastructure"
+      ],
+      "confirmed_by": "Engineering lead, Recall",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 4,
+      "title": "Retention controls per workspace",
+      "similar_work": [
+        {
+          "title": "Meeting trash and restore",
+          "engineer_weeks": 3
+        },
+        {
+          "title": "Workspace storage limits",
+          "engineer_weeks": 4
+        },
+        {
+          "title": "Meeting history import",
+          "engineer_weeks": 5
+        }
+      ],
+      "risks": [
+        "Security or compliance review"
+      ],
+      "confirmed_by": "Engineering lead, Recall",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 5,
+      "title": "Action items that actually assign owners",
+      "similar_work": [
+        {
+          "title": "Decision highlights in summaries",
+          "engineer_weeks": 2
+        },
+        {
+          "title": "Mentions and notifications",
+          "engineer_weeks": 2.5
+        },
+        {
+          "title": "Task export to Asana and Jira",
+          "engineer_weeks": 3
+        },
+        {
+          "title": "Meeting templates",
+          "engineer_weeks": 4
+        }
+      ],
+      "risks": [],
+      "confirmed_by": "Engineering lead, Brief",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 6,
+      "title": "Summary tone presets (exec vs engineering)",
+      "similar_work": [
+        {
+          "title": "Show or hide summary sections",
+          "engineer_weeks": 1
+        },
+        {
+          "title": "Default summary recipients",
+          "engineer_weeks": 1.5
+        },
+        {
+          "title": "Daily summary digest",
+          "engineer_weeks": 2
+        }
+      ],
+      "risks": [],
+      "confirmed_by": "Engineering lead, Brief",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 7,
+      "title": "Follow-up email drafts from the meeting",
+      "similar_work": [
+        {
+          "title": "Email delivery of summaries",
+          "engineer_weeks": 3
+        },
+        {
+          "title": "Summary pages for people outside the workspace",
+          "engineer_weeks": 5
+        }
+      ],
+      "risks": [
+        "Third-party dependency"
+      ],
+      "confirmed_by": "Engineering lead, Brief",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 8,
+      "title": "Two-way CRM sync for sales calls",
+      "similar_work": [
+        {
+          "title": "One-way Salesforce export",
+          "engineer_weeks": 8
+        },
+        {
+          "title": "Slack and Teams two-way integration",
+          "engineer_weeks": 18
+        }
+      ],
+      "risks": [
+        "Third-party dependency"
+      ],
+      "confirmed_by": "Engineering lead, Connect",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 9,
+      "title": "Calendar-aware auto-join",
+      "similar_work": [
+        {
+          "title": "Join by pasted meeting link",
+          "engineer_weeks": 1
+        },
+        {
+          "title": "Scheduled recording start",
+          "engineer_weeks": 2
+        },
+        {
+          "title": "Rejoin after a dropped call",
+          "engineer_weeks": 2
+        }
+      ],
+      "risks": [],
+      "confirmed_by": "Engineering lead, Connect",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 10,
+      "title": "SSO and exportable audit trail for regulated buyers",
+      "similar_work": [
+        {
+          "title": "SCIM user provisioning",
+          "engineer_weeks": 10
+        },
+        {
+          "title": "Admin activity log",
+          "engineer_weeks": 14
+        },
+        {
+          "title": "Data residency controls",
+          "engineer_weeks": 18
+        }
+      ],
+      "risks": [
+        "Security or compliance review",
+        "Cross-team work"
+      ],
+      "confirmed_by": "Engineering lead, Admin",
+      "confirmed_quarter": "2026-Q4"
+    },
+    {
+      "cluster": 11,
+      "title": "Granular sharing, who sees which meetings",
+      "similar_work": [
+        {
+          "title": "Share links that expire",
+          "engineer_weeks": 5
+        },
+        {
+          "title": "Member groups",
+          "engineer_weeks": 6
+        },
+        {
+          "title": "Multi-workspace accounts",
+          "engineer_weeks": 8
+        }
+      ],
+      "risks": [
+        "Security or compliance review"
+      ],
+      "confirmed_by": "Engineering lead, Admin",
+      "confirmed_quarter": "2026-Q4"
+    }
+  ]
+}
