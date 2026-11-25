@@ -11,7 +11,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 06:37 | 06:52 | 0.25 | Claude Code | Triage queue (accept, keep separate, promote themes, undo), score sources (bars, chips, AI-matched, mission panel), 15 deck screenshots; includes the two Eames rows below |
 | 2026-11-25 | Code (Eames) | 06:37 | 06:39 | 0.03 | Claude Code, Eames | Triage spec (docs/triage-spec.md), counted inside the code session |
 | 2026-11-25 | Code (Eames) | 06:47 | 06:52 | 0.08 | Claude Code, Eames | Final check against conventions.md, viewer-visible fixes, docs/next.md; counted inside the code session |
+| 2026-11-25 | Code | 07:05 | 07:08 | 0.05 | Claude Code | Removed the divider above the footer; checks pass; page-bottom screenshot added, joined-card replaced |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 0.45 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 10.2.
+**Hours of work (all lanes):** 0.5 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 10.5

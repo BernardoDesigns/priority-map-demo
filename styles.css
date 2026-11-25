@@ -508,7 +508,6 @@ body {
   font-size: 11px;
   color: var(--text3);
   padding: 40px 0 24px;
-  border-top: 1px solid var(--border);
   margin-top: 40px;
   letter-spacing: .04em;
   text-transform: uppercase;
