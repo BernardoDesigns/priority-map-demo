@@ -121,7 +121,10 @@ INV="""() => {
   const rings=$$('.dot.dot-ring');
   ok('one ring, the selected',rings.length===(selected?1:0)&&(!selected||rings[0]===dot(selected)));
   ok('selected not dimmed',!selected||!dot(selected).classList.contains('dot-dim'));
-  ok('touched not dimmed',D.filter(i=>i._record||i.joined.length).every(i=>!dot(i).classList.contains('dot-dim')));
+  // Dimming follows the view: no filter lights all, a surface exactly its dots, triage exactly what this session touched
+  const want=D.filter(i=>!active||(active==='__unprioritized__'?!!i._record||i.joined.length>0:i.s===active)).map(i=>i.id).sort((a,b)=>a-b);
+  const lit=D.filter(i=>!dot(i).classList.contains('dot-dim')).map(i=>i.id).sort((a,b)=>a-b);
+  ok('lit set '+JSON.stringify(lit)+' want '+JSON.stringify(want),JSON.stringify(lit)===JSON.stringify(want));
   ok('filled pill is active',JSON.stringify($$('.fbtn[data-s].fbtn-filled').map(b=>b.dataset.s))===JSON.stringify(SK.includes(active)?[active]:[]));
   const tri=active==='__unprioritized__';
   ok('triage pill is active',$('#unprioritized-btn').classList.contains('fbtn-active')===tri);
@@ -204,7 +207,28 @@ async def walk(pg,w):
         bad.append(f'{tag}: {str(e).splitlines()[0]}')
       if any(b.startswith(tag) for b in bad):  # start the next one clean
         await pg.reload(); await pg.wait_for_timeout(1500)
-  return f'{n} steps, {len(starts)*len(actions)} walks: '+('True' if not bad else 'FAIL '+str(bad[:8]))
+  # Three themes from three surfaces (two from search, one from triage), then every surface
+  # pill and one selected cluster per surface: the lit set is exactly that surface's dots.
+  try:
+    picks=await pg.evaluate("(()=>{const seen=new Set();return TRIAGE.themes.filter(r=>!seen.has(r.surface)&&seen.add(r.surface)).slice(0,3).map(r=>[r.key,r.title])})()")
+    for k,(key,title) in enumerate(picks):
+      if k<2: await search(title)
+      else: await triage('themes')
+      await pg.click(card(key)+' [data-action=promote-theme]'); await pg.wait_for_timeout(350); await check(f'{w} three surfaces / promote {k}')
+    promoted=await pg.evaluate("Object.fromEntries(D.filter(i=>i._record).map(i=>[i.s,i.id]))")
+    for s_ in await pg.evaluate("SK"):
+      if await is_open(): await pg.click('#panel-close'); await pg.wait_for_timeout(350)
+      await pg.click(f'#hfilters .fbtn[data-s="{s_}"]'); await pg.wait_for_timeout(350); await check(f'{w} three surfaces / pill {s_}')
+      if phone: await pg.click('#panel-close'); await pg.wait_for_timeout(350)
+      i=promoted.get(s_) or await pg.evaluate(f"D.find(i=>i.s==='{s_}').id")
+      await pg.click(f'#d{i}'); await pg.wait_for_timeout(350); await check(f'{w} three surfaces / select {s_}')
+    await triage('themes')
+    for key,_ in picks: await pg.click(card(key)+' [data-action=undo]'); await pg.wait_for_timeout(300)
+    await check(f'{w} three surfaces / undo'); await pg.click('#panel-close'); await pg.wait_for_timeout(400); await check(f'{w} three surfaces / close')
+    if await pg.evaluate(SNAP)!=first: bad.append(f'{w} three surfaces: not back to first load')
+  except Exception as e:
+    bad.append(f'{w} three surfaces: {str(e).splitlines()[0]}')
+  return f'{n} steps, {len(starts)*len(actions)+1} walks: '+('True' if not bad else 'FAIL '+str(bad[:8]))
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()

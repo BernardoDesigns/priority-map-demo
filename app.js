@@ -1120,11 +1120,11 @@ function sync() {
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
     if (!d) return;
-    // What this session's decisions have touched is never dimmed, whatever the filter
-    const touched = !!item._record || item.joined.length > 0;
+    // Dimming follows the view: no filter lights everything, a surface lights
+    // exactly its dots, and triage lights what this session's decisions touched
     let show;
-    if (!active || touched) show = true;
-    else if (active === '__unprioritized__') show = false;
+    if (!active) show = true;
+    else if (active === '__unprioritized__') show = !!item._record || item.joined.length > 0;
     else show = item.s === active;
     d.classList.toggle('dot-dim', !show);
   });
