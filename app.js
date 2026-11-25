@@ -339,6 +339,7 @@ function closePanel() {
   respaceAfterSlide();
   panelMode = null;
   renderBaseBody = null;
+  resetSearchInput(); // so the phone's toolbar field doesn't keep an old query
   selected = null;
   paintSelection();
   setSurface(null); // nothing selected, so the whole map is lit
@@ -690,8 +691,12 @@ function renderMissionBody() {
 
 /* ── Search panel ── */
 
+// Search is a view of everything: from any state it clears the selection and
+// the filter, so the whole map is lit and the results cover every surface.
 function openSearchPanel() {
   panelMode = 'search';
+  clearSelection();
+  setSurface(null);
   renderBaseBody = renderSearchBody;
   resetSearchInput();
   renderBaseBody();
@@ -762,11 +767,8 @@ function renderSearchResults(query) {
   }
   const q = query.trim().toLowerCase();
 
-  // Respect the active category filter — show only that category + unprioritized
-  const categories = active ? SK.filter(s => s === active) : SK;
-
-  // Group prioritized items by category, in SK order
-  const groups = categories.map(s => ({
+  // Every surface, always: search has no filter of its own
+  const groups = SK.map(s => ({
     category: s,
     color: SURF[s]?.c || '#888',
     items: D
@@ -1005,8 +1007,11 @@ function removeFromPriority(item) {
   const idx = D.indexOf(item);
   if (idx > -1) D.splice(idx, 1);
   if (item._record) item._record.decision = null; // open again
+  // A removed cluster can't stay selected, and its surface stays unfilled
+  if (item === selected) { selected = null; active = null; }
   updateUnprioritizedCount();
   refreshMap();
+  paintSelection();
 }
 
 /* ── Triage decisions (session only) ── */
@@ -1115,10 +1120,11 @@ function sync() {
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
     if (!d) return;
+    // What this session's decisions have touched is never dimmed, whatever the filter
+    const touched = !!item._record || item.joined.length > 0;
     let show;
-    if (!active) show = true;
-    // Triage dims the map, except what this session's decisions have touched
-    else if (active === '__unprioritized__') show = item._record || item.joined.length > 0;
+    if (!active || touched) show = true;
+    else if (active === '__unprioritized__') show = false;
     else show = item.s === active;
     d.classList.toggle('dot-dim', !show);
   });
@@ -1398,8 +1404,8 @@ async function init() {
     if (sourceInput !== panelInput && panelInput) panelInput.value = q;
     if (sourceInput !== toolbarInput && toolbarInput) toolbarInput.value = q;
     if (q.trim()) {
-      // If panel is closed, open it in search mode first
-      if (!document.getElementById('side-panel').classList.contains('open')) {
+      // From a closed panel or any other view, typing opens search first
+      if (panelMode !== 'search') {
         openSearchPanel();
         // Re-sync the panel input after open (it may have been reset)
         if (panelInput) panelInput.value = q;
