@@ -339,6 +339,7 @@ function paintSelection() {
     const d = document.getElementById('d' + item.id);
     if (!d) return;
     d.classList.toggle('dot-selected', item === selected);
+    d.classList.toggle('dot-ring', item === selected);
     d.classList.toggle('dot-glow', resting && !!item._recommended);
   });
   document.getElementById('alert-banner')
@@ -407,8 +408,7 @@ function renderCategoryBody(selectedItem) {
 
   const selectedCard = buildItemCard(selectedItem, c);
   selectedCard.classList.add('card-selected');
-  const selectedNum = selectedCard.querySelector('.item-num');
-  if (selectedNum) selectedNum.style.boxShadow = '0 0 0 4px ' + c + '40';
+  selectedCard.querySelector('.item-num').classList.add('dot-ring');
   bodyEl.appendChild(selectedCard);
 
   if (siblings.length) {
@@ -529,6 +529,14 @@ function buildTags(labels) {
   }).map(l => '<span class="tag">' + toTitleCase(String(l)) + '</span>').join('');
 }
 
+// A cluster dot's fill, wherever it appears: the matrix, its card, the banner.
+// Promoted items are dashed. `.dot-ring` (styles.css) reads --surface for its halo.
+function dotFill(item, c) {
+  return '--surface:' + c + ';' + (item.manual
+    ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
+    : 'background:' + c);
+}
+
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
@@ -539,9 +547,7 @@ function buildItemCard(item, c) {
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
   el.innerHTML = `<div class="card-top${statusTags ? '' : ' card-top-plain'}">
-    <div class="item-num" style="${item.manual
-      ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
-      : 'background:' + c}" aria-hidden="true"></div>
+    <div class="item-num" style="${dotFill(item, c)}" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${item.title}</div>
       ${statusTags ? '<div class="tags">' + statusTags + '</div>' : ''}
@@ -1252,14 +1258,7 @@ function renderDots() {
     d.id = 'd' + item.id;
     const c = SURF[item.s]?.c || '#888';
     const pos = posMap[item.id] || { x: item.x, y: item.y };
-    if (item.manual) {
-      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y
-        + '%;background:transparent;border:2px dashed ' + c
-        + ';color:' + c;
-    } else {
-      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c;
-    }
-    d.style.setProperty('--surface', c);
+    d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;' + dotFill(item, c);
     d.appendChild(makeLabel('dot-label'));
     paintDot(d, item);
     d.setAttribute('role', 'button');
@@ -1456,7 +1455,7 @@ function renderBanner() {
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  el.innerHTML = `<div class="alert-icon" style="background:${c}" aria-hidden="true"></div>
+  el.innerHTML = `<div class="alert-icon dot-ring" style="${dotFill(rec, c)}" aria-hidden="true"></div>
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>
