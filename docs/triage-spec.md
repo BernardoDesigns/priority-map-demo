@@ -1,6 +1,6 @@
 # Triage queue spec
 
-> Superseded Nov 25, 2026. The panel is now Emerging Themes, Needs a Human, Decided by AI, grouped by request. The current rules are in `CLAUDE.md`.
+> Superseded Nov 25, 2026. The panel is now Emerging Themes and Omitted by AI, grouped by request. The current rules are in `CLAUDE.md`.
 
 Phase 6, existing patterns only. No Figma brand pass. Feeling: **a short stack of real questions, each with the evidence beside it, that you can put down at any point.** Calm, never alarmed.
 

@@ -66,12 +66,11 @@ Lives in `data/triage.json`, sorted by what it needs:
 | Group | What's in it |
 |---|---|
 | **Emerging themes** | Three or more accounts asking for the same thing that no cluster covers yet. First, because it's the discovery: 17 themes nobody had named |
-| **Needs a human** | Only what the reviewer couldn't call. 3 requests (9 records) |
-| **Decided by AI** | The model matched it, the reviewer disagreed, and the reviewer's call stands with its reason. 10 requests (22 records). A person can overrule any of them |
+| **Omitted by AI** | The AI matched it to a cluster, and its reviewer either called it a different request or wasn't sure. Either way it stays off the map, with the reason. 13 requests (31 records). A person can overrule any of them |
 
-Records asking the same thing are one card, so a decision covers every account behind it. The toolbar counts only what needs a human. The 51 single requests are held until more accounts ask, and stay searchable.
+Records asking the same thing are one card, so overruling covers every account behind it. The toolbar counts the themes still open. The 51 single requests are held until more accounts ask, and stay searchable.
 
-A theme or a single request can be promoted by hand. It lands dashed and tagged "estimated, needs review", with placeholder scores (the average for its surface) until someone confirms real numbers.
+A promoted theme lands on the map as a normal cluster: it keeps the impact the pipeline gave it, and its effort is the average for its surface until engineering estimates it. A single request can be promoted by hand from search. It lands dashed and tagged "estimated, needs review", with placeholder scores, until someone confirms real numbers.
 
 ---
 

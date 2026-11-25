@@ -79,7 +79,7 @@ Every effort score carries a confidence from 0 to 1. It uses the same lines as t
 
 **In the UI:** one extra line in the dot's hover label, under the name: `Effort Confidence: 0.9 · High`. Nothing else about effort is shown. It stays off the card.
 
-**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. That's the existing "Estimated, Needs Review" state with a number on it.
+**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. A promoted theme is a normal cluster on the map, so this line is where the missing estimate shows. A promoted request also wears the dashed "Estimated, Needs Review" state.
 
 Promoted requests and themes get a floor of 0.1 · Low. The points table alone would give 0, but a floor keeps "unknown until a spike" visible instead of looking like no score.
 
@@ -149,7 +149,7 @@ The line this buys in the room: CRM sync isn't only a 3 out of 10 on mission fit
 
 ## What the model does when it can't know
 
-- **No similar work on file:** the honest answer is "unknown until a spike." Confidence is Low and the item wears the existing dashed "Estimated, Needs Review" state. A spike (a few days of investigation) is the cost of finding out.
+- **No similar work on file:** the honest answer is "unknown until a spike." Confidence is 0.1 · Low, and a request promoted by hand also wears the dashed "Estimated, Needs Review" state. A spike (a few days of investigation) is the cost of finding out.
 - **Calibration:** each quarter, compare every shipped item's confirmed score with what it really took. A team that runs over gets its multipliers raised. This is what turns the starting values above into numbers a team trusts. Not built: it needs history.
 
 ## Known weak spots (say these before someone asks)

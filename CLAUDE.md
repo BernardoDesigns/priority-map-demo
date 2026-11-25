@@ -47,15 +47,17 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - No source chips on cards. Effort isn't shown on cards: it comes from the engineering estimate, positions the dots and feeds the recommendation.
 - **How effort is graded lives in `docs/effort-model.md`** (similar shipped work, risk multipliers, an engineer's sign-off, a 0 to 10 scale, a confidence, team pace). It's a design shown with synthetic data: no tracker integration exists, and the 11 `effort_score` values don't change. The AI proposes the baseline with its sources; engineering owns the number. `pipeline/effort.py` writes an `effort_model` object onto each cluster from `pipeline/effort_estimates.json` (engineering's input) and stops, writing nothing, if a computed score differs from `effort_score`. `recluster.py` runs the same step, so it can't drop it. The only effort in the UI is the confidence line in the hover label: nothing on the card, the banner or the mission panel.
 - **Title case every header and label** (titles, item counts, tags, buttons, pills, bar labels and values, placeholders, quadrants, tooltips), in real title case, never all caps. Only descriptions and paragraphs are sentence case: summaries, signals, reasons, panel subtitles, empty states, done lines, the footer and the mission statement. Text from the data goes through `toTitleCase()`; the data itself doesn't change.
-- **Triage has three sections, in this order: Emerging Themes, Needs a Human, Decided by AI.** The panel always opens on Emerging Themes, the discovery. Records asking the same thing are one card (`buildTriage()` groups by subject), and every decision works on the whole group. Needs a Human is only what the reviewer couldn't call (`why` is "reviewer unsure"). Decided by AI is where the model and the reviewer disagreed: the reviewer's call stands, the card is calm (`.card-decided`) and its one quiet action is "Overrule: Add to Cluster".
-- The toolbar counts open Needs a Human cards only: "Triage (3)", "Triage: clear" at zero. Overruling never changes it.
-- Single requests aren't in the triage panel. One quiet line under the section pills gives the live count, and they live in search under "Single Requests", promotable by hand. There's no Other section. A request kept separate stays in Needs a Human as a done line with Undo.
+- **Triage has two sections, in this order: Emerging Themes, Omitted by AI.** The panel always opens on Emerging Themes, the discovery. The AI decides every request: unsure or a different request, it stays off the map. Records asking the same thing are one card (`buildTriage()` groups every `needs_human` record by subject), and every decision works on the whole group. An omitted card is calm (`.card-omitted`), carries one reason label, "Why the AI Left It Out", and the model's confidence, and its one quiet action is "Overrule: Add to Cluster" with Undo. That's where a person steps in. There's no Needs a Human section and no Keep Separate.
+- **The Triage pill counts open emerging themes:** "Triage (17)" with the data as it ships, one down per promote, back up with Undo, "Triage: Clear" at zero. Overruling an omitted request or promoting a single request never changes it. The pill, the section pills and the panel subtitle are all counted in `updateUnprioritizedCount()`, nowhere else, so they always agree.
+- Single requests aren't in the triage panel. One quiet line under the section pills gives the live count, and they live in search under "Single Requests", promotable by hand. There's no Other section.
+- The active section pill is filled in every state (rest, hover, focus). The keyboard ring sits outside the fill, never instead of it. The pills update in place and aren't rebuilt on a click.
+- **Theme cards wear their surface:** the plain surface dot in the header, and "Promote to the Map" as an unfilled surface pill (`.fbtn-surface`). Green is the title's and the recommendation's, so no action is green. The single request menu is neutral.
 - Triage cards show each tag once (`buildTags()`).
 - **No override in the tool. The recommendation is the best impact for the effort. Disagreement between functions belongs in the horse-trading room.** IDs never break ties: equal ratios go to the higher impact, then to more accounts asking.
 - The recommendation wears the title green (`--recommended`, darker in light mode): the border of the banner and of its card, one rule. Its dots stay in their surface color. Amber belongs to the Capture surface and nothing else.
 - **Summaries never mention effort** (or cost, size, or how hard it is to build). Engineering owns effort. The text lives in `pipeline/summaries.json`, `pipeline/seed_clusters.json` and `data/priority_clusters.json`; the rule is in `pipeline/prompts/summarize.md`.
 - The urgent fields (`is_urgent`, `urgent_set_by`, `urgent_reason`) stay in the data and are unused.
-- Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "Estimated, Needs Review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "Estimated, Needs Review."
+- **A promoted emerging theme is a normal cluster:** solid dot, full opacity, no dashes, no tag, and a done line that only says it's on the map under its surface. It keeps its pipeline impact; effort is the surface average, so its hover line reads `Effort Confidence: 0.1 · Low`. Its card keeps the Remove link, so it can come back off the map. A single request promoted by hand from search gets deterministic placeholder scores (surface average) and is the only thing shown dashed and tagged "Estimated, Needs Review" (`item.manual`; `item._record` marks anything promoted). Dashes mean estimated and nothing else: triage done lines are solid, except a single request's.
 
 ## Code map
 
@@ -63,7 +65,7 @@ Find things here instead of reading the whole file. Function names, not line num
 
 | Area | `app.js` | `styles.css` section |
 |---|---|---|
-| Data load | `init()` loads clusters, feedback, cascades, triage (`loadTriage()`, `buildTriage()` → `TRIAGE`: `themes`, `needs`, `decided`, `singles`) and company (`loadCompany()` → `COMPANY`) | |
+| Data load | `init()` loads clusters, feedback, cascades, triage (`loadTriage()`, `buildTriage()` → `TRIAGE`: `themes`, `omitted`, `singles`) and company (`loadCompany()` → `COMPANY`) | |
 | Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, manual, effortModel`) | |
 | Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
 | Hover label | `paintDot()`, `dotName()`, `effortLine()` (reads `effortModel`), `makeLabel()`, `labelSize()` | Dots (`.dot-label`), Tooltip placement |
@@ -74,7 +76,7 @@ Find things here instead of reading the whole file. Function names, not line num
 | Card impact + signals | `buildImpactHTML()`, `buildScoreHTML()`, `buildSignalsHTML()`, `buildAIMatchesHTML()` | Impact and score bars, Customer Signal Sources |
 | Panel shell | `openPanel()`, `closePanel()`, `panelTop()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-scroll` (search, then `#panel-body`) | Side panel |
 | Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
-| Triage | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `TRIAGE_SECTIONS`, `TRIAGE_GROUPS` (search adds Single Requests), `openIn()`, `buildTriageCard()`, `buildUnprioritizedCardHTML()`, `buildDecisionHTML()`, `wireUnprioritizedCard()`, `joinCluster()`, `keepSeparate()`, `undoDecision()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Triage, Promote action |
+| Triage | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `TRIAGE_SECTIONS`, `TRIAGE_GROUPS` (search adds Single Requests), `openIn()`, `buildTriageCard()`, `buildUnprioritizedCardHTML()`, `buildDecisionHTML()`, `wireUnprioritizedCard()`, `joinCluster()`, `undoDecision()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Triage, Promote action |
 | Promote / undo | `promoteToPriority()`, `inferScores()`, `removeFromPriority()` | Manual items |
 | Search | `openSearchPanel()`, `renderSearchResults()`, `searchableTextForUnprioritized()` | Search panel |
 
@@ -84,11 +86,11 @@ The triage queue and score bars extend v1 pieces. One card builder, one promote 
 
 | New | Extend this | New code |
 |---|---|---|
-| Triage panel, 3 sections | `renderUnprioritizedBody()` | Emerging Themes / Needs a Human / Decided by AI, grouped by subject in `buildTriage()` |
-| Triage cards | `buildUnprioritizedCardHTML()` + `wireUnprioritizedCard()` | One builder for themes, groups and single requests: accounts list, the reason once, suggestions with `confidence` + `confidence_word` |
-| "Triage (n)" | `updateUnprioritizedCount()` | n = open Needs a Human groups |
+| Triage panel, 2 sections | `renderUnprioritizedBody()` | Emerging Themes / Omitted by AI, grouped by subject in `buildTriage()` |
+| Triage cards | `buildUnprioritizedCardHTML()` + `wireUnprioritizedCard()` | One builder for themes, omitted groups and single requests: accounts list, the reason once, the best match with `confidence` + `confidence_word` |
+| "Triage (n)" | `updateUnprioritizedCount()` | n = open emerging themes; the section pills and subtitle are counted in the same place |
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
-| Accept or overrule into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One join function (`joinCluster()`): add the group's records to the cluster, recount, re-space, re-render the card |
+| Overrule into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One join function (`joinCluster()`): add the group's records to the cluster, recount, re-space, re-render the card |
 | Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first; its `reason` closes the summary), "AI-Matched" from `ai_matches` inside Customer Signal Sources |
 | Mission link | Footer note | "the company's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
 
