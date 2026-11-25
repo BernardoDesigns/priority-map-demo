@@ -27,12 +27,13 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Impact = 55% mission fit + 45% demand. Mission fit is scored against Atrium's profile in `data/company.json` (mission, enterprise regulated customer, three pillars, not-our-focus). Leadership owns the profile and weights; the AI applies them, with a reason on every score.
 - Dots carry no numbers or codes. Names show on hover and in the card.
+- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no date in the eyebrow. The PM override key is the only key, and it sits in the pill row.
 - Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus ring) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
 - The banner follows selection: it shows the recommended priority by default, switches to "Selected cluster" (with a "Back to the recommendation" link) when any cluster is selected, and returns to the recommendation when the panel closes. Every way of selecting a cluster goes through `selectCluster()`.
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
-- Urgent is a **visible PM override**, never hidden: amber flag on the dot (and in the legend), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
+- Urgent is a **visible PM override**, never hidden: amber flag on the dot (and a "PM override" key in the surface pill row, right after Triage), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review."
 
 ## Code map
