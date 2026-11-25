@@ -328,13 +328,13 @@ function closePanel() {
   renderBaseBody = null;
   selected = null;
   paintSelection();
-  setSurface(D.find(i => i._recommended)?.s);
+  setSurface(null); // nothing selected, so the whole map is lit
 }
 
 // Fill one surface's pill and dim the rest of the map. With no surface, the
 // whole map is lit.
 function setSurface(s) {
-  active = s || null;
+  active = s;
   updateFilterButtonStyles();
   sync();
 }
@@ -1061,10 +1061,7 @@ function mkFilters(el) {
     btn.style.cssText = 'color:' + c + ';border-color:' + c;
     btn.onclick = () => {
       if (active === s) {
-        // A filled pill toggles off: it closes its panel, or, with nothing
-        // open, lights the whole map
-        if (panelMode) closePanel();
-        else setSurface(null);
+        closePanel();
         return;
       }
       setSurface(s);
@@ -1422,9 +1419,8 @@ async function init() {
   buildUI();
   renderBanner();
 
-  // First load: nothing is open or selected. The banner names the
-  // recommendation, its surface pill is filled and the other surfaces dim.
-  closePanel();
+  // First load: nothing is open, selected or filtered. The halo on the banner's
+  // dot and the matrix dot marks the recommendation.
 }
 
 // One way in for "look at this cluster": fill its surface pill, dim the rest

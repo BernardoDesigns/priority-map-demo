@@ -24,12 +24,12 @@ MEASURE="""async () => {
   res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30), 'dimmed: '+el.classList.contains('alert-dim'), 'ringed: '+el.querySelector('.alert-icon').classList.contains('dot-ring')]);
   return res;
 }"""
-# Every dimmed dot, with nothing open, with each surface's pill filled, and in triage:
+# Every dimmed dot, with each surface's pill filled, and in triage (dots only dim with a
+# panel open, and on phones the panel covers the chart, so desktop widths only):
 # it lights up with its label under the pointer, and a real click selects it.
-async def dimmed(pg,w):
+async def dimmed(pg):
   bad=[]; n=0
-  modes=[('rest',"closePanel()")]
-  if w>=1024: modes+=[(s,f"closePanel();setSurface(null);document.querySelector('.fbtn[data-s={s}]').click()") for s in await pg.evaluate("SK")]+[('triage',"closePanel();document.getElementById('unprioritized-btn').click()")]
+  modes=[(s,f"closePanel();document.querySelector('.fbtn[data-s={s}]').click()") for s in await pg.evaluate("SK")]+[('triage',"closePanel();document.getElementById('unprioritized-btn').click()")]
   for name,js in modes:
     await pg.evaluate(js); await pg.wait_for_timeout(800)
     for i in await pg.evaluate("[...document.querySelectorAll('.dot-dim')].map(d=>+d.id.slice(1))"):
@@ -57,11 +57,11 @@ async def main():
       res=await pg.evaluate(MEASURE)
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
       print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
-      print(w,await dimmed(pg,w),errs)
+      if w>=1024: print(w,await dimmed(pg),errs)
       if w==1440:
         await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT/'selected_top.png'))
-        await pg.evaluate("closePanel();setSurface(null)"); await pg.wait_for_timeout(500) # whole map lit, so every dot can be hovered
+        await pg.evaluate("closePanel()"); await pg.wait_for_timeout(500)
         for name,cond in [('tip_top',"Action Items"),('tip_right',"SSO and"),('tip_left',"Calendar")]:
           el=await pg.evaluate_handle(f"document.getElementById('d'+D.find(i=>i.title.startsWith('{cond}')).id)")
           await el.hover(); await pg.wait_for_timeout(300)

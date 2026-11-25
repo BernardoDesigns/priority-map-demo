@@ -7,16 +7,16 @@ const pill=[...document.querySelectorAll('.fbtn-filled')].map(b=>b.dataset.s);
 const main=document.querySelector('.main').getBoundingClientRect();
 return {minGap:Math.round(worst*10)/10,pair,activePill:pill,panelOpen:document.getElementById('side-panel').classList.contains('open'),dimmed:ds.filter(d=>d.dim).length,mainLeft:Math.round(main.left),mainRight:Math.round(main.right),scrollW:document.documentElement.scrollWidth}})()"""
 # The state on first load, and again after anything closes: nothing open or selected,
-# the recommendation's two dots wearing the halo and no ring, every other dot plain, its surface filled and the rest dimmed.
+# the recommendation's two dots wearing the halo and no ring, every other dot plain, no surface pill filled and no dot dimmed.
 REST="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),halo=e=>e.classList.contains('dot-halo')&&!e.classList.contains('dot-ring')&&/6px/.test(s(e));
 return {nothingOpen:!document.getElementById('side-panel').classList.contains('open')&&!selected&&!document.querySelector('.dot-selected'),
 bannerDotHalo:halo(bd),matrixDotHalo:halo(md)&&s(md)===s(bd),othersPlain:D.every(i=>i===rec||s(document.getElementById('d'+i.id))==='none'),bannerFull:!b.classList.contains('alert-dim')&&getComputedStyle(b).opacity==='1',
-onlyItsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>document.getElementById('d'+i.id).classList.contains('dot-dim')===(i.s!==rec.s))}})()"""
+wholeMapLit:active===null&&!document.querySelector('.fbtn-filled')&&!document.querySelector('.dot-dim')&&D.every(i=>getComputedStyle(document.getElementById('d'+i.id)).opacity==='1')}})()"""
 # The recommendation selected: its card open, the same ring and halo on the banner, the matrix and the card.
 OPEN="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),card=document.querySelector('#panel-body .card');
 return {cardOpen:document.getElementById('side-panel').classList.contains('open')&&card.querySelector('.item-title').textContent===rec.title,
 ringAndHalo:s(bd)===s(md)&&s(bd)===s(card.querySelector('.item-num'))&&/2px.*6px/.test(s(bd))&&bd.classList.contains('dot-ring'),bannerFull:!b.classList.contains('alert-dim'),
-cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
+itsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>document.getElementById('d'+i.id).classList.contains('dot-dim')===(i.s!==rec.s)),cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
 def ok(r): return True if all(r.values()) else 'FAIL '+', '.join(k for k,v in r.items() if not v)
 async def main():
   async with async_playwright() as p:
@@ -36,8 +36,14 @@ async def main():
         await pg.click(sel); await pg.wait_for_timeout(800)
         print(w,'open ',await pg.evaluate(JS) if name=='banner' else '','| from the',name+':',ok(await pg.evaluate(OPEN)))
         if w==1440 and name=='banner': await pg.screenshot(path=str(OUT/'open_1440.png'))
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
-        print(w,'close',await pg.evaluate(JS) if name=='banner' else '','| back to first load:',ok(await pg.evaluate(REST)))
+        # Phones have no empty chart space to click: the panel covers it
+        how={'banner':'escape','banner dot':'close button','matrix dot':'empty space' if w>=1024 else 'close button'}[name]
+        if how=='escape': await pg.keyboard.press('Escape')
+        elif how=='close button': await pg.click('#panel-close')
+        else:
+          box=await (await pg.query_selector('#scatter')).bounding_box(); await pg.mouse.click(box['x']+box['width']*.85,box['y']+box['height']*.85)
+        await pg.wait_for_timeout(700); await pg.mouse.move(5,5); await pg.wait_for_timeout(300)
+        print(w,'close',await pg.evaluate(JS) if name=='banner' else '','| by '+how+', back to first load:',ok(await pg.evaluate(REST)))
       print(w,'page errors:',errs)
       await pg.close()
     await b.close()

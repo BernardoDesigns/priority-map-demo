@@ -17,7 +17,7 @@ The sample dataset is synthetic, built for Atrium, a fictional company: the meet
 
 Dots carry no numbers, because position already does the ranking. Names show on hover and in the card. The hover label also says how sure the effort score is.
 
-**On first load** nothing is open. The banner names the recommended priority and why, its surface pill is filled and the other surfaces dim. Clicking the banner, or its dot on the matrix, opens its card. Closing the panel comes back to this state.
+**On first load** nothing is open, selected or filtered: the whole map is lit. The banner names the recommended priority and why, and its dot wears the same halo as its dot on the matrix. Clicking the banner, or its dot on the matrix, opens its card. Closing the panel comes back to this state.
 
 **The banner stays on the recommendation.** Selecting another cluster dims it, and clicking it brings the recommendation back.
 
