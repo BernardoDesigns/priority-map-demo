@@ -112,6 +112,99 @@ async def pills(pg):
   if await pg.evaluate(look+"('omitted')")!=fill.replace('|false','|true'): bad.append('keyboard')
   await pg.evaluate("closePanel()"); await pg.wait_for_timeout(500)
   return bad
+# State walk: from every starting state, each triage decision a person can make, then Undo
+# and close, all with real clicks and typing. Every step checks the map state rules.
+INV="""() => {
+  const bad=[], ok=(n,v)=>{ if(!v) bad.push(n) }, $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+  const open=$('#side-panel').classList.contains('open'), dot=i=>document.getElementById('d'+i.id);
+  ok('selected in D',!selected||D.includes(selected));
+  const rings=$$('.dot.dot-ring');
+  ok('one ring, the selected',rings.length===(selected?1:0)&&(!selected||rings[0]===dot(selected)));
+  ok('selected not dimmed',!selected||!dot(selected).classList.contains('dot-dim'));
+  ok('touched not dimmed',D.filter(i=>i._record||i.joined.length).every(i=>!dot(i).classList.contains('dot-dim')));
+  ok('filled pill is active',JSON.stringify($$('.fbtn[data-s].fbtn-filled').map(b=>b.dataset.s))===JSON.stringify(SK.includes(active)?[active]:[]));
+  const tri=active==='__unprioritized__';
+  ok('triage pill is active',$('#unprioritized-btn').classList.contains('fbtn-active')===tri);
+  ok('triage active only in triage',tri===(open&&panelMode==='unprioritized'));
+  if(open&&panelMode==='search'){
+    ok('search: no selection or filter',!selected&&!active);
+    const q=$('#search-input').value.trim().toLowerCase(), labels=$$('#search-results .search-group-label').map(e=>e.textContent);
+    SK.forEach(s=>ok('search group '+s,D.some(i=>i.s===s&&(!q||searchableTextForItem(i).includes(q)))===labels.includes(categoryLabel(s))));
+  }
+  if(!open){
+    ok('closed: no filter or selection',!active&&!selected);
+    ok('closed: nothing dimmed',!$$('.dot-dim').length);
+    ok('closed: search inputs empty',!$('#search-input').value&&!$('#toolbar-search-input').value);
+  }
+  ok('banner dim',$('#alert-banner').classList.contains('alert-dim')===(!!selected&&!selected._recommended));
+  $$('.fbtn[data-s]').forEach(b=>ok('pill count '+b.dataset.s,b.textContent.endsWith('('+D.filter(i=>i.s===b.dataset.s).length+')')));
+  const n=TRIAGE.themes.filter(r=>!r.decision).length;
+  ok('triage pill count',$('#unprioritized-btn').textContent===(n?'Triage ('+n+')':'Triage: Clear'));
+  return bad;
+}"""
+SNAP="JSON.stringify([D.map(i=>[i.id,i.s,i.accounts,i.nids.length,i.joined.length]),Object.values(TRIAGE).flat().filter(r=>r.decision).length])"
+async def walk(pg,w):
+  phone=w<=640; bad=[]; n=0
+  first=await pg.evaluate(SNAP)
+  is_open=lambda: pg.evaluate("document.getElementById('side-panel').classList.contains('open')")
+  async def check(tag):
+    nonlocal n; n+=1
+    for f in await pg.evaluate(INV): bad.append(f'{tag}: {f}')
+  async def open_search():
+    if await is_open() and (phone or await pg.evaluate("panelMode")=='mission'):
+      if await pg.evaluate("panelMode")=='mission' or phone and not await pg.is_visible('#search-input'):
+        await pg.click('#panel-close'); await pg.wait_for_timeout(300)
+    if not await is_open():
+      await pg.click('#toolbar-search-input' if phone else '#search-btn'); await pg.wait_for_timeout(400)
+  async def search(q):
+    await open_search()
+    await pg.fill('#search-input',''); await pg.locator('#search-input').press_sequentially(q[:24]); await pg.wait_for_timeout(300)
+  async def triage(section):
+    if await pg.evaluate("panelMode")!='unprioritized' or not await is_open():
+      if phone and await is_open(): await pg.click('#panel-close'); await pg.wait_for_timeout(300)
+      await pg.click('#unprioritized-btn'); await pg.wait_for_timeout(400)
+    await pg.click(f'[data-section={section}]'); await pg.wait_for_timeout(250)
+  card=lambda key: f'#panel-body .card[data-key="{key}"]'
+  theme=await pg.evaluate("[TRIAGE.themes[1].key,TRIAGE.themes[1].title]")
+  single=await pg.evaluate("[TRIAGE.singles[0].key,TRIAGE.singles[0].subject]")
+  omit=await pg.evaluate("[TRIAGE.omitted[0].key,TRIAGE.omitted[0].subject]")
+  other=await pg.evaluate("D.find(i=>!i._recommended&&i.s!==D.find(r=>r._recommended).s).id")
+  async def pick(sel,key): await pg.select_option(card(key)+' .promote-select',await pg.evaluate("SK[2]"))
+  starts={
+    'nothing':[],
+    'surface list':[('#hfilters .fbtn[data-s]',)],
+    'cluster':[(f'#d{other}',)],
+    'recommendation':[('#alert-banner .alert-title',)],
+    'triage themes':[('#unprioritized-btn',)],
+    'triage omitted':[('#unprioritized-btn',),('[data-section=omitted]',)],
+    'mission':[('#mission-link',)],
+    'search':[('#toolbar-search-input' if phone else '#search-btn',)],
+  }
+  actions={
+    'promote theme from search':(lambda: search(theme[1]),theme[0],'[data-action=promote-theme]'),
+    'promote single from search':(lambda: search(single[1]),single[0],None),
+    'overrule from search':(lambda: search(omit[1]),omit[0],'[data-action=accept]'),
+    'promote from triage':(lambda: triage('themes'),theme[0],'[data-action=promote-theme]'),
+    'overrule from triage':(lambda: triage('omitted'),omit[0],'[data-action=accept]'),
+  }
+  for sname,clicks in starts.items():
+    for aname,(get_there,key,btn) in actions.items():
+      tag=f'{w} {sname} > {aname}'
+      try:
+        for (sel,) in clicks: await pg.click(sel); await pg.wait_for_timeout(350)
+        await check(tag+' / start')
+        await get_there(); await check(tag+' / there')
+        if btn: await pg.click(card(key)+' '+btn)
+        else: await pick(None,key)
+        await pg.wait_for_timeout(350); await check(tag+' / decided')
+        await pg.click(card(key)+' [data-action=undo]'); await pg.wait_for_timeout(350); await check(tag+' / undo')
+        await pg.click('#panel-close'); await pg.wait_for_timeout(400); await check(tag+' / close')
+        if await pg.evaluate(SNAP)!=first: bad.append(tag+': not back to first load')
+      except Exception as e:
+        bad.append(f'{tag}: {str(e).splitlines()[0]}')
+      if any(b.startswith(tag) for b in bad):  # start the next one clean
+        await pg.reload(); await pg.wait_for_timeout(1500)
+  return f'{n} steps, {len(starts)*len(actions)} walks: '+('True' if not bad else 'FAIL '+str(bad[:8]))
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -130,6 +223,7 @@ async def main():
       if w>=1024: print(w,await dimmed(pg),errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
       print(w,'triage counts, promoted looks, section pills:',not bad,bad[:6],errs)
+      if w in (1440,390): pg.set_default_timeout(5000); print(w,'state walk:',await walk(pg,w),errs)
       if w==1440:
         await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT/'selected_top.png'))
