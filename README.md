@@ -1,6 +1,6 @@
 # Product Development Priority Map
 
-A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into opportunities, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Impact weighs two things: how many customers are asking, and how well the opportunity fits the company's mission. Every score shows where it came from, and every human override is visible.
+A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into opportunities, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Impact weighs two things: how many customers are asking, and how well the opportunity fits the company's mission. Every score shows what it's made of, and there's no override: disagreement belongs in the room, not in a button.
 
 The sample dataset is synthetic, built for Atrium, a fictional company: the meeting record for regulated enterprises. Its mission is to make every important conversation a record your company can trust, govern and act on. Five product surfaces: Capture, Recall, Brief, Connect and Admin. The full profile (customer, pillars, what's not its focus) is in `data/company.json`.
 
@@ -19,7 +19,7 @@ Dots carry no numbers, because position already does the ranking. Names show on 
 
 **On first load** the recommended priority is already in focus: its surface pill is filled, the other surfaces dim, and its card opens in the side panel. No clicks needed to see what the tool recommends and why.
 
-**The banner follows selection.** It shows the recommended priority by default. Selecting any cluster swaps the banner to that cluster, with a link back to the recommendation.
+**The banner stays on the recommendation.** Selecting another cluster dims it, and clicking it brings the recommendation back.
 
 ---
 
