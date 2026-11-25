@@ -143,10 +143,13 @@ body {
 }
 
 /* ── Hero ── */
-.hero { margin-bottom: 28px }
+.hero { margin-bottom: 28px; container-type: inline-size }
 
+/* Two phrases that never break inside. One line at 768px and up, where the size
+   follows the column so it still fits beside the open panel. Below that it's
+   smaller and wraps between the phrases. */
 .hero-title {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 500;
   color: var(--text);
   letter-spacing: -.02em;
@@ -154,7 +157,12 @@ body {
   margin-bottom: 10px;
 }
 
-.hero-title span { color: var(--title-accent) }
+@media (min-width: 768px) {
+  .hero-title { font-size: min(32px, 5.8cqi); white-space: nowrap }
+}
+
+.hero-phrase { display: inline-block; white-space: nowrap }
+.hero-accent { color: var(--title-accent) }
 
 /* ── Matrix ── */
 .matrix-wrap {
