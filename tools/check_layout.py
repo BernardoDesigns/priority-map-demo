@@ -7,15 +7,15 @@ const pill=[...document.querySelectorAll('.fbtn-filled')].map(b=>b.dataset.s);
 const main=document.querySelector('.main').getBoundingClientRect();
 return {minGap:Math.round(worst*10)/10,pair,activePill:pill,panelOpen:document.getElementById('side-panel').classList.contains('open'),dimmed:ds.filter(d=>d.op==='0.09').length,mainLeft:Math.round(main.left),mainRight:Math.round(main.right),scrollW:document.documentElement.scrollWidth}})()"""
 # The state on first load, and again after anything closes: nothing open or selected,
-# both dots for the recommendation plain, its surface filled and the rest dimmed.
-REST="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),plain=e=>!e.classList.contains('dot-ring')&&getComputedStyle(e).boxShadow==='none';
+# the recommendation's two dots wearing the halo and no ring, every other dot plain, its surface filled and the rest dimmed.
+REST="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),halo=e=>e.classList.contains('dot-halo')&&!e.classList.contains('dot-ring')&&/6px/.test(s(e));
 return {nothingOpen:!document.getElementById('side-panel').classList.contains('open')&&!selected&&!document.querySelector('.dot-selected'),
-bannerDotPlain:plain(b.querySelector('.alert-icon')),matrixDotPlain:plain(document.getElementById('d'+rec.id)),bannerFull:!b.classList.contains('alert-dim')&&getComputedStyle(b).opacity==='1',
+bannerDotHalo:halo(bd),matrixDotHalo:halo(md)&&s(md)===s(bd),othersPlain:D.every(i=>i===rec||s(document.getElementById('d'+i.id))==='none'),bannerFull:!b.classList.contains('alert-dim')&&getComputedStyle(b).opacity==='1',
 onlyItsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>(document.getElementById('d'+i.id).style.opacity==='1')===(i.s===rec.s))}})()"""
-# The recommendation selected: its card open, the same ring on the banner and the matrix.
+# The recommendation selected: its card open, the same ring and halo on the banner, the matrix and the card.
 OPEN="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),card=document.querySelector('#panel-body .card');
 return {cardOpen:document.getElementById('side-panel').classList.contains('open')&&card.querySelector('.item-title').textContent===rec.title,
-bothRinged:s(bd)===s(md)&&s(bd)!=='none'&&bd.classList.contains('dot-ring'),bannerFull:!b.classList.contains('alert-dim'),
+ringAndHalo:s(bd)===s(md)&&s(bd)===s(card.querySelector('.item-num'))&&/2px.*6px/.test(s(bd))&&bd.classList.contains('dot-ring'),bannerFull:!b.classList.contains('alert-dim'),
 cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
 def ok(r): return True if all(r.values()) else 'FAIL '+', '.join(k for k,v in r.items() if not v)
 async def main():

@@ -538,11 +538,15 @@ function buildTags(labels) {
 }
 
 // A cluster dot's fill, wherever it appears: the matrix, its card, the banner.
-// Promoted items are dashed. `.dot-ring` (styles.css) reads --surface for its halo.
+// Promoted items are dashed. The recommendation adds the halo, which reads --surface.
 function dotFill(item, c) {
   return '--surface:' + c + ';' + (item.manual
     ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
     : 'background:' + c);
+}
+
+function dotHalo(item) {
+  return item._recommended ? ' dot-halo' : '';
 }
 
 function buildItemCard(item, c) {
@@ -554,7 +558,7 @@ function buildItemCard(item, c) {
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
   el.innerHTML = `<div class="card-top${manualTag ? '' : ' card-top-plain'}">
-    <div class="item-num" style="${dotFill(item, c)}" aria-hidden="true"></div>
+    <div class="item-num${dotHalo(item)}" style="${dotFill(item, c)}" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       ${eyebrow}<div class="item-title">${item.title}</div>
       ${manualTag ? '<div class="tags">' + manualTag + '</div>' : ''}
@@ -1170,7 +1174,7 @@ function labelSize(item) {
 
 // Push dots apart until none overlap. Works in real pixels so the gap holds
 // at any plot size (desktop, narrowed by the side panel, or phone). Each dot
-// keeps a clear ring around it; the recommended dot gets a little extra room.
+// keeps a clear ring around it; the recommended dot gets extra room for its halo.
 const DOT_GAP = 8;
 const GLOW = 6;
 const EDGE = 6;        // breathing room between any dot state and the chart border
@@ -1181,9 +1185,9 @@ function resolveCollisions(items) {
   const rect = scatter ? scatter.getBoundingClientRect() : { width: 800, height: 360 };
   const W = Math.max(1, rect.width), H = Math.max(1, rect.height);
 
-  // r: resting radius (plus the extra room for the recommended dot).
+  // r: resting radius (plus the halo on the recommended dot).
   // big: the largest the dot ever gets, when hovered or selected (scaled 1.3x
-  // with a 6px halo, its inner 2px the solid ring). Edges are kept clear of `big`, so no state of any dot
+  // with the 2px ring, plus the 6px halo on the recommendation). Edges are kept clear of `big`, so no state of any dot
   // can spill past the chart's border.
   const pts = items.map((item, i) => {
     const half = dotSize(item) / 2;
@@ -1263,7 +1267,7 @@ function renderDots() {
   const posMap = resolveCollisions(D);
   D.forEach(item => {
     const d = document.createElement('div');
-    d.className = 'dot' + (item.manual ? ' dot-manual' : '') + (posMap[item.id]?.tip ? ' ' + posMap[item.id].tip.trim() : '');
+    d.className = 'dot' + dotHalo(item) + (item.manual ? ' dot-manual' : '') + (posMap[item.id]?.tip ? ' ' + posMap[item.id].tip.trim() : '');
     d.id = 'd' + item.id;
     const c = SURF[item.s]?.c || '#888';
     const pos = posMap[item.id] || { x: item.x, y: item.y };
@@ -1447,7 +1451,7 @@ function renderBanner() {
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  el.innerHTML = `<div class="alert-icon" style="${dotFill(rec, c)}" aria-hidden="true"></div>
+  el.innerHTML = `<div class="alert-icon${dotHalo(rec)}" style="${dotFill(rec, c)}" aria-hidden="true"></div>
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>

@@ -14,7 +14,9 @@ MEASURE="""async () => {
     const rec=D.find(i=>i._recommended), el=document.getElementById('alert-banner');
     const fixed=document.querySelector('.alert-title').textContent===rec.title;
     const dims=el.classList.contains('alert-dim')===(item!==rec);
-    const rings=el.querySelector('.alert-icon').classList.contains('dot-ring')===(item===rec);
+    const bi=el.querySelector('.alert-icon'), num=document.querySelector('#panel-body .card .item-num'), sh=e=>getComputedStyle(e).boxShadow;
+    const rings=bi.classList.contains('dot-ring')===(item===rec)&&/6px/.test(sh(bi))
+      &&[d,num].every(e=>/2px/.test(sh(e))&&/6px/.test(sh(e))===(item===rec));
     res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims&&rings]);
   }
   closePanel(); await new Promise(r=>setTimeout(r,450));
@@ -36,7 +38,7 @@ async def main():
       await pg.route('http://demo.local/**',hd); await pg.goto('http://demo.local/'); await pg.wait_for_timeout(1500)
       res=await pg.evaluate(MEASURE)
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
-      print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, dot ringed only on it:',allmatch,'|',res[-1],errs)
+      print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
       if w==1440:
         await pg.evaluate("selectCluster(D.find(i=>i.title.startsWith('Action Items')))"); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT/'selected_top.png'))
