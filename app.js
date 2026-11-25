@@ -38,9 +38,10 @@ let D = [];
 let active = null;
 let panelMode = null; // 'category' | 'unprioritized' | 'search'
 // Feedback that isn't in a cluster, sorted by what it needs (data/triage.json).
-// `decision` on a record or theme is this session's call on it; null means open.
-let TRIAGE = { needs: [], themes: [], other: [] };
-let triageSection = 'needs';
+// Themes, questions for a person, calls the reviewer already made, and single
+// requests. `decision` on any of them is this session's call; null means open.
+let TRIAGE = { themes: [], needs: [], decided: [], singles: [] };
+let triageSection = 'themes';
 let COMPANY = null; // Atrium's profile: mission, customer, pillars, weights
 let FEEDBACK = {}; // notion_id -> [record], every record in the dataset
 let selected = null; // the cluster whose card is open, or null
@@ -168,13 +169,27 @@ async function loadTriage() {
 }
 
 // Triage rows carry the sorting; the request text lives on the raw record.
-// Anything unclustered that triage.json doesn't mention falls into Other, so
-// nothing can go missing.
+// Records asking the same thing become one card (they share a reason and a set of
+// suggestions). What the reviewer couldn't call needs a person; what it called
+// against the model stands unless someone overrules it. Anything unclustered that
+// triage.json doesn't mention becomes a single request, so nothing can go missing.
 function buildTriage(data, rows, clusteredIds) {
   const byId = {};
   rows.forEach(r => { byId[r.notion_id] = r; });
   const full = r => ({ ...byId[r.notion_id], ...r, decision: null });
-  const needs = data.needs_human.map(r => ({ ...full(r), key: r.notion_id, section: 'needs' }));
+  const groups = new Map();
+  data.needs_human.forEach(r => {
+    const section = r.why === 'model and reviewer disagree' ? 'decided' : 'needs';
+    const key = section + '-' + r.subject;
+    if (!groups.has(key)) groups.set(key, { key, section, subject: r.subject, reason: r.reason,
+      suggestions: r.suggestions, records: [], decision: null });
+    groups.get(key).records.push(full(r));
+  });
+  groups.forEach(g => {
+    g.notion_ids = g.records.map(r => r.notion_id);
+    g.accounts = [...new Set(g.records.map(accountName).filter(Boolean))];
+  });
+  const grouped = section => [...groups.values()].filter(g => g.section === section);
   const themes = data.emerging.map(t => ({
     ...t, key: 'theme-' + t.notion_ids[0], section: 'themes', decision: null,
     records: t.notion_ids.map(id => byId[id]).filter(Boolean),
@@ -183,15 +198,12 @@ function buildTriage(data, rows, clusteredIds) {
     ...data.needs_human.concat(data.other).map(r => r.notion_id),
     ...data.emerging.flatMap(t => t.notion_ids)]);
   const strays = rows.filter(r => !placed.has(r.notion_id));
-  const other = data.other.concat(strays).map(r => ({ ...full(r), key: r.notion_id, section: 'other' }));
-  return { needs, themes, other };
+  const singles = data.other.concat(strays).map(r => ({ ...full(r), key: r.notion_id, section: 'singles' }));
+  return { themes, needs: grouped('needs'), decided: grouped('decided'), singles };
 }
 
-const openNeeds = () => TRIAGE.needs.filter(r => !r.decision);
-const openThemes = () => TRIAGE.themes.filter(t => !t.decision);
-// Requests kept separate leave the queue and stay promotable here.
-const keptSeparate = () => TRIAGE.needs.filter(r => r.decision?.type === 'separate');
-const openOther = () => keptSeparate().concat(TRIAGE.other.filter(r => !r.decision));
+const accountName = r => expandCustomerName(r.account || r.customer_name || r.prospect_name || '');
+const openIn = section => TRIAGE[section].filter(r => !r.decision);
 
 // Every count that reaches prose has its own many, one and zero wording.
 function countCopy(n, { many, one, zero }) {
@@ -199,17 +211,20 @@ function countCopy(n, { many, one, zero }) {
 }
 const accountsAsking = n => countCopy(n, { many: 'accounts asking', one: '1 account asking', zero: 'no account named' });
 
-// `open` is what still counts. `list` is what the section shows, including the
-// quiet done line each decided card leaves behind.
+// The panel's sections, in order. `copy` counts what's still open; decided cards
+// stay listed as a quiet done line.
 const TRIAGE_SECTIONS = {
-  needs: { label: 'Needs a Human', open: openNeeds, list: () => TRIAGE.needs,
-    copy: { many: "requests need a person's call", one: "One request left that needs a person's call", zero: 'Nothing is waiting on a person' } },
-  themes: { label: 'Emerging Themes', open: openThemes, list: () => TRIAGE.themes,
+  themes: { label: 'Emerging Themes',
     copy: { many: 'themes no cluster covers yet', one: 'One theme no cluster covers yet', zero: 'Every theme is on the map' } },
-  other: { label: 'Other', open: openOther,
-    list: () => TRIAGE.needs.filter(r => r.decision?.type === 'separate' || r.decision?.prev).concat(TRIAGE.other),
-    copy: { many: 'requests with no theme yet', one: 'One request with no theme yet', zero: 'Every request has a home' } },
+  needs: { label: 'Needs a Human',
+    copy: { many: "requests the reviewer couldn't call", one: "One request the reviewer couldn't call", zero: 'Nothing is waiting on a person' } },
+  decided: { label: 'Decided by AI',
+    copy: { many: 'requests the reviewer kept separate', one: 'One request the reviewer kept separate', zero: 'Every AI decision was overruled' } },
 };
+// Single requests aren't in the panel. They live in search, under their own label.
+const TRIAGE_GROUPS = { ...TRIAGE_SECTIONS, singles: { label: 'Single Requests' } };
+const SINGLES_COPY = { many: 'single requests are held until more accounts ask.',
+  one: 'One single request is held until more accounts ask.', zero: 'No single requests are being held.' };
 
 /* ── Data mapping ── */
 
@@ -585,6 +600,7 @@ function buildItemCard(item, c) {
 
 function openUnprioritizedPanel() {
   panelMode = 'unprioritized';
+  triageSection = 'themes';
   clearSelection();
   renderBaseBody = renderUnprioritizedBody;
   resetSearchInput();
@@ -600,15 +616,16 @@ function renderUnprioritizedBody() {
 
   titleEl.textContent = 'Triage';
   const section = TRIAGE_SECTIONS[triageSection];
-  countEl.textContent = countCopy(section.open().length, section.copy);
+  countEl.textContent = countCopy(openIn(triageSection).length, section.copy);
 
-  bodyEl.innerHTML = '<div class="triage-sections"></div><div class="triage-list"></div>';
+  bodyEl.innerHTML = '<div class="triage-sections"></div><div class="triage-note">'
+    + countCopy(openIn('singles').length, SINGLES_COPY) + '</div><div class="triage-list"></div>';
   const tabs = bodyEl.querySelector('.triage-sections');
   Object.entries(TRIAGE_SECTIONS).forEach(([key, sec]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fbtn fbtn-section';
-    const n = sec.open().length;
+    const n = openIn(key).length;
     btn.textContent = sec.label + (n ? ' (' + n + ')' : '');
     btn.dataset.section = key;
     btn.setAttribute('aria-pressed', String(key === triageSection));
@@ -622,8 +639,8 @@ function renderUnprioritizedBody() {
   });
 
   const listEl = bodyEl.querySelector('.triage-list');
-  const list = section.list();
-  list.forEach(r => listEl.appendChild(buildTriageCard(r, triageSection)));
+  const list = TRIAGE[triageSection];
+  list.forEach(r => listEl.appendChild(buildTriageCard(r)));
   if (!list.length) listEl.innerHTML = '<div class="search-empty">' + section.copy.zero + '</div>';
 }
 
@@ -702,7 +719,7 @@ function renderSearchBody() {
   const bodyEl = document.getElementById('panel-body');
 
   titleEl.textContent = 'Search Issues';
-  countEl.textContent = 'Clusters and triage, every surface';
+  countEl.textContent = 'Clusters, triage and single requests, every surface';
   bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
   renderSearchResults('');
 }
@@ -724,11 +741,11 @@ function searchableTextForItem(item) {
 }
 
 function searchableTextForUnprioritized(r) {
-  if (r.records) {
-    return [r.title, r.surface, r.mission_fit?.reason, ...r.accounts,
-      ...r.records.map(searchableTextForUnprioritized)].filter(Boolean).join(' ').toLowerCase();
-  }
   return [
+    r.title,
+    r.surface,
+    r.mission_fit?.reason,
+    ...(r.records || []).map(searchableTextForUnprioritized),
     r.subject,
     r.request_description,
     r.customer_name,
@@ -765,9 +782,9 @@ function renderSearchResults(query) {
   }));
 
   // Triage sections last
-  const triageGroups = Object.entries(TRIAGE_SECTIONS).map(([key, sec]) => ({
-    key, label: sec.label,
-    records: sec.list().filter(r => !q || searchableTextForUnprioritized(r).includes(q)),
+  const triageGroups = Object.entries(TRIAGE_GROUPS).map(([key, { label }]) => ({
+    label,
+    records: TRIAGE[key].filter(r => !q || searchableTextForUnprioritized(r).includes(q)),
   }));
 
   const totalMatches = groups.reduce((n, g) => n + g.items.length, 0)
@@ -808,69 +825,87 @@ function renderSearchResults(query) {
       <span class="search-group-label">${g.label}</span>
       <span class="search-group-count">${g.records.length}</span>`;
     resultsEl.appendChild(header);
-    g.records.forEach(r => resultsEl.appendChild(buildTriageCard(r, g.key)));
+    g.records.forEach(r => resultsEl.appendChild(buildTriageCard(r)));
   });
 }
 
-// One card for every triage record and theme. Once decided, it's a quiet line.
-function buildTriageCard(r, section) {
+// One card for every theme, group and single request. Once decided, it's a quiet line.
+function buildTriageCard(r) {
   const card = document.createElement('div');
   card.dataset.key = r.key;
-  const done = r.decision && !(r.decision.type === 'separate' && section === 'other');
-  card.className = 'card' + (done ? ' card-done' : '');
-  card.innerHTML = done ? buildDecisionHTML(r) : buildUnprioritizedCardHTML(r, section);
+  card.className = 'card' + (r.decision ? ' card-done' : r.section === 'decided' ? ' card-decided' : '');
+  card.innerHTML = r.decision ? buildDecisionHTML(r) : buildUnprioritizedCardHTML(r);
   wireUnprioritizedCard(card, r);
   return card;
 }
 
 const REASON_LABEL = {
-  'model and reviewer disagree': 'Why the Reviewer Disagreed',
-  'reviewer unsure': "Why It's Unsure",
+  needs: "Why the Reviewer Couldn't Call It",
+  decided: 'Why the Reviewer Kept It Separate',
 };
 
-function buildUnprioritizedCardHTML(r, section) {
-  const isTheme = !!r.records;
-  const who = expandCustomerName(r.account || r.customer_name || r.prospect_name || '');
-  const tags = isTheme
-    ? [r.surface, accountsAsking(r.accounts.length), 'impact: ' + r.impact_score.toFixed(1)]
-    : [who || 'No account named', r.account_type, r.priority && r.priority + ' priority', ...(r.products || [])];
+// The suggested clusters that are on the map, best first.
+function suggestedClusters(r) {
+  return (r.suggestions || []).map(x => ({ ...x, item: D.find(i => i.id === x.cluster) })).filter(x => x.item);
+}
 
-  const blocks = [];
-  if (isTheme) {
-    const fit = r.impact_bars?.[0];
-    if (fitReason(r.impact_bars)) blocks.push(['', fitReason(r.impact_bars)]);
-    if (fit) blocks.push(['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>']);
-    blocks.push(['Customer Signal Sources', buildSignal(FEEDBACK, r.notion_ids)]);
-  } else {
-    if (section === 'needs' && r.reason) blocks.push([REASON_LABEL[r.why] || 'Reason', r.reason]);
-    blocks.push(['Request', expandAcronyms(r.request_description || r.subject || '')]);
-  }
+function confidenceText(x) {
+  return x.confidence.toFixed(2) + ' · ' + toTitleCase(x.confidence_word);
+}
 
-  let actions;
-  if (isTheme) {
-    actions = '<button type="button" class="fbtn fbtn-go" data-action="promote-theme">Promote to the Map</button>';
-  } else if (section === 'needs') {
-    actions = r.suggestions.map(x => {
-      const item = D.find(i => i.id === x.cluster);
-      if (!item) return '';
-      return `<div class="suggest-row">
-        <span class="search-group-dot" style="background:${SURF[item.s]?.c || '#888'}"></span>
-        <div class="suggest-text"><span class="suggest-title">${item.title}</span> · ${x.confidence.toFixed(2)} · ${toTitleCase(x.confidence_word)}</div>
-        <button type="button" class="fbtn fbtn-go" data-action="accept" data-cluster="${x.cluster}" aria-label="Accept into ${item.title}">Accept</button>
-      </div>`;
-    }).join('') + '<button type="button" class="fbtn fbtn-section" data-action="separate">Keep Separate</button>';
-  } else {
-    actions = `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
+function buildUnprioritizedCardHTML(r) {
+  const { section } = r;
+  const suggested = suggestedClusters(r);
+  const top = suggested[0];
+  const request = expandAcronyms(r.request_description || r.records?.[0]?.request_description || r.subject || '');
+  const accounts = ['Accounts Asking', r.accounts?.length
+    ? '<ul class="account-list">' + r.accounts.map(x => '<li>' + x + '</li>').join('') + '</ul>' : 'No account named'];
+
+  const tags = {
+    themes: () => [r.surface, accountsAsking(r.accounts.length), 'impact: ' + r.impact_score.toFixed(1)],
+    needs: () => r.records.flatMap(x => x.products || []),
+    decided: () => [],
+    singles: () => [accountName(r) || 'No account named', r.account_type, r.priority && r.priority + ' priority', ...(r.products || [])],
+  }[section]();
+
+  const blocks = {
+    themes: () => {
+      const fit = r.impact_bars?.[0];
+      return [
+        fitReason(r.impact_bars) && ['', fitReason(r.impact_bars)],
+        fit && ['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>'],
+        ['Customer Signal Sources', buildSignal(FEEDBACK, r.notion_ids)],
+      ];
+    },
+    needs: () => [['Request', request], accounts, r.reason && [REASON_LABEL.needs, r.reason]],
+    decided: () => [
+      top && ['', 'Kept separate from <span class="detail-strong">' + top.item.title + '</span>'],
+      r.reason && [REASON_LABEL.decided, r.reason],
+      top && ["Model's Confidence in the Match", confidenceText(top)],
+      accounts,
+    ],
+    singles: () => [['Request', request]],
+  }[section]().filter(Boolean);
+
+  const actions = {
+    themes: () => '<button type="button" class="fbtn fbtn-go" data-action="promote-theme">Promote to the Map</button>',
+    needs: () => suggested.map(x => `<div class="suggest-row">
+        <span class="search-group-dot" style="background:${SURF[x.item.s]?.c || '#888'}"></span>
+        <div class="suggest-text"><span class="suggest-title">${x.item.title}</span> · ${confidenceText(x)}</div>
+        <button type="button" class="fbtn fbtn-go" data-action="accept" data-cluster="${x.cluster}" aria-label="Accept into ${x.item.title}">Accept</button>
+      </div>`).join('') + '<button type="button" class="fbtn fbtn-section" data-action="separate">Keep Separate</button>',
+    decided: () => top ? `<button type="button" class="remove-btn" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>` : '',
+    singles: () => `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
       <option value="" disabled selected>Make This a Priority</option>
       ${SK.map(s => `<option value="${s}">${categoryLabel(s)}</option>`).join('')}
-    </select>`;
-  }
+    </select>`,
+  }[section]();
 
-  return `<div class="card-top">
+  return `<div class="card-top${tags.length ? '' : ' card-top-plain'}">
     <div class="item-num item-num-empty" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${toTitleCase(r.title || r.subject || 'Untitled')}</div>
-      <div class="tags">${buildTags(tags)}</div>
+      ${tags.length ? '<div class="tags">' + buildTags(tags) + '</div>' : ''}
     </div>
   </div>
   <div class="card-body">
@@ -890,13 +925,14 @@ function buildDecisionHTML(r) {
   let text;
   if (d.type === 'joined') {
     const n = d.item.accounts;
-    text = 'Joined <span class="detail-strong">' + d.item.title + '</span>. ' + (d.grew
+    text = (r.section === 'decided' ? 'Overruled. ' : '') + 'Joined <span class="detail-strong">' + d.item.title + '</span>. ' + (d.grew
       ? 'Now ' + accountsAsking(n) + '.'
-      : expandCustomerName(r.account) + ' was already asking, so the count holds at ' + n + '.');
+      : countCopy(r.accounts.length, { many: 'accounts were', one: r.accounts[0] + ' was', zero: 'They were' })
+        + ' already asking, so the count holds at ' + n + '.');
   } else if (d.type === 'promoted') {
     text = 'On the map under <span class="detail-strong">' + d.item.s + '</span>, estimated, needs review.';
   } else {
-    text = "Kept separate. It's in Other now.";
+    text = 'Kept separate. It stays off the map.';
   }
   return `<span class="search-group-dot" style="background:${c || 'var(--text3)'}"></span>
     <div class="done-text"><span class="suggest-title">${toTitleCase(r.title || r.subject)}</span><br>${text}</div>
@@ -916,9 +952,9 @@ function wireUnprioritizedCard(cardEl, r) {
 function updateUnprioritizedCount() {
   const upBtn = document.getElementById('unprioritized-btn');
   if (!upBtn) return;
-  const n = openNeeds().length;
+  const n = openIn('needs').length;
   upBtn.textContent = n ? 'Triage (' + n + ')' : 'Triage: clear';
-  upBtn.style.display = TRIAGE.needs.length + TRIAGE.themes.length + TRIAGE.other.length ? '' : 'none';
+  upBtn.style.display = Object.values(TRIAGE).some(list => list.length) ? '' : 'none';
 }
 
 /* ── Promote / Remove ── */
@@ -967,7 +1003,7 @@ function promoteToPriority(source, category) {
     _record: source,
   };
   D.push(newItem);
-  decide(source, { type: 'promoted', item: newItem, prev: source.decision });
+  decide(source, { type: 'promoted', item: newItem });
   refreshMap();
   refreshPanel(source.key);
 }
@@ -975,8 +1011,7 @@ function promoteToPriority(source, category) {
 function removeFromPriority(item) {
   const idx = D.indexOf(item);
   if (idx > -1) D.splice(idx, 1);
-  // Back to wherever it was before: open in the queue, or kept separate
-  if (item._record) item._record.decision = item._record.decision?.prev || null;
+  if (item._record) item._record.decision = null; // open again
   updateUnprioritizedCount();
   refreshMap();
 }
@@ -989,10 +1024,11 @@ function decide(r, decision) {
   updateUnprioritizedCount();
 }
 
+// Every record in the group joins in one step.
 function joinCluster(r, item) {
   const before = item.accounts;
-  item.nids.push(r.notion_id);
-  item.joined.push(r);
+  item.nids.push(...r.notion_ids);
+  item.joined.push(...r.records);
   recount(item);
   decide(r, { type: 'joined', item, grew: item.accounts > before });
   refreshPanel(r.key);
@@ -1010,8 +1046,8 @@ function undoDecision(r) {
     removeFromPriority(d.item);
   } else {
     if (d.type === 'joined') {
-      d.item.nids = d.item.nids.filter(id => id !== r.notion_id);
-      d.item.joined = d.item.joined.filter(j => j !== r);
+      d.item.nids = d.item.nids.filter(id => !r.notion_ids.includes(id));
+      d.item.joined = d.item.joined.filter(j => !r.records.includes(j));
     }
     r.decision = null;
     if (d.item) recount(d.item);

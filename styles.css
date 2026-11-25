@@ -954,6 +954,19 @@ body {
   background: var(--bg);
 }
 
+.triage-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text2);
+  margin-bottom: 14px;
+}
+
+/* Already decided: reads as a record, not a request for attention */
+.card-decided { background: transparent }
+.card-decided .item-title { color: var(--text2) }
+
+.account-list { list-style: none }
+
 .fbtn-section {
   color: var(--text2);
   border-color: var(--border-md);
@@ -1215,8 +1228,10 @@ body {
   .panel-body .fbtn,
   .panel-body .promote-select { min-height: 44px }
 
-  .card-done .remove-btn { position: relative }
-  .card-done .remove-btn::after { content: ''; position: absolute; inset: -14px -10px }
+  .card-done .remove-btn,
+  .card-decided .remove-btn { position: relative }
+  .card-done .remove-btn::after,
+  .card-decided .remove-btn::after { content: ''; position: absolute; inset: -14px -10px }
 
 }
 
