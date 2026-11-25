@@ -355,11 +355,6 @@ body {
 
 .item-num:hover { transform: scale(1.15) }
 
-.tag.tag-recommended {
-  border-color: var(--recommended);
-  color: var(--recommended);
-}
-
 .item-num-empty {
   background: transparent;
   border: 1px dashed var(--border-md);
@@ -546,7 +541,6 @@ body {
 /* ── Alert banner ── */
 .alert-banner {
   background: var(--raised);
-  border: 1.5px solid var(--recommended);
   border-radius: var(--r);
   padding: 16px 20px;
   margin-bottom: 28px;
@@ -554,6 +548,10 @@ body {
   align-items: flex-start;
   gap: 14px;
 }
+
+/* The recommendation, in the banner and in the panel: one border */
+.alert-banner,
+.panel-body .card.card-recommended { border: 1.5px solid var(--recommended) }
 
 .alert-icon {
   width: 32px;
@@ -574,6 +572,7 @@ body {
 
 .alert-body { flex: 1; min-width: 0 }
 
+/* Banner and recommended card */
 .alert-eyebrow {
   font-family: 'DM Mono', monospace;
   font-size: 11px;

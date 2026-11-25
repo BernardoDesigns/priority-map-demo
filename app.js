@@ -545,18 +545,17 @@ function dotFill(item, c) {
 
 function buildItemCard(item, c) {
   const el = document.createElement('div');
-  el.className = 'card' + (item.manual ? ' card-manual' : '');
+  el.className = 'card' + (item.manual ? ' card-manual' : '') + (item._recommended ? ' card-recommended' : '');
+  const eyebrow = item._recommended ? '<div class="alert-eyebrow">Recommended Priority</div>' : '';
   const manualTag = item.manual ? '<span class="tag tag-manual">Estimated, Needs Review</span>' : '';
-  const recTag = item._recommended ? '<span class="tag tag-recommended">Recommended Priority</span>' : '';
-  const statusTags = recTag + manualTag;
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
-  el.innerHTML = `<div class="card-top${statusTags ? '' : ' card-top-plain'}">
+  el.innerHTML = `<div class="card-top${manualTag ? '' : ' card-top-plain'}">
     <div class="item-num" style="${dotFill(item, c)}" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
-      <div class="item-title">${item.title}</div>
-      ${statusTags ? '<div class="tags">' + statusTags + '</div>' : ''}
+      ${eyebrow}<div class="item-title">${item.title}</div>
+      ${manualTag ? '<div class="tags">' + manualTag + '</div>' : ''}
     </div>
     ${removeBtn}
   </div>
