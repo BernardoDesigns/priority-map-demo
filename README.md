@@ -112,7 +112,7 @@ python3 -I tools/check_states.py . /tmp/shots
 python3 -I tools/check_width.py .
 ```
 
-They load the site straight from disk and verify that dots never overlap, that no dot state (hovered, selected, its ring or its label) crosses the chart border at any width, that the banner follows selection, and that phones don't scroll sideways. See `tools/README.md` for the pass bar.
+They load the site straight from disk and verify that dots never overlap, that no dot state (hovered, selected, its ring or its label) crosses the chart border at any width, that the banner stays on the recommendation and dims while another cluster is selected, and that phones don't scroll sideways. See `tools/README.md` for the pass bar.
 
 ## Deploying
 

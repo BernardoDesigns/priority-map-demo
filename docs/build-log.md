@@ -23,7 +23,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 11:49 | 12:03 | 0.23 | Claude Code | Effort model: engineering's estimates, effort.py (stops if a score differs), effort_model on all 11 clusters, carried through recluster.py; Effort Confidence line in the hover label, placement measured from the label; CLAUDE.md and READMEs; checks pass |
 | 2026-11-25 | Code | 12:12 | 12:15 | 0.05 | Claude Code | Effort follow-up: 19 analogue names changed so none matches an open request (weeks, scores, confidence and pace unchanged), confidence floor in the spec, three checks rerun on the pushed state and pass |
 | 2026-11-25 | Code | 12:30 | 12:37 | 0.12 | Claude Code | UI feedback round 4: one-line title, one ringed dot for matrix, card and banner, panel search scrolls with the cards, footer note at chart width and closer; CLAUDE.md updated; checks pass |
+| 2026-11-25 | Code | 12:41 | 12:41 | 0.02 | Claude Code | README checks line matches the fixed banner; triage tabs stay pinned |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 1.33 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 16.0
+**Hours of work (all lanes):** 1.35 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 16.1
