@@ -1112,6 +1112,7 @@ function updateFilterButtonStyles() {
     const name = b.dataset.s;
     const c = SURF[name]?.c;
     if (!c) return;
+    b.classList.toggle('fbtn-filled', active === name);
     if (active === name) {
       b.style.background = c;
       b.style.color = 'white';
@@ -1361,11 +1362,11 @@ async function init() {
     };
   }
 
-  const missionBtn = document.getElementById('mission-btn');
-  if (missionBtn && COMPANY) {
-    missionBtn.textContent = 'Ranked against ' + COMPANY.name + "'s mission";
-    missionBtn.style.display = '';
-    missionBtn.onclick = openMissionPanel;
+  // The footer note links to the mission; without the profile it's plain text
+  const missionLink = document.getElementById('mission-link');
+  if (missionLink && COMPANY) {
+    missionLink.setAttribute('href', '#');
+    missionLink.onclick = e => { e.preventDefault(); openMissionPanel(); };
   }
 
   // Wire panel controls

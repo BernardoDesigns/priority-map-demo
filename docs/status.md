@@ -4,7 +4,7 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
 
 - **Updated:** 2026-11-25 07:47 ET
 - **Now:** Bernardo's UI feedback, step by step
-- **Done:** triage spec calls confirmed; duplicate tags fixed
+- **Done:** triage spec calls confirmed; duplicate tags fixed; pill text shadow; mission link moved to the footer
 - **Next:** the rest of Bernardo's UI feedback list, then more feedback
 - **Screenshots ready for the deck:** NONE to place. Every shot in docs/shots/ is OUT OF DATE (banner, flag color, bars, ring and footer have changed). The full set gets reshot once, when Bernardo approves the UI
 - **Waiting on Bernardo:** no
