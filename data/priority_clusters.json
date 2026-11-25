@@ -5,7 +5,7 @@
     "wave": 1,
     "effort_score": 3,
     "impact_score": 7.6,
-    "rationale": "Three customers and two prospects flag the same failure: when people talk over each other, the transcript loses track of who said what. Cedarpoint calls its six-person diligence recaps unusable, and Pemberton says accurate attribution is the line between a note-taker and a system of record. Small model fix, outsized trust payoff.",
+    "rationale": "Three customers and two prospects flag the same failure: when people talk over each other, the transcript loses track of who said what. Cedarpoint calls its six-person diligence recaps unusable, and Pemberton says accurate attribution is the line between a note-taker and a system of record.",
     "is_urgent": true,
     "notion_ids": [
       "1a3179f1687f1053f77531828f425a9f",
@@ -84,7 +84,7 @@
     "wave": 2,
     "effort_score": 5,
     "impact_score": 5.9,
-    "rationale": "Recordings cut out wherever the wifi does: warehouse floors, lab dead zones, client sites with no guest network. Two customers and two prospects lose the back half of meetings this way. Mid lift, steady demand, not a deal-maker on its own.",
+    "rationale": "Recordings cut out wherever the wifi does: warehouse floors, lab dead zones, client sites with no guest network. Two customers and two prospects lose the back half of meetings this way.",
     "is_urgent": false,
     "notion_ids": [
       "264c45b2545e7e9b26dd79326214b34c",
@@ -160,7 +160,7 @@
     "wave": 1,
     "effort_score": 6,
     "impact_score": 5.2,
-    "rationale": "Six customers and one prospect want to search months of calls by meaning, not keywords: where the client changed the brief, every mention of a topic, just the decisions. It's the feature that turns a recording archive into memory people actually use. High lift.",
+    "rationale": "Six customers and one prospect want to search months of calls by meaning, not keywords: where the client changed the brief, every mention of a topic, just the decisions. It's the feature that turns a recording archive into memory people actually use.",
     "is_urgent": false,
     "notion_ids": [
       "1f90abbe7968234ea0c9302e130d1ba2",
@@ -271,7 +271,7 @@
     "wave": 2,
     "effort_score": 4,
     "impact_score": 6.8,
-    "rationale": "Three customers and one prospect need auto-delete windows they can set per workspace. For Brightline it's a compliance requirement and for Lighthouse a procurement gate, not a nice-to-have. Moderate lift, and it unlocks a whole class of regulated buyer.",
+    "rationale": "Three customers and one prospect need auto-delete windows they can set per workspace. For Brightline it's a compliance requirement and for Lighthouse a procurement gate, not a nice-to-have. It unlocks a whole class of regulated buyer.",
     "is_urgent": false,
     "notion_ids": [
       "6ccb9534929524c48252a23836824ed6",
@@ -347,7 +347,7 @@
     "wave": 1,
     "effort_score": 3,
     "impact_score": 9.5,
-    "rationale": "The broadest ask on the map: seven customers and five prospects. The brief lists tasks but never who owns them, so nothing gets routed. Accounts want owners extracted, commitments flagged, and tasks pushed to their tracker or chat. Pemberton says owner assignment alone would replace its manual recap. Cheap to ship, felt immediately.",
+    "rationale": "The broadest ask on the map: seven customers and five prospects. The brief lists tasks but never who owns them, so nothing gets routed. Accounts want owners extracted, commitments flagged, and tasks pushed to their tracker or chat. Pemberton says owner assignment alone would replace its manual recap.",
     "is_urgent": false,
     "notion_ids": [
       "9e13a7ee35b828d9767b6f25b870dd7c",
@@ -539,7 +539,7 @@
     "wave": 3,
     "effort_score": 2,
     "impact_score": 3.1,
-    "rationale": "Same call, two audiences. Three customers want to pick a summary's tone and depth: a terse TL;DR for leadership, the detail for engineering, a different voice for clients. Low effort, a real quality-of-life win.",
+    "rationale": "Same call, two audiences. Three customers want to pick a summary's tone and depth: a terse TL;DR for leadership, the detail for engineering, a different voice for clients. A real quality-of-life win.",
     "is_urgent": false,
     "notion_ids": [
       "454429f82327240d78fd9d6ec78b542c",
@@ -614,7 +614,7 @@
     "wave": 2,
     "effort_score": 4,
     "impact_score": 6.4,
-    "rationale": "Six customers and one prospect want a follow-up ready the moment a call ends, in their own voice, as an email or a recap they can paste into chat. Tessellate says client drafts alone would save close to an hour a day. Moderate lift, strong daily-habit pull.",
+    "rationale": "Six customers and one prospect want a follow-up ready the moment a call ends, in their own voice, as an email or a recap they can paste into chat. Tessellate says client drafts alone would save close to an hour a day. A strong daily-habit pull.",
     "is_urgent": false,
     "notion_ids": [
       "35e853bea4e6b3104fa59b545b2c2f03",
@@ -739,7 +739,7 @@
     "wave": 1,
     "effort_score": 7,
     "impact_score": 4.6,
-    "rationale": "Two customers and three prospects want call outcomes pushed into the CRM and deal context pulled back into the brief. For Granite it's a gate before rolling out to its reps. Big integration lift, but it's the wall between Atrium and the sales-team segment.",
+    "rationale": "Two customers and three prospects want call outcomes pushed into the CRM and deal context pulled back into the brief. For Granite it's a gate before rolling out to its reps. It's the wall between Atrium and the sales-team segment.",
     "is_urgent": false,
     "notion_ids": [
       "73c5b2090beb42b731ac76a03c5d793e",
@@ -816,7 +816,7 @@
     "wave": 2,
     "effort_score": 2,
     "impact_score": 2.4,
-    "rationale": "People forget to add the note-taker. Two customers and one prospect want it to join from the calendar invite on its own. Low effort, and it removes the most common reason a meeting goes uncaptured.",
+    "rationale": "People forget to add the note-taker. Two customers and one prospect want it to join from the calendar invite on its own. It removes the most common reason a meeting goes uncaptured.",
     "is_urgent": false,
     "notion_ids": [
       "f9adf27a244d33c7c3d5f19c1af1ab94",
@@ -1051,7 +1051,7 @@
     "wave": 2,
     "effort_score": 5,
     "impact_score": 6.6,
-    "rationale": "Three customers and one prospect need visibility set per meeting: partner calls kept from the whole org, clinical meetings apart from admin ones, deal calls with the deal team. Moderate lift, a recurring ask from larger orgs.",
+    "rationale": "Three customers and one prospect need visibility set per meeting: partner calls kept from the whole org, clinical meetings apart from admin ones, deal calls with the deal team. A recurring ask from larger orgs.",
     "is_urgent": false,
     "notion_ids": [
       "32d68758c295800b68b4b1b7e0a2e279",

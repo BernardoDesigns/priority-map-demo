@@ -11,7 +11,7 @@ Write 2 to 4 sentences:
 2. Who is asking: use the exact customer and prospect counts you were given.
    Name an account only when you quote or paraphrase its own record.
 3. The stakes: is it a gate on a deal, a daily habit, a compliance need?
-4. A short read on lift vs payoff.
+4. A short read on the payoff.
 
 Rules:
 - Never state a number that isn't in the counts or the records. The pipeline
@@ -19,4 +19,6 @@ Rules:
   the run if they disagree.
 - Don't upgrade a "medium" ask into a blocker. Only call something a gate if a
   record says so.
+- Never mention effort, cost, size or how hard it is to build. Engineering owns
+  effort.
 - Plain words, no hype, no em dashes.

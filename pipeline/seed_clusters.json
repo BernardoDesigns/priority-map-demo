@@ -5,7 +5,7 @@
     "wave": 1,
     "effort_score": 3,
     "impact_score": 8,
-    "rationale": "Six customers and two prospects flag the same failure: the moment people talk over each other, the transcript scrambles who said what. Cedarpoint's deal team calls it useless when six people are on a diligence call. Pemberton says accurate attribution is the line between a note-taker and a system of record, and won't sign without it. Small model fix, outsized trust payoff.",
+    "rationale": "Six customers and two prospects flag the same failure: the moment people talk over each other, the transcript scrambles who said what. Cedarpoint's deal team calls it useless when six people are on a diligence call. Pemberton says accurate attribution is the line between a note-taker and a system of record, and won't sign without it.",
     "is_urgent": true,
     "notion_ids": [
       "1a3179f1687f1053f77531828f425a9f",
@@ -24,7 +24,7 @@
     "wave": 2,
     "effort_score": 5,
     "impact_score": 5,
-    "rationale": "Recordings cut out where the wifi does: warehouse floors, lab dead zones, on-site client visits with no guest network. Four accounts lose the back half of standups this way. Mid lift, steady demand, not a deal-maker on its own.",
+    "rationale": "Recordings cut out where the wifi does: warehouse floors, lab dead zones, on-site client visits with no guest network. Four accounts lose the back half of standups this way.",
     "is_urgent": false,
     "notion_ids": [
       "264c45b2545e7e9b26dd79326214b34c",
@@ -40,7 +40,7 @@
     "wave": 1,
     "effort_score": 6,
     "impact_score": 8,
-    "rationale": "The most-requested Recall capability. Customers want natural-language search across months of calls, not keyword matching. Cedarpoint and Stillwater both want to pull every mention of a topic across an engagement or portfolio. High lift, but it's the feature that turns a recording archive into a reason to stay.",
+    "rationale": "The most-requested Recall capability. Customers want natural-language search across months of calls, not keyword matching. Cedarpoint and Stillwater both want to pull every mention of a topic across an engagement or portfolio. It's the feature that turns a recording archive into a reason to stay.",
     "is_urgent": false,
     "notion_ids": [
       "1f90abbe7968234ea0c9302e130d1ba2",
@@ -57,7 +57,7 @@
     "wave": 2,
     "effort_score": 4,
     "impact_score": 6,
-    "rationale": "Regulated and confidentiality-bound accounts need configurable auto-delete windows. Brightline and Lighthouse treat a retention schedule as a hard requirement, not a nice-to-have. Moderate lift, unlocks a class of buyer.",
+    "rationale": "Regulated and confidentiality-bound accounts need configurable auto-delete windows. Brightline and Lighthouse treat a retention schedule as a hard requirement, not a nice-to-have. It unlocks a class of buyer.",
     "is_urgent": false,
     "notion_ids": [
       "6ccb9534929524c48252a23836824ed6",
@@ -73,7 +73,7 @@
     "wave": 1,
     "effort_score": 3,
     "impact_score": 7,
-    "rationale": "Today the brief lists tasks but not owners, so nothing gets routed. Foundry and Quillstone want owners and due dates auto-extracted and pushed to their tracker. Pemberton says owner assignment alone would replace their manual recap. Cheap to ship, immediately felt.",
+    "rationale": "Today the brief lists tasks but not owners, so nothing gets routed. Foundry and Quillstone want owners and due dates auto-extracted and pushed to their tracker. Pemberton says owner assignment alone would replace their manual recap.",
     "is_urgent": false,
     "notion_ids": [
       "9e13a7ee35b828d9767b6f25b870dd7c",
@@ -90,7 +90,7 @@
     "wave": 3,
     "effort_score": 2,
     "impact_score": 4,
-    "rationale": "Same call, two audiences: leadership wants a terse TL;DR, engineering wants the detail, client-facing recaps need a different voice than internal ones. Low effort, modest but real quality-of-life win.",
+    "rationale": "Same call, two audiences: leadership wants a terse TL;DR, engineering wants the detail, client-facing recaps need a different voice than internal ones. A modest but real quality-of-life win.",
     "is_urgent": false,
     "notion_ids": [
       "454429f82327240d78fd9d6ec78b542c",
@@ -105,7 +105,7 @@
     "wave": 2,
     "effort_score": 4,
     "impact_score": 6,
-    "rationale": "Customers want a drafted follow-up email ready the second a call ends, in their own voice. Tessellate says post-call client drafts save close to an hour a day. Moderate lift, strong daily-habit pull.",
+    "rationale": "Customers want a drafted follow-up email ready the second a call ends, in their own voice. Tessellate says post-call client drafts save close to an hour a day. A strong daily-habit pull.",
     "is_urgent": false,
     "notion_ids": [
       "35e853bea4e6b3104fa59b545b2c2f03",
@@ -121,7 +121,7 @@
     "wave": 1,
     "effort_score": 7,
     "impact_score": 8,
-    "rationale": "Every sales-led account wants call outcomes pushed to their CRM and deal context pulled into the brief. For Wexford and Granite it's a gating requirement before they'll roll out to reps. Big integration lift, but it's the wall between us and the whole sales-team segment.",
+    "rationale": "Every sales-led account wants call outcomes pushed to their CRM and deal context pulled into the brief. For Wexford and Granite it's a gating requirement before they'll roll out to reps. It's the wall between us and the whole sales-team segment.",
     "is_urgent": false,
     "notion_ids": [
       "73c5b2090beb42b731ac76a03c5d793e",
@@ -138,7 +138,7 @@
     "wave": 2,
     "effort_score": 2,
     "impact_score": 5,
-    "rationale": "People forget to add the note-taker. Accounts want it to auto-join from the calendar invite with no manual step. Low effort, removes the most common reason a meeting goes uncaptured.",
+    "rationale": "People forget to add the note-taker. Accounts want it to auto-join from the calendar invite with no manual step. It removes the most common reason a meeting goes uncaptured.",
     "is_urgent": false,
     "notion_ids": [
       "f9adf27a244d33c7c3d5f19c1af1ab94",
@@ -172,7 +172,7 @@
     "wave": 2,
     "effort_score": 5,
     "impact_score": 6,
-    "rationale": "Partner calls can't be visible to the whole org, clinical meetings can't sit next to admin ones, deal calls stay with the deal team. Several accounts want per-meeting visibility controls. Moderate lift, recurring ask from larger orgs.",
+    "rationale": "Partner calls can't be visible to the whole org, clinical meetings can't sit next to admin ones, deal calls stay with the deal team. Several accounts want per-meeting visibility controls. A recurring ask from larger orgs.",
     "is_urgent": false,
     "notion_ids": [
       "32d68758c295800b68b4b1b7e0a2e279",
