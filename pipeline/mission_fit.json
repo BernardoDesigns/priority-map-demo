@@ -1,0 +1,35 @@
+{
+  "about": "Mission fit for each cluster (by display_order) and emerging theme (by title), scored by Claude with prompts/mission_fit.md against data/company.json. Review every call before presenting it.",
+  "clusters": {
+    "1": {"fit": 9, "pillar": "trusted_record", "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."},
+    "2": {"fit": 6, "pillar": "trusted_record", "reason": "Keeps the record complete when the room's wifi drops, which matters, but it's coverage rather than accuracy or governance."},
+    "3": {"fit": 5, "pillar": "trusted_record", "reason": "Helps people find what was said, but it's mostly convenience on top of the record, not trust in it."},
+    "4": {"fit": 9, "pillar": "governed", "reason": "Per-workspace retention is a standard ask in a regulated security review and squarely governed by default."},
+    "5": {"fit": 9, "pillar": "accountable_action", "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."},
+    "6": {"fit": 3, "pillar": "none", "reason": "Tone presets add a setting without adding trust; this is the cosmetic option the profile calls out as not our focus."},
+    "7": {"fit": 5, "pillar": "accountable_action", "reason": "Drafts help follow-through, but they send meeting content out by email, so they only half fit a governed record."},
+    "8": {"fit": 3, "pillar": "none", "reason": "Two-way CRM sync pulls Atrium toward being a sales tool, which the profile says is not our focus."},
+    "9": {"fit": 2, "pillar": "none", "reason": "Auto-joining from the calendar is convenience that cuts against the consent and recording controls regulated teams need."},
+    "10": {"fit": 10, "pillar": "governed", "reason": "SSO and an exportable audit trail are what a regulated buyer asks for first; without them there's no deal."},
+    "11": {"fit": 9, "pillar": "governed", "reason": "Controlling who sees which meetings is access control, the core of governed by default."}
+  },
+  "emerging": {
+    "Jump from a search hit to that point in audio": {"fit": 6, "pillar": "trusted_record", "reason": "Lets people check a quote against the audio, which supports a defensible record."},
+    "Export meeting data via API": {"fit": 4, "pillar": "none", "reason": "Useful for enterprise IT, but it moves content out unless admins control it."},
+    "Multi-language meetings in one transcript": {"fit": 6, "pillar": "trusted_record", "reason": "A global enterprise's record is only complete if every language in the room is captured."},
+    "Extract decisions separately from discussion": {"fit": 8, "pillar": "accountable_action", "reason": "Separating decisions from discussion is the backbone of traceable follow-through."},
+    "Record the gallery/whiteboard, not just audio": {"fit": 4, "pillar": "trusted_record", "reason": "Adds context to the record, but it's a capture extra more than a trust gap."},
+    "Save and rerun common searches": {"fit": 3, "pillar": "none", "reason": "Search convenience for power users; doesn't move trust, governance or follow-through."},
+    "Admin control over recording defaults": {"fit": 8, "pillar": "governed", "reason": "Admins setting recording rules that the product enforces is governed by default."},
+    "Shorter, scannable bullet summaries": {"fit": 3, "pillar": "none", "reason": "A formatting preference; nice, but it doesn't make the record more trustworthy."},
+    "Search transcripts in our own language": {"fit": 5, "pillar": "trusted_record", "reason": "Helps non-English teams use the record, though it's access more than accuracy."},
+    "Flag low-confidence transcript segments": {"fit": 9, "pillar": "trusted_record", "reason": "Showing where the record is unsure is written into the first pillar; it's what makes the rest defensible."},
+    "Usage reporting for the admin team": {"fit": 6, "pillar": "governed", "reason": "Gives admins visibility they need to govern rollout, a supporting piece of governance."},
+    "Filter search by date range and participant": {"fit": 4, "pillar": "none", "reason": "Handy search refinement; convenience rather than trust or governance."},
+    "Timestamped chapters in the recording": {"fit": 3, "pillar": "none", "reason": "Navigation convenience that doesn't change what the record can be trusted for."},
+    "Export search results to a doc": {"fit": 2, "pillar": "none", "reason": "Moves meeting content into ungoverned documents, which works against governed by default."},
+    "Push recordings to cloud storage": {"fit": 3, "pillar": "none", "reason": "Copies recordings outside Atrium's controls; only fits if admins govern where they land."},
+    "Post summaries to a team chat channel": {"fit": 2, "pillar": "none", "reason": "Sends meeting content into chat, outside governed spaces, which the profile calls out as not our focus."},
+    "Capture screen-share content as text": {"fit": 4, "pillar": "trusted_record", "reason": "Adds shared-screen context to the record; useful, not a trust gap."}
+  }
+}

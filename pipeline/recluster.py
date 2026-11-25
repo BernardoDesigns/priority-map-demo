@@ -15,7 +15,12 @@ Stages (each one maps to a row of the "engine" diagram):
   4. Triage      joined (reviewed "same"), needs a human (reviewer unsure, or model
                  and reviewer disagree at >= 0.75), emerging themes (3+ accounts
                  asking for the same unmatched thing), everything else.
-  5. Impact      accounts x prospect weight x severity x recency, scaled to 0-10.
+  5. Impact      55% mission fit + 45% demand, on a 0-10 scale.
+                 Demand = accounts x prospect weight x severity x recency, as a share
+                 of the most-asked-for item. Mission fit (0-10) is scored against
+                 Atrium's profile in data/company.json (prompts/mission_fit.md);
+                 the calls live in mission_fit.json. Leadership owns the mission
+                 and the weights, the AI applies them.
   6. Summaries   "why this matters" text from summaries.json, checked so every
                  count it states matches the records behind the card.
 
@@ -41,7 +46,7 @@ EMERGING_MIN_ACCOUNTS = 3
 DATA_AS_OF = dt.datetime(2026, 6, 17, tzinfo=dt.timezone.utc)
 RECENT_DAYS = 90
 SEVERITY = {"High": 1.0, "Medium": 0.7, "Low": 0.4}
-IMPACT_CEILING = 9.5
+IMPACT_CEILING = 9.5   # demand share is scaled so the most-asked-for item is 1.0
 
 
 def load():
@@ -111,10 +116,17 @@ def record_view(r):
     }
 
 
-def impact_bars(parts, max_accounts):
-    """Four inputs to the impact score, each with a 0-1 fill for the card's bars."""
+PILLAR_NAMES = {}
+
+
+def impact_bars(parts, max_accounts, fit):
+    """Mission fit plus the four demand inputs, each with a 0-1 fill for the card's bars."""
     clip = lambda v: round(max(0.0, min(1.0, v)), 3)
+    pillar = PILLAR_NAMES.get(fit["pillar"])
     return [
+        {"key": "mission_fit", "label": "Mission fit",
+         "value": f"{fit['fit']}/10" + (f" · {pillar}" if pillar else ""),
+         "fraction": clip(fit["fit"] / 10), "reason": fit["reason"]},
         {"key": "accounts", "label": "Accounts asking",
          "value": f"{parts['accounts']} ({parts['customers']} customers, {parts['prospects']} prospects)",
          "fraction": clip(parts["accounts"] / max(1, max_accounts))},
@@ -146,6 +158,10 @@ def check_counts(text, parts):
 
 def main():
     feedback, seeds, review, summaries = load()
+    company = json.loads((DATA / "company.json").read_text())
+    fits = json.loads((PIPE / "mission_fit.json").read_text())
+    PILLAR_NAMES.update({p["key"]: p["name"] for p in company["pillars"]})
+    W_FIT, W_DEMAND = company["weighting"]["mission_fit"], company["weighting"]["demand"]
     by_id = {r["notion_id"]: r for r in feedback}
     idx = {r["notion_id"]: i for i, r in enumerate(feedback)}
 
@@ -227,7 +243,13 @@ def main():
         clusters_out.append((s, ids, parts))
     max_accounts = max(p["accounts"] for _, _, p in clusters_out)
     top_raw = max([p["raw"] for _, _, p in clusters_out] + [e["impact_parts"]["raw"] for e in emerging])
-    scale = lambda raw: round(max(0.5, IMPACT_CEILING * raw / top_raw), 1)
+    demand_share = lambda raw: raw / top_raw
+    # Impact: 55% mission fit + 45% demand, 0-10. The ceiling keeps one dot off the top edge.
+    impact = lambda raw, fit: round(max(0.5, min(IMPACT_CEILING, 10 * (W_FIT * fit / 10 + W_DEMAND * demand_share(raw)))), 1)
+    missing = [str(s["display_order"]) for s in seeds if str(s["display_order"]) not in fits["clusters"]]
+    missing += [e["title"] for e in emerging if e["title"] not in fits["emerging"]]
+    if missing:
+        sys.exit("No mission fit scored yet for: " + "; ".join(missing))
 
     # 6. Summaries (checked) and output
     problems = []
@@ -236,16 +258,21 @@ def main():
         k = s["display_order"]
         row = dict(s)
         row["notion_ids"] = ids
-        row["impact_score"] = scale(parts["raw"])
+        fit = fits["clusters"][str(k)]
+        parts["demand_share"] = round(demand_share(parts["raw"]), 3)
+        row["mission_fit"] = fit
+        row["impact_score"] = impact(parts["raw"], fit["fit"])
         row["impact_score_v1"] = s["impact_score"]
         row["impact_parts"] = parts
         row["ai_matches"] = joined[k]
-        row["impact_bars"] = impact_bars(parts, max_accounts)
+        row["impact_bars"] = impact_bars(parts, max_accounts, fit)
         row["sources"] = {
             "feedback": "customer team",
             "cluster": "AI, reviewed",
             "summary": "AI",
-            "impact": "formula",
+            "mission": "leadership (company profile)",
+            "mission_fit": "AI, applied to the mission",
+            "impact": "formula: 55% mission fit + 45% demand",
             "effort": "eng estimate",
             "override": s.get("urgent_set_by") if s.get("is_urgent") else None,
         }
@@ -258,12 +285,17 @@ def main():
             problems.append(f"cluster {k}: no summary written yet, kept the original text")
         rows.append(row)
     for e in emerging:
-        e["impact_score"] = scale(e["impact_parts"]["raw"])
+        fit = fits["emerging"][e["title"]]
+        e["impact_parts"]["demand_share"] = round(demand_share(e["impact_parts"]["raw"]), 3)
+        e["mission_fit"] = fit
+        e["impact_score"] = impact(e["impact_parts"]["raw"], fit["fit"])
+        e["impact_bars"] = impact_bars(e["impact_parts"], max_accounts, fit)
     emerging.sort(key=lambda e: -e["impact_score"])
 
     (DATA / "priority_clusters.json").write_text(json.dumps(rows, indent=2) + "\n")
     (DATA / "triage.json").write_text(json.dumps({
         "about": "Feedback not in a cluster, sorted by what it needs. Generated by pipeline/recluster.py.",
+        "weighting": company["weighting"],
         "lines": {"suggest": SUGGEST_LINE, "review": REVIEW_LINE, "emerging_min_accounts": EMERGING_MIN_ACCOUNTS},
         "baseline_similarity": round(baseline, 3),
         "counts": {"needs_human": len(needs_human), "emerging": len(emerging), "other": len(other)},
@@ -286,16 +318,16 @@ def main():
         f"- Emerging themes: {len(emerging)} ({sum(len(e['notion_ids']) for e in emerging)} records)",
         f"- Other: {len(other)} records", "",
         "## Clusters", "",
-        "| # | Title | Accounts (cust/prosp) | Impact v1 -> v2 | Effort | Joined |",
-        "|---|---|---|---|---|---|",
+        "| # | Title | Accounts (cust/prosp) | Fit | Impact v1 -> v2 | Effort | Joined |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         p = r["impact_parts"]
         lines.append(f"| {r['display_order']} | {r['display_title']} | {p['accounts']} ({p['customers']}/{p['prospects']}) "
-                     f"| {r['impact_score_v1']} -> {r['impact_score']} | {r['effort_score']} | {len(r['ai_matches'])} |")
-    lines += ["", "## Emerging themes", "", "| Theme | Surface | Accounts | Impact |", "|---|---|---|---|"]
+                     f"| {r['mission_fit']['fit']} | {r['impact_score_v1']} -> {r['impact_score']} | {r['effort_score']} | {len(r['ai_matches'])} |")
+    lines += ["", "## Emerging themes", "", "| Theme | Surface | Accounts | Fit | Impact |", "|---|---|---|---|---|"]
     for e in emerging:
-        lines.append(f"| {e['title']} | {e['surface']} | {e['impact_parts']['accounts']} | {e['impact_score']} |")
+        lines.append(f"| {e['title']} | {e['surface']} | {e['impact_parts']['accounts']} | {e['mission_fit']['fit']} | {e['impact_score']} |")
     lines += ["", "## Checks", ""] + ([f"- {p}" for p in problems] or ["- All summary counts match the data."])
     (OUT / "report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

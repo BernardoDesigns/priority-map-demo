@@ -4,7 +4,7 @@
     "surface": "Capture",
     "wave": 1,
     "effort_score": 3,
-    "impact_score": 5.6,
+    "impact_score": 7.6,
     "rationale": "Three customers and two prospects flag the same failure: when people talk over each other, the transcript loses track of who said what. Cedarpoint calls its six-person diligence recaps unusable, and Pemberton says accurate attribution is the line between a note-taker and a system of record. Small model fix, outsized trust payoff.",
     "is_urgent": true,
     "notion_ids": [
@@ -17,6 +17,11 @@
     "display_order": 1,
     "urgent_set_by": "PM",
     "urgent_reason": "Pemberton evaluated three tools and won't standardize on one that can't keep attribution straight under crosstalk. Brightline's compliance notes depend on it too.",
+    "mission_fit": {
+      "fit": 9,
+      "pillar": "trusted_record",
+      "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."
+    },
     "impact_score_v1": 8,
     "impact_parts": {
       "accounts": 5,
@@ -25,10 +30,18 @@
       "prospect_weight": 1.2,
       "severity": 0.94,
       "recency": 0.76,
-      "raw": 4.286
+      "raw": 4.286,
+      "demand_share": 0.591
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "9/10 \u00b7 A record you can defend",
+        "fraction": 0.9,
+        "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -58,7 +71,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": "PM"
     }
@@ -68,7 +83,7 @@
     "surface": "Capture",
     "wave": 2,
     "effort_score": 5,
-    "impact_score": 5.5,
+    "impact_score": 5.9,
     "rationale": "Recordings cut out wherever the wifi does: warehouse floors, lab dead zones, client sites with no guest network. Two customers and two prospects lose the back half of meetings this way. Mid lift, steady demand, not a deal-maker on its own.",
     "is_urgent": false,
     "notion_ids": [
@@ -78,6 +93,11 @@
       "32ebbea0605076a205412eed39de8064"
     ],
     "display_order": 2,
+    "mission_fit": {
+      "fit": 6,
+      "pillar": "trusted_record",
+      "reason": "Keeps the record complete when the room's wifi drops, which matters, but it's coverage rather than accuracy or governance."
+    },
     "impact_score_v1": 5,
     "impact_parts": {
       "accounts": 4,
@@ -86,10 +106,18 @@
       "prospect_weight": 1.25,
       "severity": 0.93,
       "recency": 0.9,
-      "raw": 4.163
+      "raw": 4.163,
+      "demand_share": 0.574
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "6/10 \u00b7 A record you can defend",
+        "fraction": 0.6,
+        "reason": "Keeps the record complete when the room's wifi drops, which matters, but it's coverage rather than accuracy or governance."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -119,7 +147,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -142,6 +172,11 @@
       "59892f31c74dc64e36b9cb30ff2d293d"
     ],
     "display_order": 3,
+    "mission_fit": {
+      "fit": 5,
+      "pillar": "trusted_record",
+      "reason": "Helps people find what was said, but it's mostly convenience on top of the record, not trust in it."
+    },
     "impact_score_v1": 8,
     "impact_parts": {
       "accounts": 7,
@@ -150,7 +185,8 @@
       "prospect_weight": 1.07,
       "severity": 0.74,
       "recency": 0.71,
-      "raw": 3.98
+      "raw": 3.98,
+      "demand_share": 0.549
     },
     "ai_matches": [
       {
@@ -187,6 +223,13 @@
     ],
     "impact_bars": [
       {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "5/10 \u00b7 A record you can defend",
+        "fraction": 0.5,
+        "reason": "Helps people find what was said, but it's mostly convenience on top of the record, not trust in it."
+      },
+      {
         "key": "accounts",
         "label": "Accounts asking",
         "value": "7 (6 customers, 1 prospects)",
@@ -215,7 +258,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -225,7 +270,7 @@
     "surface": "Recall",
     "wave": 2,
     "effort_score": 4,
-    "impact_score": 3.8,
+    "impact_score": 6.8,
     "rationale": "Three customers and one prospect need auto-delete windows they can set per workspace. For Brightline it's a compliance requirement and for Lighthouse a procurement gate, not a nice-to-have. Moderate lift, and it unlocks a whole class of regulated buyer.",
     "is_urgent": false,
     "notion_ids": [
@@ -235,6 +280,11 @@
       "595024241c33c47471a9f87c5e463adf"
     ],
     "display_order": 4,
+    "mission_fit": {
+      "fit": 9,
+      "pillar": "governed",
+      "reason": "Per-workspace retention is a standard ask in a regulated security review and squarely governed by default."
+    },
     "impact_score_v1": 6,
     "impact_parts": {
       "accounts": 4,
@@ -243,10 +293,18 @@
       "prospect_weight": 1.12,
       "severity": 0.93,
       "recency": 0.7,
-      "raw": 2.914
+      "raw": 2.914,
+      "demand_share": 0.402
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "9/10 \u00b7 Governed by default",
+        "fraction": 0.9,
+        "reason": "Per-workspace retention is a standard ask in a regulated security review and squarely governed by default."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -276,7 +334,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -304,6 +364,11 @@
       "5d8c2f48ff1a783c7916086002bc9385"
     ],
     "display_order": 5,
+    "mission_fit": {
+      "fit": 9,
+      "pillar": "accountable_action",
+      "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."
+    },
     "impact_score_v1": 7,
     "impact_parts": {
       "accounts": 12,
@@ -312,7 +377,8 @@
       "prospect_weight": 1.21,
       "severity": 0.75,
       "recency": 0.67,
-      "raw": 7.25
+      "raw": 7.25,
+      "demand_share": 1.0
     },
     "ai_matches": [
       {
@@ -425,6 +491,13 @@
     ],
     "impact_bars": [
       {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "9/10 \u00b7 Decisions that turn into owned work",
+        "fraction": 0.9,
+        "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."
+      },
+      {
         "key": "accounts",
         "label": "Accounts asking",
         "value": "12 (7 customers, 5 prospects)",
@@ -453,7 +526,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -472,6 +547,11 @@
       "b7863eda4b805ba84a7d020e5923818b"
     ],
     "display_order": 6,
+    "mission_fit": {
+      "fit": 3,
+      "pillar": "none",
+      "reason": "Tone presets add a setting without adding trust; this is the cosmetic option the profile calls out as not our focus."
+    },
     "impact_score_v1": 4,
     "impact_parts": {
       "accounts": 3,
@@ -480,10 +560,18 @@
       "prospect_weight": 1.0,
       "severity": 0.9,
       "recency": 0.87,
-      "raw": 2.34
+      "raw": 2.34,
+      "demand_share": 0.323
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "3/10",
+        "fraction": 0.3,
+        "reason": "Tone presets add a setting without adding trust; this is the cosmetic option the profile calls out as not our focus."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -513,7 +601,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -523,7 +613,7 @@
     "surface": "Brief",
     "wave": 2,
     "effort_score": 4,
-    "impact_score": 7.7,
+    "impact_score": 6.4,
     "rationale": "Six customers and one prospect want a follow-up ready the moment a call ends, in their own voice, as an email or a recap they can paste into chat. Tessellate says client drafts alone would save close to an hour a day. Moderate lift, strong daily-habit pull.",
     "is_urgent": false,
     "notion_ids": [
@@ -536,6 +626,11 @@
       "2ffaff6b0cb21bef97800e1652373cd1"
     ],
     "display_order": 7,
+    "mission_fit": {
+      "fit": 5,
+      "pillar": "accountable_action",
+      "reason": "Drafts help follow-through, but they send meeting content out by email, so they only half fit a governed record."
+    },
     "impact_score_v1": 6,
     "impact_parts": {
       "accounts": 7,
@@ -544,7 +639,8 @@
       "prospect_weight": 1.07,
       "severity": 0.83,
       "recency": 0.94,
-      "raw": 5.859
+      "raw": 5.859,
+      "demand_share": 0.808
     },
     "ai_matches": [
       {
@@ -595,6 +691,13 @@
     ],
     "impact_bars": [
       {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "5/10 \u00b7 Decisions that turn into owned work",
+        "fraction": 0.5,
+        "reason": "Drafts help follow-through, but they send meeting content out by email, so they only half fit a governed record."
+      },
+      {
         "key": "accounts",
         "label": "Accounts asking",
         "value": "7 (6 customers, 1 prospects)",
@@ -623,7 +726,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -633,7 +738,7 @@
     "surface": "Connect",
     "wave": 1,
     "effort_score": 7,
-    "impact_score": 6.3,
+    "impact_score": 4.6,
     "rationale": "Two customers and three prospects want call outcomes pushed into the CRM and deal context pulled back into the brief. For Granite it's a gate before rolling out to its reps. Big integration lift, but it's the wall between Atrium and the sales-team segment.",
     "is_urgent": false,
     "notion_ids": [
@@ -644,6 +749,11 @@
       "b996ef1128114f362bc4b6f775e5e2b7"
     ],
     "display_order": 8,
+    "mission_fit": {
+      "fit": 3,
+      "pillar": "none",
+      "reason": "Two-way CRM sync pulls Atrium toward being a sales tool, which the profile says is not our focus."
+    },
     "impact_score_v1": 8,
     "impact_parts": {
       "accounts": 5,
@@ -652,10 +762,18 @@
       "prospect_weight": 1.3,
       "severity": 0.88,
       "recency": 0.84,
-      "raw": 4.805
+      "raw": 4.805,
+      "demand_share": 0.663
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "3/10",
+        "fraction": 0.3,
+        "reason": "Two-way CRM sync pulls Atrium toward being a sales tool, which the profile says is not our focus."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -685,7 +803,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -695,7 +815,7 @@
     "surface": "Connect",
     "wave": 2,
     "effort_score": 2,
-    "impact_score": 2.8,
+    "impact_score": 2.4,
     "rationale": "People forget to add the note-taker. Two customers and one prospect want it to join from the calendar invite on its own. Low effort, and it removes the most common reason a meeting goes uncaptured.",
     "is_urgent": false,
     "notion_ids": [
@@ -704,6 +824,11 @@
       "76cdb671350a611e235a85d249c2e3af"
     ],
     "display_order": 9,
+    "mission_fit": {
+      "fit": 2,
+      "pillar": "none",
+      "reason": "Auto-joining from the calendar is convenience that cuts against the consent and recording controls regulated teams need."
+    },
     "impact_score_v1": 5,
     "impact_parts": {
       "accounts": 3,
@@ -712,10 +837,18 @@
       "prospect_weight": 1.17,
       "severity": 0.7,
       "recency": 0.87,
-      "raw": 2.123
+      "raw": 2.123,
+      "demand_share": 0.293
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "2/10",
+        "fraction": 0.2,
+        "reason": "Auto-joining from the calendar is convenience that cuts against the consent and recording controls regulated teams need."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -745,7 +878,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }
@@ -755,7 +890,7 @@
     "surface": "Admin",
     "wave": 1,
     "effort_score": 8,
-    "impact_score": 8.3,
+    "impact_score": 9.4,
     "rationale": "Four customers and four prospects hit the same wall at security review: SAML SSO and an exportable audit trail. Lighthouse and Apex name them as hard procurement gates. Not a delight feature, a deal unlock, and the biggest blocker on regulated contracts.",
     "is_urgent": true,
     "notion_ids": [
@@ -773,6 +908,11 @@
     "display_order": 10,
     "urgent_set_by": "PM",
     "urgent_reason": "Lighthouse and Apex both have security reviews stalled on SSO and audit export. Nothing else moves those deals.",
+    "mission_fit": {
+      "fit": 10,
+      "pillar": "governed",
+      "reason": "SSO and an exportable audit trail are what a regulated buyer asks for first; without them there's no deal."
+    },
     "impact_score_v1": 9,
     "impact_parts": {
       "accounts": 8,
@@ -781,7 +921,8 @@
       "prospect_weight": 1.25,
       "severity": 0.79,
       "recency": 0.8,
-      "raw": 6.32
+      "raw": 6.32,
+      "demand_share": 0.872
     },
     "ai_matches": [
       {
@@ -862,6 +1003,13 @@
     ],
     "impact_bars": [
       {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "10/10 \u00b7 Governed by default",
+        "fraction": 1.0,
+        "reason": "SSO and an exportable audit trail are what a regulated buyer asks for first; without them there's no deal."
+      },
+      {
         "key": "accounts",
         "label": "Accounts asking",
         "value": "8 (4 customers, 4 prospects)",
@@ -890,7 +1038,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": "PM"
     }
@@ -900,7 +1050,7 @@
     "surface": "Admin",
     "wave": 2,
     "effort_score": 5,
-    "impact_score": 3.5,
+    "impact_score": 6.6,
     "rationale": "Three customers and one prospect need visibility set per meeting: partner calls kept from the whole org, clinical meetings apart from admin ones, deal calls with the deal team. Moderate lift, a recurring ask from larger orgs.",
     "is_urgent": false,
     "notion_ids": [
@@ -910,6 +1060,11 @@
       "fbb646133f3f8192140df03d0823773b"
     ],
     "display_order": 11,
+    "mission_fit": {
+      "fit": 9,
+      "pillar": "governed",
+      "reason": "Controlling who sees which meetings is access control, the core of governed by default."
+    },
     "impact_score_v1": 6,
     "impact_parts": {
       "accounts": 4,
@@ -918,10 +1073,18 @@
       "prospect_weight": 1.12,
       "severity": 0.85,
       "recency": 0.7,
-      "raw": 2.678
+      "raw": 2.678,
+      "demand_share": 0.369
     },
     "ai_matches": [],
     "impact_bars": [
+      {
+        "key": "mission_fit",
+        "label": "Mission fit",
+        "value": "9/10 \u00b7 Governed by default",
+        "fraction": 0.9,
+        "reason": "Controlling who sees which meetings is access control, the core of governed by default."
+      },
       {
         "key": "accounts",
         "label": "Accounts asking",
@@ -951,7 +1114,9 @@
       "feedback": "customer team",
       "cluster": "AI, reviewed",
       "summary": "AI",
-      "impact": "formula",
+      "mission": "leadership (company profile)",
+      "mission_fit": "AI, applied to the mission",
+      "impact": "formula: 55% mission fit + 45% demand",
       "effort": "eng estimate",
       "override": null
     }

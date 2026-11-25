@@ -1,0 +1,42 @@
+{
+  "about": "Atrium's company profile. Written and owned by Atrium's leadership. The pipeline scores every cluster against it (pipeline/prompts/mission_fit.md). Atrium is a fictional company.",
+  "name": "Atrium",
+  "one_liner": "The meeting record for regulated enterprises.",
+  "mission": "Make every important conversation a record your company can trust, govern and act on.",
+  "value_proposition": "Atrium captures meetings and turns them into a record that holds up: who said what, what was decided, who owns the next step, and who is allowed to see it. Accurate enough to defend, governed by default, built for the teams that answer to auditors and regulators.",
+  "primary_customer": {
+    "segment": "Enterprise, 1,000+ employees, in regulated industries: financial services, insurance, healthcare and life sciences, legal and professional services.",
+    "economic_buyer": "CIO or CISO, with compliance and legal sign-off.",
+    "champion": "Heads of client-facing and operations teams who run high-stakes meetings every day.",
+    "daily_users": "Advisors, attorneys, account teams and operations leads.",
+    "deal_shape": "Annual contracts, security review in every deal, procurement asks for SSO, audit and retention before anything else."
+  },
+  "pillars": [
+    {
+      "key": "trusted_record",
+      "name": "A record you can defend",
+      "description": "Accurate, attributed and complete. If it's in Atrium, it's what was said, by who said it, and the record shows where it's unsure."
+    },
+    {
+      "key": "governed",
+      "name": "Governed by default",
+      "description": "Identity, access, retention and audit that a regulated buyer can approve without exceptions. Admins set the rules; the product enforces them."
+    },
+    {
+      "key": "accountable_action",
+      "name": "Decisions that turn into owned work",
+      "description": "Every meeting ends with clear decisions and named owners, so follow-through is traceable after the call."
+    }
+  ],
+  "not_our_focus": [
+    "Consumer or small-team convenience features that don't serve the record.",
+    "Becoming a sales tool or CRM. We connect where it serves the record, not everywhere.",
+    "Anything that moves meeting content out of governed spaces without admin control.",
+    "Cosmetic options that add settings without adding trust."
+  ],
+  "weighting": {
+    "mission_fit": 0.55,
+    "demand": 0.45,
+    "note": "Impact (0 to 10) = 55% mission fit + 45% customer demand. Leadership owns the mission and the weights; the AI applies the mission to each cluster and shows its reason."
+  }
+}

@@ -25,6 +25,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 ## Design rules for the matrix
 
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
+- Impact = 55% mission fit + 45% demand. Mission fit is scored against Atrium's profile in `data/company.json` (mission, enterprise regulated customer, three pillars, not-our-focus). Leadership owns the profile and weights; the AI applies them, with a reason on every score.
 - Dots carry no numbers or codes. Names show on hover and in the card.
 - Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus ring) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
@@ -40,7 +41,7 @@ Find things here instead of reading the whole file. Function names, not line num
 
 | Area | `app.js` | `styles.css` section |
 |---|---|---|
-| Data load | `init()` loads clusters, feedback, cascades. **`data/triage.json` isn't loaded yet**: add it to `init()` with `loadJSON()` | |
+| Data load | `init()` loads clusters, feedback, cascades. **`data/triage.json` and `data/company.json` aren't loaded yet**: add them to `init()` with `loadJSON()` | |
 | Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, urgent, urgentBy, urgentReason, manual`) | |
 | Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
 | Filters + dimming | `mkFilters()`, `updateFilterButtonStyles()`, `sync()`, global `active` | Filters |
@@ -63,6 +64,7 @@ The triage queue and score sources extend v1 pieces. One card builder, one promo
 | "Triage (n)" | `updateUnprioritizedCount()` | n = `counts.needs_human` minus accepted/kept |
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
 | Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
-| Score bars + chips | `buildItemCard()`, `.tag`, `.detail-label` | Bars from `impact_bars` (label, value, fraction), chips from `sources`, "AI-matched" from `ai_matches` |
+| Score bars + chips | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first, with its `reason`), chips from `sources`, "AI-matched" from `ai_matches` |
+| Mission line | `renderBanner()` area or hero sub, `.detail-label` | One quiet line: "Ranked against Atrium's mission" that opens the mission, customer and three pillars from `company.json` |
 
-Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters carry `impact_bars`, `sources` and enriched `ai_matches`. Don't edit the pipeline during UI work.
+Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry `sources` and enriched `ai_matches`. Don't edit the pipeline during UI work.

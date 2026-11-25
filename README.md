@@ -1,8 +1,8 @@
 # Product Development Priority Map
 
-A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into opportunities, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Every score shows where it came from, and every human override is visible.
+A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into opportunities, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Impact weighs two things: how many customers are asking, and how well the opportunity fits the company's mission. Every score shows where it came from, and every human override is visible.
 
-The sample dataset is synthetic, built for Atrium, a fictional meeting-notes company with five product surfaces: Capture, Recall, Brief, Connect and Admin.
+The sample dataset is synthetic, built for Atrium, a fictional company: the meeting record for regulated enterprises. Its mission is to make every important conversation a record your company can trust, govern and act on. Five product surfaces: Capture, Recall, Brief, Connect and Admin. The full profile (customer, pillars, what's not its focus) is in `data/company.json`.
 
 ---
 
@@ -33,8 +33,18 @@ Feedback flows through six steps. Each one drives a specific part of the interfa
 | **2. Embed** | Each request (subject, description, benefit) is turned into a vector with a small local model (MiniLM), so requests that mean the same thing sit close together even when worded differently | (behind the scenes) |
 | **3. Match + confidence** | Each unclustered request is scored against every cluster in its surface. Confidence is relative: 1.0 means it fits as well as a typical item already in that cluster | The triage queue |
 | **4. Review** | Every match the model proposes gets a second read: same request, different request, or unsure. A confident score alone never puts anything on the map | Which records join a cluster, and the "AI-matched" marker |
-| **5. Score** | Impact = unique accounts × prospect weight × severity × recency, scaled 0 to 10. Effort comes from the engineering estimate | Dot position and size |
+| **5. Score** | Impact (0 to 10) = **55% mission fit + 45% demand**. Mission fit is scored against the company profile, with a one-line reason. Demand = unique accounts × prospect weight × severity × recency. Effort comes from the engineering estimate | Dot position and size |
 | **6. Summarize** | Each cluster gets a short "why this matters" written from its own records. Every count it states is checked against the data | Cluster cards and the banner |
+
+### Mission fit
+
+Leadership writes the company profile (`data/company.json`): mission, primary customer, three pillars and what's not the company's focus. It also owns the weighting. The AI applies the profile to every cluster and emerging theme, giving a fit score from 0 to 10, the pillar it serves and a one-line reason (`pipeline/prompts/mission_fit.md`). Fit is the biggest single input to impact, so a request many customers want but that pulls the product off course drops down the map, and a smaller ask that sits squarely on the mission rises.
+
+For Atrium, the pillars are:
+
+1. **A record you can defend:** accurate, attributed and complete.
+2. **Governed by default:** identity, access, retention and audit a regulated buyer can approve.
+3. **Decisions that turn into owned work:** clear decisions and named owners.
 
 ### Confidence lines
 
@@ -70,6 +80,7 @@ Any record can be promoted by hand. It lands dashed and tagged "estimated, needs
 index.html, styles.css, app.js   The app. Plain HTML, CSS and JS, no build step
 data/
   feedback_records.json          Raw feedback (sample data)
+  company.json                   Company profile: mission, customer, pillars, weighting (owned by leadership)
   priority_clusters.json         Clusters with scores, inputs, matches, overrides (generated)
   triage.json                    Feedback not yet on the map, grouped (generated)
 pipeline/
@@ -77,7 +88,8 @@ pipeline/
   seed_clusters.json             Starting clusters: titles, surface, effort, overrides
   review_decisions.json          Output of the review step
   summaries.json                 Output of the summary step
-  prompts/                       The review and summary prompts
+  mission_fit.json               Mission fit per cluster and theme: score, pillar, reason
+  prompts/                       The review, summary and mission fit prompts
   out/report.md                  What changed on the last run
 tools/                           Headless layout checks (no dev server needed)
 docs/                            Specs and the build log
