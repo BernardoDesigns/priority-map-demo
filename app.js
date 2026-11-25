@@ -307,6 +307,11 @@ function respaceAfterSlide() {
   respaceTimer = setTimeout(repositionDots, 380);
 }
 
+// The search scrolls away with the cards, so every new view starts at the top.
+function panelTop(behavior) {
+  document.getElementById('panel-scroll').scrollTo({ top: 0, behavior });
+}
+
 function openPanel() {
   document.getElementById('side-panel').classList.add('open');
   document.getElementById('panel-overlay').classList.add('open');
@@ -356,7 +361,7 @@ function openCategoryPanel(selectedItem) {
   renderBaseBody = () => renderCategoryBody(selectedItem);
   resetSearchInput();
   renderBaseBody();
-  document.getElementById('panel-body').scrollTo({ top: 0, behavior: 'smooth' });
+  panelTop('smooth');
   openPanel();
 }
 
@@ -373,6 +378,7 @@ function openCategoryListPanel(category) {
   renderBaseBody = () => renderCategoryListBody(category);
   resetSearchInput();
   renderBaseBody();
+  panelTop();
   openPanel();
 }
 
@@ -578,6 +584,7 @@ function openUnprioritizedPanel() {
   renderBaseBody = renderUnprioritizedBody;
   resetSearchInput();
   renderBaseBody();
+  panelTop();
   openPanel();
 }
 
@@ -603,7 +610,7 @@ function renderUnprioritizedBody() {
     btn.onclick = () => {
       triageSection = key;
       renderUnprioritizedBody();
-      bodyEl.scrollTo({ top: 0 });
+      panelTop();
       bodyEl.querySelector('[data-section="' + key + '"]')?.focus();
     };
     tabs.appendChild(btn);
@@ -619,7 +626,8 @@ function renderUnprioritizedBody() {
 // any open signals, and hand focus to the control that takes it back (or to the card's first one).
 function refreshPanel(key) {
   const bodyEl = document.getElementById('panel-body');
-  const top = bodyEl.scrollTop;
+  const scroller = document.getElementById('panel-scroll');
+  const top = scroller.scrollTop;
   const open = [...bodyEl.querySelectorAll('.signals-toggle[aria-expanded="true"]')].map(b => b.getAttribute('aria-controls'));
   const q = document.getElementById('search-input')?.value || '';
   if (q.trim()) renderSearchResults(q);
@@ -627,7 +635,7 @@ function refreshPanel(key) {
   bodyEl.querySelectorAll('.signals-toggle').forEach(b => {
     if (open.includes(b.getAttribute('aria-controls'))) b.setAttribute('aria-expanded', 'true');
   });
-  bodyEl.scrollTop = top;
+  scroller.scrollTop = top;
   const card = [...bodyEl.querySelectorAll('.card')].find(c => c.dataset.key === key);
   card?.querySelector('button, select')?.focus({ preventScroll: true });
 }
@@ -646,7 +654,7 @@ function openMissionPanel() {
   renderBaseBody = renderMissionBody;
   resetSearchInput();
   renderBaseBody();
-  document.getElementById('panel-body').scrollTo({ top: 0 });
+  panelTop();
   openPanel();
 }
 
@@ -673,6 +681,7 @@ function openSearchPanel() {
   renderBaseBody = renderSearchBody;
   resetSearchInput();
   renderBaseBody();
+  panelTop();
   openPanel();
   // Autofocus only on desktop — on mobile it pops the keyboard over the
   // freshly opened drawer (and iOS zooms the page to the focused input)
