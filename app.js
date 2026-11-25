@@ -505,7 +505,7 @@ function buildScoreHTML(item, c) {
 
 // Who each part of the card comes from, one chip per owner.
 const SOURCE_OWNERS = ['leadership', 'customer team', 'AI', 'eng', 'PM'];
-const SOURCE_PARTS = { mission: 'mission', feedback: 'feedback', cluster: 'grouping', summary: 'summary', mission_fit: 'fit', effort: 'effort', override: 'override' };
+const SOURCE_PARTS = { mission: 'mission', feedback: 'feedback', cluster: 'grouping', summary: 'summary', mission_fit: 'fit', effort: 'effort', override: 'Priority' };
 function buildSourcesHTML(item) {
   if (!item.sources) return '';
   const chips = SOURCE_OWNERS.map(owner => {
@@ -534,6 +534,11 @@ function buildAIMatchesHTML(item) {
   return `<div><div class="detail-label">${label}</div>${rows}</div>`;
 }
 
+// "PM Priority": a person moved this up
+function priorityLabel(item) {
+  return item.urgentBy + ' Priority';
+}
+
 // Plain tags, each label once per card no matter what the data repeats.
 function buildTags(labels) {
   const seen = new Set();
@@ -548,7 +553,7 @@ function buildItemCard(item, c) {
   el.className = 'card' + (item.manual ? ' card-manual' : '');
   const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
   const recTag = item._recommended ? '<span class="tag tag-recommended">recommended priority</span>' : '';
-  const overrideTag = item.urgent ? '<span class="tag tag-override">' + item.urgentBy + ' override</span>' : '';
+  const overrideTag = item.urgent ? '<span class="tag tag-override">' + priorityLabel(item) + '</span>' : '';
   const overrideBlock = item.urgent && item.urgentReason
     ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' moved this up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
     : '';
@@ -1140,7 +1145,7 @@ function paintDot(d, item) {
   d.style.zIndex = 100 - size;
   const n = item.accounts || 0;
   d.dataset.title = item.title + (n ? '  ·  ' + n + ' account' + (n !== 1 ? 's' : '') : '')
-    + (item.urgent ? '  ·  ' + item.urgentBy + ' override' : '');
+    + (item.urgent ? '  ·  ' + priorityLabel(item) : '');
   d.setAttribute('aria-label', d.dataset.title);
 }
 
@@ -1456,7 +1461,7 @@ function renderBanner() {
   // When a person moved it up, name what the map alone would have picked
   const note = rec.urgent && MAP_PICK && MAP_PICK !== rec
     ? `<div class="alert-override">
-      <span class="override-pill">${rec.urgentBy} override</span>
+      <span class="override-pill">${priorityLabel(rec)}</span>
       <span>The map's own pick is <a href="#" class="override-link" data-go="map">${MAP_PICK.title}</a>, the best impact for the effort. ${rec.urgentReason}</span>
     </div>`
     : '';
