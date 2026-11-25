@@ -12,7 +12,7 @@ From the final check against Atelier's conventions (Nov 25, 2026). Anything a vi
 ## Design
 
 5. **Surface colors and contrast (T22).** Surface colors stay as they are. A drop shadow was added under the white text on filled pills, so labels read better, but a measured contrast check still reports below 4.5:1 on Capture (3.7), Connect (3.4) and Admin (3.3). The passing fix is dark text on those three fills.
-6. **Underlined labels.** `.detail-label` is underlined and not a link; "Atrium's mission" in the footer is underlined and is. One of them should give.
+6. **Underlined labels.** `.detail-label` is underlined and not a link; "the company's mission" in the footer is underlined and is. One of them should give.
 7. **Emphasis weight (C58).** The loaded DM Sans stops at 500. Emphasis should be 600.
 8. **Tap targets on phones (C13).** New triage controls are 44px. Surface pills (about 33px) and the smallest dots (18px) are still v1.
 

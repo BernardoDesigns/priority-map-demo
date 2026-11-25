@@ -145,15 +145,6 @@ body {
 /* ── Hero ── */
 .hero { margin-bottom: 28px }
 
-.hero-eyebrow {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  color: var(--text3);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-
 .hero-title {
   font-size: 32px;
   font-weight: 500;

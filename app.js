@@ -1284,9 +1284,6 @@ window.addEventListener('resize', () => {
   });
 });
 
-const eyebrow = document.getElementById('hero-eyebrow');
-if (eyebrow) eyebrow.textContent = 'Clustered from Atrium customer feedback';
-
 /* ── Init ── */
 
 async function init() {
