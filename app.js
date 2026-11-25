@@ -548,7 +548,7 @@ function buildTags(labels) {
 }
 
 // A cluster dot's fill, wherever it appears: the matrix, its card, the banner.
-// Promoted items are dashed. The recommendation adds the halo, which reads --surface.
+// Single requests promoted by hand are dashed. The recommendation adds the halo, which reads --surface.
 function dotFill(item, c) {
   return '--surface:' + c + ';' + (item.manual
     ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
@@ -564,7 +564,7 @@ function buildItemCard(item, c) {
   el.className = 'card' + (item.manual ? ' card-manual' : '') + (item._recommended ? ' card-recommended' : '');
   const eyebrow = item._recommended ? '<div class="alert-eyebrow">Recommended Priority</div>' : '';
   const manualTag = item.manual ? '<span class="tag tag-manual">Estimated, Needs Review</span>' : '';
-  const removeBtn = item.manual
+  const removeBtn = item._record
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
   el.innerHTML = `<div class="card-top${manualTag ? '' : ' card-top-plain'}">
@@ -824,7 +824,7 @@ function renderSearchResults(query) {
 function buildTriageCard(r) {
   const card = document.createElement('div');
   card.dataset.key = r.key;
-  card.className = 'card' + (r.decision ? ' card-done' : r.section === 'omitted' ? ' card-omitted' : '');
+  card.className = 'card' + (r.decision ? ' card-done' + (r.decision.item.manual ? ' card-manual' : '') : r.section === 'omitted' ? ' card-omitted' : '');
   card.innerHTML = r.decision ? buildDecisionHTML(r) : buildUnprioritizedCardHTML(r);
   wireUnprioritizedCard(card, r);
   return card;
@@ -841,6 +841,7 @@ function confidenceText(x) {
 
 function buildUnprioritizedCardHTML(r) {
   const { section } = r;
+  const c = SURF[r.surface]?.c || '#888';
   const top = suggestedCluster(r);
   const accounts = ['Accounts Asking', r.accounts?.length
     ? '<ul class="account-list">' + r.accounts.map(x => '<li>' + x + '</li>').join('') + '</ul>' : 'No account named'];
@@ -870,7 +871,7 @@ function buildUnprioritizedCardHTML(r) {
   }[section]().filter(Boolean);
 
   const actions = {
-    themes: () => '<button type="button" class="fbtn fbtn-go" data-action="promote-theme">Promote to the Map</button>',
+    themes: () => `<button type="button" class="fbtn fbtn-surface" style="color:${c};border-color:${c}" data-action="promote-theme">Promote to the Map</button>`,
     omitted: () => top ? `<button type="button" class="remove-btn" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>` : '',
     singles: () => `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
       <option value="" disabled selected>Make This a Priority</option>
@@ -879,7 +880,7 @@ function buildUnprioritizedCardHTML(r) {
   }[section]();
 
   return `<div class="card-top${tags.length ? '' : ' card-top-plain'}">
-    <div class="item-num item-num-empty" aria-hidden="true"></div>
+    <div class="item-num item-num-static${section === 'themes' ? '' : ' item-num-empty'}"${section === 'themes' ? ' style="background:' + c + '"' : ''} aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${toTitleCase(r.title || r.subject || 'Untitled')}</div>
       ${tags.length ? '<div class="tags">' + buildTags(tags) + '</div>' : ''}
@@ -907,7 +908,7 @@ function buildDecisionHTML(r) {
       : countCopy(r.accounts.length, { many: 'accounts were', one: r.accounts[0] + ' was', zero: 'They were' })
         + ' already asking, so the count holds at ' + n + '.');
   } else {
-    text = 'On the map under <span class="detail-strong">' + d.item.s + '</span>, estimated, needs review.';
+    text = 'On the map under <span class="detail-strong">' + d.item.s + '</span>' + (d.item.manual ? ', estimated, needs review.' : '.');
   }
   return `<span class="search-group-dot" style="background:${c || 'var(--text3)'}"></span>
     <div class="done-text"><span class="suggest-title">${toTitleCase(r.title || r.subject)}</span><br>${text}</div>
@@ -953,7 +954,7 @@ function updateUnprioritizedCount() {
 // request twice lands in the same spot. Shown dashed and flagged "estimated,
 // needs review" until eng and PM confirm real numbers.
 function inferScores(category) {
-  const peers = D.filter(i => i.s === category && !i.manual);
+  const peers = D.filter(i => i.s === category && !i._record);
   if (!peers.length) return { effort: 5.0, impact: 5.0 };
   const avgEffort = peers.reduce((sum, p) => sum + (p.x / 10), 0) / peers.length;
   const avgImpact = peers.reduce((sum, p) => sum + ((100 - p.y) / 10), 0) / peers.length;
@@ -988,8 +989,8 @@ function promoteToPriority(source, category) {
     bars: source.impact_bars || [],
     parts: source.impact_parts || null,
     aiMatches: [],
-    manual: true,
-    _record: source,
+    manual: !source.records, // estimated: dashed and tagged. A theme is a normal cluster
+    _record: source,         // what it was promoted from
   };
   D.push(newItem);
   decide(source, { type: 'promoted', item: newItem });
@@ -1114,7 +1115,7 @@ function sync() {
     let show;
     if (!active) show = true;
     // Triage dims the map, except what this session's decisions have touched
-    else if (active === '__unprioritized__') show = item.manual || item.joined.length > 0;
+    else if (active === '__unprioritized__') show = item._record || item.joined.length > 0;
     else show = item.s === active;
     d.classList.toggle('dot-dim', !show);
   });

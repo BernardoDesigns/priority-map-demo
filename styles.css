@@ -365,10 +365,11 @@ body {
 .item-num-empty {
   background: transparent;
   border: 1px dashed var(--border-md);
-  cursor: default;
 }
 
-.item-num-empty:hover { transform: none }
+/* A dot that isn't on the map yet has nothing to select */
+.item-num-static { cursor: default }
+.item-num-static:hover { transform: none }
 
 
 /* ── Section helpers (mod-footnotes) ── */
@@ -990,16 +991,8 @@ body {
   outline-offset: 2px;
 }
 
-.fbtn-go {
-  color: var(--title-accent);
-  border-color: var(--title-accent);
-}
-
-.fbtn-go:hover { background: rgba(29,158,117,0.14) }
-
-@media (prefers-color-scheme: light) {
-  .fbtn-go, .promote-select { color: #14795A; border-color: #14795A }
-}
+/* An unfilled surface pill as a button: its color comes from the surface */
+.fbtn-surface:hover { background: color-mix(in srgb, currentColor 14%, transparent) }
 
 .detail-strong { color: var(--text); font-weight: 500 }
 
@@ -1018,7 +1011,6 @@ body {
   align-items: flex-start;
   gap: 10px;
   padding: 12px 18px;
-  border-style: dashed;
   animation: done-in .3s ease;
 }
 
@@ -1042,12 +1034,12 @@ body {
   font-weight: 500;
   padding: 5px 28px 5px 14px;
   border-radius: 100px;
-  border: 1px solid #1D9E75;
+  border: 1px solid var(--border-md);
   background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231D9E75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888780' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
-  color: #1D9E75;
+  color: var(--text2);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -1056,12 +1048,12 @@ body {
 }
 
 .promote-select:hover {
-  background-color: rgba(29,158,117,0.08);
+  background-color: var(--raised);
 }
 
 .promote-select:focus {
   outline: none;
-  background-color: rgba(29,158,117,0.08);
+  background-color: var(--raised);
 }
 
 .promote-select option {
@@ -1102,7 +1094,7 @@ body {
 }
 
 .remove-btn:hover {
-  color: #1D9E75;
+  color: var(--text);
 }
 
 .dot-manual {
