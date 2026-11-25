@@ -1,6 +1,6 @@
 # Code lane status
 
-Overwritten by the code lane after every commit. Read by the hourly foreman.
+Overwritten by the code lane after every commit. Read by the foreman every 30 minutes.
 
 - **Updated:** 2026-11-24 20:40 ET
 - **Now:** idle. Data prep for triage queue and score sources is done.
