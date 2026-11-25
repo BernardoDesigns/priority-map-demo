@@ -28,8 +28,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 12:58 | 13:00 | 0.03 | Claude Code | Halo is the recommendation's alone and always on (banner, matrix, card), ring means selected; checks updated and pass |
 | 2026-11-25 | Code | 13:01 | 13:06 | 0.08 | Claude Code | Dimmed dots: hover state, and clickable in every state (surface pill and triage bug fixed); check added |
 | 2026-11-25 | Code | 13:06 | 13:12 | 0.1 | Claude Code | Round 5 follow-up: whole map lit on first load and after any close, nothing filtered; checks updated and pass; README and CLAUDE.md |
-| 2026-11-25 | Code | 13:16 | (open) | (open) | Claude Code | Triage rework: Emerging Themes, Needs a Human, Decided by AI; grouped by request; single requests held in search |
+| 2026-11-25 | Code | 13:16 | 13:27 | 0.18 | Claude Code | Triage rework: Emerging Themes, Needs a Human, Decided by AI; grouped by request; single requests held in search |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 1.61 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 16.6
+**Hours of work (all lanes):** 1.79 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 16.8

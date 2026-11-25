@@ -65,11 +65,13 @@ Lives in `data/triage.json`, sorted by what it needs:
 
 | Group | What's in it |
 |---|---|
-| **Needs a human** | The reviewer was unsure, or the model and the reviewer disagree on a confident match |
-| **Emerging themes** | Three or more accounts asking for the same thing that no cluster covers yet |
-| **Other** | One-offs |
+| **Emerging themes** | Three or more accounts asking for the same thing that no cluster covers yet. First, because it's the discovery: 17 themes nobody had named |
+| **Needs a human** | Only what the reviewer couldn't call. 3 requests (9 records) |
+| **Decided by AI** | The model matched it, the reviewer disagreed, and the reviewer's call stands with its reason. 10 requests (22 records). A person can overrule any of them |
 
-Any record can be promoted by hand. It lands dashed and tagged "estimated, needs review", with placeholder scores (the average for its surface) until someone confirms real numbers.
+Records asking the same thing are one card, so a decision covers every account behind it. The toolbar counts only what needs a human. The 51 single requests are held until more accounts ask, and stay searchable.
+
+A theme or a single request can be promoted by hand. It lands dashed and tagged "estimated, needs review", with placeholder scores (the average for its surface) until someone confirms real numbers.
 
 ---
 
