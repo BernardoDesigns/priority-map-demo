@@ -42,6 +42,7 @@ let panelMode = null; // 'category' | 'unprioritized' | 'search'
 // `decision` on a record or theme is this session's call on it; null means open.
 let TRIAGE = { needs: [], themes: [], other: [] };
 let triageSection = 'needs';
+let COMPANY = null; // Atrium's profile: mission, customer, pillars, weights
 let FEEDBACK = {}; // notion_id -> [record], every record in the dataset
 let renderBaseBody = null; // renderer for the active panel mode's native body
 
@@ -178,6 +179,15 @@ async function loadCascades() {
   }
 }
 
+async function loadCompany() {
+  try {
+    return await loadJSON('/data/company.json');
+  } catch (e) {
+    console.warn('company.json:', e.message);
+    return null;
+  }
+}
+
 async function loadTriage() {
   try {
     return await loadJSON('/data/triage.json');
@@ -298,6 +308,7 @@ function mapClusterToItem(row, feedbackMap) {
     nids: (row.notion_ids || []).slice(),
     joined: [], // records accepted from triage this session
     impactScore: impact,
+    fit: row.mission_fit || null,
     bars: row.impact_bars || [],
     parts: row.impact_parts || null,
     sources: row.sources || null,
@@ -471,6 +482,79 @@ function renderCategoryBody(selectedItem) {
   });
 }
 
+/* ── Score sources ── */
+
+// Unique customers and prospects, counted live so a joined request shows up.
+function accountSplit(nids) {
+  const recs = nids.flatMap(id => FEEDBACK[id] || []);
+  const uniq = key => new Set(recs.map(r => r[key]).filter(Boolean)).size;
+  const customers = uniq('customer_name'), prospects = uniq('prospect_name');
+  const kinds = [
+    countCopy(customers, { many: 'customers', one: '1 customer', zero: '' }),
+    countCopy(prospects, { many: 'prospects', one: '1 prospect', zero: '' }),
+  ].filter(Boolean);
+  return kinds.length > 1 ? (customers + prospects) + ' (' + kinds.join(', ') + ')' : kinds[0] || 'none named';
+}
+
+// Five bars, mission fit first. Only the accounts bar moves during a session;
+// the rest is the pipeline's and waits for the next run.
+function buildScoreHTML(item, c) {
+  if (!item.bars.length) return '';
+  const w = COMPANY?.weighting;
+  const split = w ? ' · ' + Math.round(w.mission_fit * 100) + '% mission fit, ' + Math.round(w.demand * 100) + '% demand' : '';
+  const rows = item.bars.map(b => {
+    let value = b.value, fraction = b.fraction;
+    if (b.key === 'accounts') {
+      value = accountSplit(item.nids);
+      if (item.parts?.accounts) fraction = Math.min(1, b.fraction * item.accounts / item.parts.accounts);
+    } else if (b.key === 'mission_fit') {
+      value = fitValue(b, item.fit);
+    }
+    return `<div class="score-row">
+      <div class="score-head"><span>${b.label}</span><span class="detail-strong">${value}</span></div>
+      <div class="score-track" aria-hidden="true"><div class="score-fill" style="width:${Math.round(fraction * 100)}%${b.key === 'mission_fit' ? ';background:' + c : ''}"></div></div>
+      ${b.reason ? '<div class="detail-text">' + b.reason + '</div>' : ''}
+    </div>`;
+  }).join('');
+  const joined = item.joined.length
+    ? '<div class="detail-text">' + countCopy(item.joined.length, {
+        many: 'requests accepted this session. Impact gets rescored on the next pipeline run.',
+        one: 'One request accepted this session. Impact gets rescored on the next pipeline run.', zero: '' }) + '</div>'
+    : '';
+  return `<div><div class="detail-label">Impact ${item.impactScore.toFixed(1)}${split}</div><div class="score-rows">${rows}${joined}</div></div>`;
+}
+
+// Who each part of the card comes from, one chip per owner.
+const SOURCE_OWNERS = ['leadership', 'customer team', 'AI', 'eng', 'PM'];
+const SOURCE_PARTS = { mission: 'mission', feedback: 'feedback', cluster: 'grouping', summary: 'summary', mission_fit: 'fit', effort: 'effort', override: 'override' };
+function buildSourcesHTML(item) {
+  if (!item.sources) return '';
+  const chips = SOURCE_OWNERS.map(owner => {
+    const parts = Object.keys(SOURCE_PARTS)
+      .filter(k => (item.sources[k] || '').startsWith(owner)).map(k => SOURCE_PARTS[k]);
+    return parts.length ? `<span class="tag"><span class="detail-strong">${owner}</span> ${parts.join(', ')}</span>` : '';
+  }).join('');
+  return `<div><div class="detail-label">Sources</div><div class="tags">${chips}</div></div>`;
+}
+
+// Requests the model matched and the reviewer confirmed. The same request from
+// several accounts reads as one row.
+function buildAIMatchesHTML(item) {
+  if (!item.aiMatches.length) return '';
+  const groups = new Map();
+  item.aiMatches.forEach(m => {
+    const key = m.subject + '|' + m.confidence + '|' + m.reason;
+    if (!groups.has(key)) groups.set(key, { ...m, accounts: new Set() });
+    groups.get(key).accounts.add(expandCustomerName(m.account));
+  });
+  const rows = [...groups.values()].map(m => `<div class="ai-match">
+    <div class="ai-match-head"><span class="tag tag-ai">AI-matched</span><span><span class="suggest-title">${m.subject}</span> · ${m.confidence.toFixed(2)} · ${m.confidence_word}</span></div>
+    <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
+  </div>`).join('');
+  const label = countCopy(item.aiMatches.length, { many: 'requests matched by AI, confirmed in review', one: 'One request matched by AI, confirmed in review', zero: '' });
+  return `<div><div class="detail-label">${label}</div>${rows}</div>`;
+}
+
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '');
@@ -508,7 +592,10 @@ function buildItemCard(item, c) {
   <div class="card-body">
     ${overrideBlock}
     <div><div class="detail-label">Why this matters</div><div class="detail-text">${item.trust}</div></div>
+    ${buildScoreHTML(item, c)}
     <div><div class="detail-label">Customer signal</div><div class="detail-text">${item.sig}</div></div>
+    ${buildAIMatchesHTML(item)}
+    ${buildSourcesHTML(item)}
   </div>`;
   const rmBtn = el.querySelector('[data-action="remove"]');
   if (rmBtn) rmBtn.onclick = () => {
@@ -576,6 +663,40 @@ function refreshPanel(key) {
   bodyEl.scrollTop = top;
   const card = [...bodyEl.querySelectorAll('.card')].find(c => c.dataset.key === key);
   card?.querySelector('button, select')?.focus({ preventScroll: true });
+}
+
+/* ── Mission panel ── */
+
+function openMissionPanel() {
+  if (!COMPANY) return;
+  if (panelMode === 'mission') { closePanel(); return; }
+  panelMode = 'mission';
+  // The mission ranks everything, so nothing is singled out
+  active = null;
+  updateFilterButtonStyles();
+  sync();
+  clearSelection();
+  renderBaseBody = renderMissionBody;
+  resetSearchInput();
+  renderBaseBody();
+  document.getElementById('panel-body').scrollTo({ top: 0 });
+  openPanel();
+}
+
+function renderMissionBody() {
+  const { name, one_liner, mission, primary_customer: customer, pillars, weighting: w } = COMPANY;
+  document.getElementById('panel-title').textContent = name + "'s mission";
+  document.getElementById('panel-count').textContent = one_liner;
+  const card = inner => '<div class="card"><div class="card-body">' + inner + '</div></div>';
+  const block = (label, inner) => '<div><div class="detail-label">' + label + '</div>' + inner + '</div>';
+  document.getElementById('panel-body').innerHTML =
+    card(block('Mission', '<div class="item-title">' + mission + '</div>')
+      + block('How it counts', '<div class="detail-text">Impact is ' + Math.round(w.mission_fit * 100) + '% mission fit and '
+        + Math.round(w.demand * 100) + '% customer demand. Leadership owns the mission and the weights. The AI applies them and gives a reason on every score.</div>'))
+    + card(block('Primary customer', '<div class="detail-text">' + customer.segment + '</div>')
+      + block('Who signs', '<div class="detail-text">' + customer.economic_buyer + '</div>'))
+    + card(block('Three pillars', pillars.map(p =>
+        '<div class="pillar"><div class="item-title">' + p.name + '</div><div class="detail-text">' + p.description + '</div></div>').join('')));
 }
 
 /* ── Search panel ── */
@@ -865,9 +986,12 @@ function promoteToPriority(source, category) {
     nids,
     joined: [],
     impactScore: impact,
+    fit: source.mission_fit || null,
     bars: source.impact_bars || [],
     parts: source.impact_parts || null,
-    sources: null,
+    sources: source.records
+      ? { mission: 'leadership', feedback: 'customer team', cluster: 'AI', mission_fit: 'AI' }
+      : { feedback: 'customer team' },
     aiMatches: [],
     manual: true,
     _record: source,
@@ -1177,9 +1301,10 @@ if (eyebrow) eyebrow.textContent = 'Clustered from Atrium customer feedback';
 /* ── Init ── */
 
 async function init() {
-  const [clusters, cascades, triageData, allFeedback] = await Promise.all([
-    loadClusters(), loadCascades(), loadTriage(), allFeedbackRecords(),
+  const [clusters, cascades, triageData, allFeedback, company] = await Promise.all([
+    loadClusters(), loadCascades(), loadTriage(), allFeedbackRecords(), loadCompany(),
   ]);
+  COMPANY = company;
 
   clusters.forEach(c => {
     if (CATEGORY_MERGE[c.surface]) c.surface = CATEGORY_MERGE[c.surface];
@@ -1230,6 +1355,13 @@ async function init() {
       sync();
       openUnprioritizedPanel();
     };
+  }
+
+  const missionBtn = document.getElementById('mission-btn');
+  if (missionBtn && COMPANY) {
+    missionBtn.textContent = 'Ranked against ' + COMPANY.name + "'s mission";
+    missionBtn.style.display = '';
+    missionBtn.onclick = openMissionPanel;
   }
 
   // Wire panel controls
