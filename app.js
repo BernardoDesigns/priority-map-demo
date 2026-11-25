@@ -477,7 +477,7 @@ function accountSplit(nids) {
 
 // Five bars, mission fit first. Only the accounts bar moves during a session;
 // the rest is the pipeline's and waits for the next run.
-function buildScoreHTML(item, c) {
+function buildScoreHTML(item) {
   if (!item.bars.length) return '';
   const w = COMPANY?.weighting;
   const split = w ? ' · ' + Math.round(w.mission_fit * 100) + '% mission fit, ' + Math.round(w.demand * 100) + '% demand' : '';
@@ -491,7 +491,7 @@ function buildScoreHTML(item, c) {
     }
     return `<div class="score-row">
       <div class="score-head"><span>${b.label}</span><span class="detail-strong">${value}</span></div>
-      <div class="score-track" aria-hidden="true"><div class="score-fill" style="width:${Math.round(fraction * 100)}%${b.key === 'mission_fit' ? ';background:' + c : ''}"></div></div>
+      <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
       ${b.reason ? '<div class="detail-text">' + b.reason + '</div>' : ''}
     </div>`;
   }).join('');
@@ -579,7 +579,7 @@ function buildItemCard(item, c) {
   <div class="card-body">
     ${overrideBlock}
     <div><div class="detail-label">Why this matters</div><div class="detail-text">${item.trust}</div></div>
-    ${buildScoreHTML(item, c)}
+    ${buildScoreHTML(item)}
     <div><div class="detail-label">Customer signal</div><div class="detail-text">${item.sig}</div></div>
     ${buildAIMatchesHTML(item)}
     ${buildSourcesHTML(item)}
@@ -1163,7 +1163,7 @@ function resolveCollisions(items) {
 
   // r: resting radius (plus glow for the recommended dot).
   // big: the largest the dot ever gets, when hovered or selected (scaled 1.3x
-  // with a 6px ring). Edges are kept clear of `big`, so no state of any dot
+  // with a 6px halo, its inner 2px the solid ring). Edges are kept clear of `big`, so no state of any dot
   // can spill past the chart's border.
   const pts = items.map((item, i) => {
     const half = dotSize(item) / 2;
@@ -1321,7 +1321,7 @@ async function init() {
   const bestOf = items => items.reduce((best, item) => (value(item) > value(best) ? item : best));
   const urgentItems = D.filter(i => i.urgent);
   let topItem = urgentItems.length ? bestOf(urgentItems) : (D.length ? bestOf(D) : null);
-  // What the map alone would pick. When an override beats it, the banner says so.
+  // What the map alone would pick. When a PM Priority beats it, the banner says so.
   const mapPick = D.length ? bestOf(D) : null;
   MAP_PICK = mapPick;
   if (topItem) topItem._recommended = true;

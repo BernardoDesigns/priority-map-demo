@@ -13,6 +13,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - **This repo is the code lane.** Work runs in three parallel lanes (code, deck, words). A foreman (a scheduled task, hourly at :23, 9 AM to 11 PM ET) reads each lane's status and only pings Bernardo when he's truly needed. Only the code lane edits `app.js`, `styles.css`, `data/` and `pipeline/`.
 - **Status is automatic:** after every commit, overwrite `docs/status.md` (updated time ET, now, done, next, screenshots ready for the deck with paths, waiting on Bernardo yes/no and what, blocked yes/no and why, hours this phase) and push it with the commit. The foreman reads it from GitHub. Nobody pastes status by hand.
 - **Screenshots for the deck** go in `docs/shots/` (committed), named for what they show, e.g. `triage-needs-human-1440.png`. List them in `docs/status.md`.
+- **Screenshots while feedback is open:** take only the screenshots you need to check your own work, and don't commit a full set. Reshoot the full deck set in `docs/shots/` once, when Bernardo approves the UI. Until then `docs/status.md` marks the existing shots out of date.
 - **The hero diagram is a placeholder** Bernardo is revising. Don't polish or rebuild it.
 - **Do not start servers or tunnels yourself.** Bernardo watches the build on localhost with `cc`, run from this folder, and refreshes when he likes. If a public link is needed, say so and stop.
 - **Keep it watchable:** commit at every visible step, never leave the app broken between steps, and post a one-line "worth a look" note when something visible lands.
@@ -27,13 +28,18 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Impact = 55% mission fit + 45% demand. Mission fit is scored against Atrium's profile in `data/company.json` (mission, enterprise regulated customer, three pillars, not-our-focus). Leadership owns the profile and weights; the AI applies them, with a reason on every score.
 - Dots carry no numbers or codes. Names show on hover and in the card.
-- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no date in the eyebrow. The PM override key is the only key, and it sits in the pill row.
-- Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus ring) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
+- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no date in the eyebrow. The PM Priority key is the only key, and it sits in the pill row. The mission isn't called out under the title: "Atrium's mission" is a quiet link in the footer note that opens the mission panel.
+- Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus the 6px ring and halo) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
-- The banner follows selection: it shows the recommended priority by default, switches to "Selected cluster" (with a "Back to the recommendation" link) when any cluster is selected, and returns to the recommendation when the panel closes. Every way of selecting a cluster goes through `selectCluster()`.
+- The selected dot wears a solid 2px ring (`--selected-ring`: 85% white in dark, 85% near-black in light) with the faint surface-color halo outside it. Ring plus halo stay inside 6px (`GLOW`), so the collision math doesn't change.
+- The banner is fixed on the recommended priority and only changes if the PM Priority flag does (its account count stays live). While another cluster is selected the whole banner dims (0.45, short fade) and stays clickable: clicking it selects the recommendation again. It's at full strength when the recommendation, or nothing, is selected. Every way of selecting a cluster goes through `selectCluster()`.
+- Clicking empty space on the chart while a cluster is selected closes the panel, same as closing it by hand. Clicking a dot selects it, dimmed dots included.
+- Filled surface pills keep white text with a subtle text shadow. Surface colors don't change.
+- Score bars never take a surface color. Every fill shows one cool-to-hot gradient (`--score-cool`, `--score-warm`, `--score-hot`) mapped across the full track, so only a long bar reaches the hot end.
+- Every card shows each tag once (`buildTags()`).
 - The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
-- Urgent is a **visible PM override**, never hidden: amber flag on the dot (and a "PM override" key in the surface pill row, right after Triage), "PM override" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the override beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
+- Urgent is a **visible PM Priority**, never hidden: title-green flag on the dot (`--pm-priority`, no amber) and a "PM Priority" key in the surface pill row, right after Triage, a "PM Priority" tag plus "Why the PM moved this up" on the card, and a banner line naming the map's own pick (linked) when the PM Priority beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "estimated, needs review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "estimated, needs review."
 
 ## Code map
@@ -42,12 +48,14 @@ Find things here instead of reading the whole file. Function names, not line num
 
 | Area | `app.js` | `styles.css` section |
 |---|---|---|
-| Data load | `init()` loads clusters, feedback, cascades. **`data/triage.json` and `data/company.json` aren't loaded yet**: add them to `init()` with `loadJSON()` | |
+| Data load | `init()` loads clusters, feedback, cascades, triage (`loadTriage()`, `buildTriage()` → `TRIAGE`) and company (`loadCompany()` → `COMPANY`) | |
 | Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, urgent, urgentBy, urgentReason, manual`) | |
 | Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
 | Filters + dimming | `mkFilters()`, `updateFilterButtonStyles()`, `sync()`, global `active` | Filters |
-| Selection | `selectCluster()` (only entry point), `focusRecommended()` | |
-| Banner | `renderBanner()`, `MAP_PICK`, `bannerItem` | Alert banner, Banner: selected-cluster state, PM override |
+| Selection | `selectCluster()` (only entry point), `focusRecommended()`, `paintSelection()` (ring, glow, banner dim), global `selected` | Dots |
+| Banner | `renderBanner()`, `MAP_PICK` | Alert banner, Banner: dimmed, PM Priority |
+| Mission | `openMissionPanel()`, `renderMissionBody()`; footer link `#mission-link` | Mission |
+| Score sources | `buildScoreHTML()`, `buildSourcesHTML()`, `buildAIMatchesHTML()` | Score sources |
 | Panel shell | `openPanel()`, `closePanel()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-body` | Side panel |
 | Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
 | Unprioritized (becomes Triage) | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `buildUnprioritizedCardHTML()`, `wireUnprioritizedCard()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Promote action |
@@ -66,6 +74,6 @@ The triage queue and score sources extend v1 pieces. One card builder, one promo
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
 | Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
 | Score bars + chips | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first, with its `reason`), chips from `sources`, "AI-matched" from `ai_matches` |
-| Mission line | `renderBanner()` area or hero sub, `.detail-label` | One quiet line: "Ranked against Atrium's mission" that opens the mission, customer and three pillars from `company.json` |
+| Mission link | Footer note | "Atrium's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
 
 Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry `sources` and enriched `ai_matches`. Don't edit the pipeline during UI work.
