@@ -6,7 +6,7 @@
 <title>Product Development Priority Matrix | Atrium (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -15,7 +15,6 @@
   <div class="hero">
     <div class="hero-eyebrow" id="hero-eyebrow"></div>
     <h1 class="hero-title">Product Development<br><span>Priority Matrix</span></h1>
-    <p class="hero-sub">Position is priority, color is the surface, and size is how many accounts are asking. Click a surface to filter, or click any dot to open its card.</p>
   </div>
 
   <div class="alert-banner" id="alert-banner" style="display:none"></div>
@@ -33,6 +32,7 @@
       </div>
       <div id="hfilters" class="filters"></div>
       <button class="fbtn fbtn-unprioritized" id="unprioritized-btn" style="display:none"></button>
+      <span class="legend-flag">PM override</span>
       <button class="fbtn fbtn-search" id="search-btn" type="button">
         <span>Search</span>
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -49,16 +49,6 @@
           <div class="ql" style="top:8px;right:8px;text-align:right">strategic bets</div>
           <div class="ql" style="bottom:8px;left:8px">low priority</div>
           <div class="ql" style="bottom:8px;right:8px;text-align:right">high effort, low return</div>
-        </div>
-        <div class="plot-legend" aria-hidden="true">
-          <span class="legend-sizes">
-            <span class="legend-dot" style="width:18px;height:18px"></span>
-            <span class="legend-dot" style="width:28px;height:28px"></span>
-            <span class="legend-dot" style="width:40px;height:40px"></span>
-          </span>
-          <span>Dot size = accounts asking</span>
-          <span class="legend-flag">PM override</span>
-          <span class="legend-axes">Up = more impact &nbsp;/&nbsp; Right = more effort</span>
         </div>
       </div>
     </div>
@@ -97,7 +87,7 @@
 <aside class="side-panel" id="side-panel">
   <div class="panel-header">
     <div>
-      <div class="panel-title" id="panel-title">Unprioritized Customer Feedback</div>
+      <div class="panel-title" id="panel-title">Triage</div>
       <div class="panel-subtitle" id="panel-count"></div>
     </div>
     <button class="panel-close" id="panel-close" aria-label="Close panel">
@@ -118,7 +108,7 @@
   <div class="panel-body" id="panel-body"></div>
 </aside>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <!-- Vercel Web Analytics -->
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

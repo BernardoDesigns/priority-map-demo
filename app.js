@@ -38,7 +38,10 @@ let SK = [];
 let D = [];
 let active = null;
 let panelMode = null; // 'category' | 'unprioritized' | 'search'
-let unprioritizedRecords = [];
+// Feedback that isn't in a cluster, sorted by what it needs (data/triage.json).
+// `decision` on a record or theme is this session's call on it; null means open.
+let TRIAGE = { needs: [], themes: [], other: [] };
+let triageSection = 'needs';
 let renderBaseBody = null; // renderer for the active panel mode's native body
 
 /* ── Score-to-label helpers (effort/impact scores run 0.0–10.0) ── */
@@ -174,11 +177,55 @@ async function loadCascades() {
   }
 }
 
-async function loadAllFeedback() {
-  const rows = await allFeedbackRecords();
-  return rows.slice().sort((a, b) =>
-    new Date(b.request_date) - new Date(a.request_date));
+async function loadTriage() {
+  try {
+    return await loadJSON('/data/triage.json');
+  } catch (e) {
+    console.warn('triage.json:', e.message);
+    return { needs_human: [], emerging: [], other: [] };
+  }
 }
+
+// Triage rows carry the sorting; the request text lives on the raw record.
+// Anything unclustered that triage.json doesn't mention falls into Other, so
+// nothing can go missing.
+function buildTriage(data, rows, clusteredIds) {
+  const byId = {};
+  rows.forEach(r => { byId[r.notion_id] = r; });
+  const full = r => ({ ...byId[r.notion_id], ...r, decision: null });
+  const needs = data.needs_human.map(r => ({ ...full(r), section: 'needs' }));
+  const themes = data.emerging.map(t => ({
+    ...t, section: 'themes', decision: null,
+    records: t.notion_ids.map(id => byId[id]).filter(Boolean),
+  }));
+  const placed = new Set([...clusteredIds,
+    ...data.needs_human.concat(data.other).map(r => r.notion_id),
+    ...data.emerging.flatMap(t => t.notion_ids)]);
+  const strays = rows.filter(r => !placed.has(r.notion_id));
+  const other = data.other.concat(strays).map(r => ({ ...full(r), section: 'other' }));
+  return { needs, themes, other };
+}
+
+const openNeeds = () => TRIAGE.needs.filter(r => !r.decision);
+const openThemes = () => TRIAGE.themes.filter(t => !t.decision);
+// Requests kept separate leave the queue and stay promotable here.
+const keptSeparate = () => TRIAGE.needs.filter(r => r.decision?.type === 'separate');
+const openOther = () => keptSeparate().concat(TRIAGE.other.filter(r => !r.decision));
+
+// Every count that reaches prose has its own many, one and zero wording.
+function countCopy(n, { many, one, zero }) {
+  return n === 0 ? zero : n === 1 ? one : n + ' ' + many;
+}
+const accountsAsking = n => countCopy(n, { many: 'accounts asking', one: '1 account asking', zero: 'no account named' });
+
+const TRIAGE_SECTIONS = {
+  needs: { label: 'Needs a human', open: openNeeds,
+    copy: { many: "requests need a person's call", one: "One request left that needs a person's call", zero: 'Nothing is waiting on a person' } },
+  themes: { label: 'Emerging themes', open: openThemes,
+    copy: { many: 'themes no cluster covers yet', one: 'One theme no cluster covers yet', zero: 'Every theme is on the map' } },
+  other: { label: 'Other', open: openOther,
+    copy: { many: 'requests with no theme yet', one: 'One request with no theme yet', zero: 'Every request has a home' } },
+};
 
 /* ── Data mapping ── */
 
@@ -341,9 +388,9 @@ function openCategoryPanel(selectedItem) {
   openPanel();
 }
 
-function openCategoryListPanel(category) {
-  panelMode = 'category';
-  // Clear any selected-dot treatment and the recommended glow — this is a category-level view
+// For views that aren't about one cluster: drop the selected-dot treatment and
+// the recommended glow, and put the recommendation back in the banner.
+function clearSelection() {
   document.querySelectorAll('.dot-selected').forEach(d => {
     d.classList.remove('dot-selected');
     d.style.boxShadow = '';
@@ -353,6 +400,12 @@ function openCategoryListPanel(category) {
     const recDot = document.getElementById('d' + recommended.id);
     if (recDot) recDot.style.boxShadow = '';
   }
+  renderBanner(recommended);
+}
+
+function openCategoryListPanel(category) {
+  panelMode = 'category';
+  clearSelection();
 
   renderBaseBody = () => renderCategoryListBody(category);
   resetSearchInput();
@@ -461,6 +514,7 @@ function buildItemCard(item, c) {
 
 function openUnprioritizedPanel() {
   panelMode = 'unprioritized';
+  clearSelection();
   renderBaseBody = renderUnprioritizedBody;
   resetSearchInput();
   renderBaseBody();
@@ -472,23 +526,27 @@ function renderUnprioritizedBody() {
   const countEl = document.getElementById('panel-count');
   const bodyEl = document.getElementById('panel-body');
 
-  titleEl.textContent = 'Unprioritized Customer Feedback';
-  countEl.textContent = unprioritizedRecords.length + ' item'
-    + (unprioritizedRecords.length !== 1 ? 's' : '') + ' not yet prioritized';
+  titleEl.textContent = 'Triage';
+  const section = TRIAGE_SECTIONS[triageSection];
+  countEl.textContent = countCopy(section.open().length, section.copy);
 
-  bodyEl.innerHTML = '';
-
-  if (!unprioritizedRecords.length) {
-    bodyEl.innerHTML = '<p style="color:var(--text3);font-size:13px">All feedback has been prioritized.</p>';
-    return;
-  }
-
-  unprioritizedRecords.forEach(r => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = buildUnprioritizedCardHTML(r);
-    wireUnprioritizedCard(card, r);
-    bodyEl.appendChild(card);
+  bodyEl.innerHTML = '<div class="triage-sections"></div><div class="triage-list"></div>';
+  const tabs = bodyEl.querySelector('.triage-sections');
+  Object.entries(TRIAGE_SECTIONS).forEach(([key, sec]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fbtn fbtn-section';
+    const n = sec.open().length;
+    btn.textContent = sec.label + (n ? ' (' + n + ')' : '');
+    btn.dataset.section = key;
+    btn.setAttribute('aria-pressed', String(key === triageSection));
+    btn.onclick = () => {
+      triageSection = key;
+      renderUnprioritizedBody();
+      bodyEl.scrollTo({ top: 0 });
+      bodyEl.querySelector('[data-section="' + key + '"]')?.focus();
+    };
+    tabs.appendChild(btn);
   });
 }
 
@@ -577,7 +635,7 @@ function renderSearchResults(query) {
   }));
 
   // Unprioritized group last
-  const unprioritizedMatches = unprioritizedRecords.filter(r =>
+  const unprioritizedMatches = openOther().filter(r =>
     !q || searchableTextForUnprioritized(r).includes(q)
   );
 
@@ -674,14 +732,11 @@ function wireUnprioritizedCard(cardEl, record) {
 }
 
 function updateUnprioritizedCount() {
-  const n = unprioritizedRecords.length;
-  const countEl = document.getElementById('panel-count');
-  if (countEl) countEl.textContent = n + ' item' + (n !== 1 ? 's' : '') + ' not yet prioritized';
   const upBtn = document.getElementById('unprioritized-btn');
-  if (upBtn) {
-    upBtn.textContent = 'Unprioritized (' + n + ')';
-    upBtn.style.display = n ? '' : 'none';
-  }
+  if (!upBtn) return;
+  const n = openNeeds().length;
+  upBtn.textContent = n ? 'Triage (' + n + ')' : 'Triage: clear';
+  upBtn.style.display = TRIAGE.needs.length + TRIAGE.themes.length + TRIAGE.other.length ? '' : 'none';
 }
 
 /* ── Promote / Remove ── */
@@ -722,9 +777,8 @@ function promoteToPriority(record, category, cardEl) {
   };
   D.push(newItem);
 
-  // Remove from unprioritized list
-  const idx = unprioritizedRecords.indexOf(record);
-  if (idx > -1) unprioritizedRecords.splice(idx, 1);
+  // Leaves the triage queue
+  record.decision = { type: 'promoted', item: newItem };
 
   // Animate card out of panel
   cardEl.style.transition = 'opacity .3s, transform .3s';
@@ -745,7 +799,7 @@ function removeFromPriority(item) {
   if (idx > -1) D.splice(idx, 1);
 
   // Return the record to the unprioritized list
-  if (item._record) unprioritizedRecords.push(item._record);
+  if (item._record) item._record.decision = null;
   updateUnprioritizedCount();
 
   mkFilters(document.getElementById('hfilters'));
@@ -974,20 +1028,15 @@ window.addEventListener('resize', () => {
   });
 });
 
-/* ── Data-as-of eyebrow ──
- * Fixed to the newest request in the synthetic dataset, not today's date,
- * so the page never claims the data is fresher than it is.
- */
-const DATA_AS_OF = 'June 17, 2026';
 const eyebrow = document.getElementById('hero-eyebrow');
-if (eyebrow) {
-  eyebrow.textContent = 'Data as of ' + DATA_AS_OF + '  /  Clustered from Atrium customer feedback';
-}
+if (eyebrow) eyebrow.textContent = 'Clustered from Atrium customer feedback';
 
 /* ── Init ── */
 
 async function init() {
-  const [clusters, cascades] = await Promise.all([loadClusters(), loadCascades()]);
+  const [clusters, cascades, triageData, allFeedback] = await Promise.all([
+    loadClusters(), loadCascades(), loadTriage(), allFeedbackRecords(),
+  ]);
 
   clusters.forEach(c => {
     if (CATEGORY_MERGE[c.surface]) c.surface = CATEGORY_MERGE[c.surface];
@@ -1020,16 +1069,11 @@ async function init() {
 
   renderCascadesTable(cascades);
 
-  // Load unprioritized records into memory
-  const allFeedback = await loadAllFeedback();
-  const prioritizedSet = new Set(allNotionIds);
-  unprioritizedRecords = allFeedback.filter(r => !prioritizedSet.has(r.notion_id));
+  TRIAGE = buildTriage(triageData, allFeedback, allNotionIds);
+  updateUnprioritizedCount();
 
-  // Show the unprioritized button in the toolbar
   const upBtn = document.getElementById('unprioritized-btn');
-  if (upBtn && unprioritizedRecords.length) {
-    upBtn.textContent = 'Unprioritized (' + unprioritizedRecords.length + ')';
-    upBtn.style.display = '';
+  if (upBtn) {
     upBtn.onclick = () => {
       if (active === '__unprioritized__') {
         closePanel();

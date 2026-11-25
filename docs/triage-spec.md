@@ -38,7 +38,7 @@ After any action the card becomes one quiet line in place: what happened, and Un
 | Pill | Triage (31) | Triage (1) | Triage: clear |
 | Needs a human | 31 requests need a person's call | One request left that needs a person's call | Nothing is waiting on a person |
 | Emerging | 17 themes no cluster covers yet | One theme no cluster covers yet | Every theme is on the map |
-| Other | 51 one-off requests | One one-off request | No one-off requests left |
+| Other | 51 requests with no theme yet | One request with no theme yet | Every request has a home |
 
 ## States
 
@@ -57,4 +57,4 @@ After any action the card becomes one quiet line in place: what happened, and Un
 **For the record**
 3. Dot-size scale freezes at load, so accepting into the biggest cluster grows that dot and doesn't shrink the rest.
 4. Session only. Each decision keeps the model's top suggestion next to the person's final one (C37).
-5. The 31 records are 13 distinct questions, each by several accounts. Grouping them is a next step, not this build.
+5. The 31 records are 13 distinct questions, each asked by several accounts. Grouping them is a next step, not this build.

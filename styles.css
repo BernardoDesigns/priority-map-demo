@@ -152,12 +152,6 @@ body {
 
 .hero-title span { color: var(--title-accent) }
 
-.hero-sub {
-  font-size: 14px;
-  color: var(--text2);
-  line-height: 1.7;
-}
-
 /* ── Matrix ── */
 .matrix-wrap {
   background: var(--raised);
@@ -193,29 +187,6 @@ body {
      so the eye reads position as priority without a ranking number. */
   background: radial-gradient(ellipse 75% 85% at 0% 0%, rgba(29,158,117,0.16), rgba(29,158,117,0.05) 55%, transparent 80%);
 }
-
-.plot-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  margin-top: 12px;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--text3);
-}
-
-.legend-sizes { display: inline-flex; align-items: center; gap: 6px }
-
-.legend-dot {
-  display: inline-block;
-  border-radius: 50%;
-  border: 1px solid var(--border-md);
-}
-
-.legend-axes { margin-left: auto }
 
 .ql-v {
   position: absolute;
@@ -817,6 +788,37 @@ body {
   background: var(--border-md);
 }
 
+/* ── Triage ── */
+.triage-sections {
+  position: sticky;
+  top: -16px;      /* sits flush under the panel search while the list scrolls */
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -16px -24px 0;
+  padding: 16px 24px 14px;
+  background: var(--bg);
+}
+
+.fbtn-section {
+  color: var(--text2);
+  border-color: var(--border-md);
+}
+
+.fbtn-section:hover { color: var(--text); background: var(--raised) }
+
+.fbtn-section[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.fbtn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 /* ── Promote action ── */
 .promote-row {
   display: flex;
@@ -1100,6 +1102,12 @@ html, body { overflow-x: clip }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--text3);
 }
 
 .legend-flag::before {
