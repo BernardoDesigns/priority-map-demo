@@ -473,10 +473,6 @@ function fitReason(bars) {
   return bars?.find(b => b.key === 'mission_fit')?.reason || '';
 }
 
-function themeSummary(theme) {
-  return countCopy(theme.accounts.length, { many: 'accounts are asking for this and no cluster covered it.', one: 'One account is asking for this and no cluster covered it.', zero: 'No cluster covered this yet.' });
-}
-
 // The score, one paragraph, then the bars behind it. A single promoted request
 // has no bars yet, just the surface average.
 function buildImpactHTML(item) {
@@ -493,7 +489,7 @@ function buildSignalsHTML(item) {
   const id = 'signals-' + item.id;
   return `<div class="signals">
     <button type="button" class="signals-toggle" aria-expanded="false" aria-controls="${id}">
-      <span>Customer Signals · ${item.nids.length}</span>
+      <span>Customer Signal Sources</span>
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -823,9 +819,9 @@ function buildUnprioritizedCardHTML(r, section) {
   const blocks = [];
   if (isTheme) {
     const fit = r.impact_bars?.[0];
-    blocks.push(['', joinSentences(themeSummary(r), fitReason(r.impact_bars))]);
+    if (fitReason(r.impact_bars)) blocks.push(['', fitReason(r.impact_bars)]);
     if (fit) blocks.push(['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>']);
-    blocks.push(['Customer Signals · ' + r.notion_ids.length, buildSignal(FEEDBACK, r.notion_ids)]);
+    blocks.push(['Customer Signal Sources', buildSignal(FEEDBACK, r.notion_ids)]);
   } else {
     if (section === 'needs' && r.reason) blocks.push([REASON_LABEL[r.why] || 'Reason', r.reason]);
     blocks.push(['Request', expandAcronyms(r.request_description || r.subject || '')]);
@@ -938,7 +934,7 @@ function promoteToPriority(source, category) {
     title: toTitleCase(source.title || source.subject || 'Untitled'),
     sig: buildSignal(FEEDBACK, nids),
     trust: source.records
-      ? themeSummary(source)
+      ? ''
       : polishGrammar(source.request_benefit || ''),
     accounts: countAccounts(FEEDBACK, nids),
     nids,

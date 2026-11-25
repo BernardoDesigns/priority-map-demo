@@ -16,7 +16,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 08:56 | 09:02 | 0.1 | Claude Code | UI feedback round 2: footer line with mission link, no eyebrow, slimmer cluster card, Potential impact heading, Customer Signals accordion, sources and effort off the card; checks pass |
 | 2026-11-25 | Code | 09:05 | 09:07 | 0.03 | Claude Code | Round 2 follow-up: 55 / 45 line off the card, mission fit reason closes the summary on cluster and theme cards; checks pass |
 | 2026-11-25 | Code | 09:22 | 09:25 | 0.05 | Claude Code | Title case on every header and label, all caps removed; descriptions stay sentence case; checks pass |
+| 2026-11-25 | Code | 09:27 | 09:29 | 0.03 | Claude Code | UI feedback round 3: PM Priority removed, recommendation is the best impact for the effort, theme paragraph is the fit reason only, Customer Signal Sources; checks pass |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 0.78 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 12.8
+**Hours of work (all lanes):** 0.81 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 12.9

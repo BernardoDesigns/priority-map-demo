@@ -28,23 +28,23 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Position is the ranking. Color is the surface. Dot size is the number of unique accounts asking.
 - Impact = 55% mission fit + 45% demand. Mission fit is scored against Atrium's profile in `data/company.json` (mission, enterprise regulated customer, three pillars, not-our-focus). Leadership owns the profile and weights; the AI applies them, with a reason on every score.
 - Dots carry no numbers or codes. Names show on hover and in the card.
-- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no eyebrow above the title. The PM Priority key is the only key, and it sits in the pill row. The mission isn't called out under the title: the footer note says "Clustered from Atrium customer feedback and scoped against the company's mission," and "the company's mission" is the link that opens the mission panel.
+- The UI doesn't explain itself: no hero sub-line describing the encoding, no size or axis legend under the chart, no eyebrow above the title. There's no key. The mission isn't called out under the title: the footer note says "Clustered from Atrium customer feedback and scoped against the company's mission," and "the company's mission" is the link that opens the mission panel.
 - Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus the 6px ring and halo) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
 - The selected dot wears a solid 2px ring (`--selected-ring`: 85% white in dark, 85% near-black in light) with the faint surface-color halo outside it. Ring plus halo stay inside 6px (`GLOW`), so the collision math doesn't change.
-- The banner is fixed on the recommended priority and only changes if the PM Priority flag does (its account count stays live). While another cluster is selected the whole banner dims (0.45, short fade) and stays clickable: clicking it selects the recommendation again. It's at full strength when the recommendation, or nothing, is selected. Every way of selecting a cluster goes through `selectCluster()`.
+- The banner is fixed on the recommended priority: it never follows selection, and only its account count changes in a session. While another cluster is selected the whole banner dims (0.45, short fade) and stays clickable: clicking it selects the recommendation again. It's at full strength when the recommendation, or nothing, is selected. Every way of selecting a cluster goes through `selectCluster()`.
 - Clicking empty space on the chart while a cluster is selected closes the panel, same as closing it by hand. Clicking a dot selects it, dimmed dots included.
 - Filled surface pills keep white text with a subtle text shadow. Surface colors don't change.
 - Score bars never take a surface color. Every fill shows one cool-to-hot gradient (`--score-cool`, `--score-warm`, `--score-hot`) mapped across the full track, so only a long bar reaches the hot end.
-- Cluster card header is the title plus only the status tags that apply: Recommended Priority, PM Priority, "Estimated, Needs Review." None apply, the title stands alone. No accounts, tier, effort, impact or quadrant tags.
-- Cluster card body leads with "Potential Impact: X out of 10" (one decimal, after the PM's reason when there is one), one paragraph, then the five score bars. The paragraph is the summary with the mission fit reason as its last sentence (`joinSentences()`); the Mission fit bar carries only its label and value. Triage theme cards read the same way. The score appears once, and the 55 / 45 split isn't on the card (it lives in the mission panel). A single promoted request has no bars.
-- Customer Signals is an accordion, closed by default, with the request count in its header. AI-matched records live inside it with their marker, confidence and reason. Triage theme cards show the same signals open, since they're the evidence for promoting.
+- Cluster card header is the title plus only the status tags that apply: Recommended Priority, "Estimated, Needs Review." None apply, the title stands alone. No accounts, tier, effort, impact or quadrant tags.
+- Cluster card body leads with "Potential Impact: X out of 10" (one decimal), one paragraph, then the five score bars. The paragraph is the summary with the mission fit reason as its last sentence (`joinSentences()`); the Mission fit bar carries only its label and value. A theme's paragraph is just the mission fit reason, in triage and once promoted. The score appears once, and the 55 / 45 split isn't on the card (it lives in the mission panel). A single promoted request has no bars.
+- Customer Signal Sources is an accordion, closed by default, with no count in its header (the Accounts Asking bar has it). AI-matched records live inside it with their marker, confidence and reason. Triage theme cards show the same signals open, since they're the evidence for promoting.
 - No source chips on cards. Effort isn't shown on cards: it comes from the engineering estimate, positions the dots and feeds the recommendation.
 - **Title case every header and label** (titles, item counts, tags, buttons, pills, bar labels and values, placeholders, quadrants, tooltips), in real title case, never all caps. Only descriptions and paragraphs are sentence case: summaries, signals, reasons, panel subtitles, empty states, done lines, the footer and the mission statement. Text from the data goes through `toTitleCase()`; the data itself doesn't change.
 - Triage cards show each tag once (`buildTags()`).
-- The recommendation goes to urgent items first, then the best impact-to-effort ratio. IDs never break ties.
-- Urgent is a **visible PM Priority**, never hidden: title-green flag on the dot (`--pm-priority`, no amber) and a "PM Priority" key in the surface pill row, right after Triage, a "PM Priority" tag plus "Why the PM Moved This Up" on the card, and a banner line naming the map's own pick (linked) when the PM Priority beats it. Who set it and why live in `pipeline/seed_clusters.json` (`urgent_set_by`, `urgent_reason`).
+- **No override in the tool. The recommendation is the best impact for the effort. Disagreement between functions belongs in the horse-trading room.** IDs never break ties: equal ratios go to the higher impact, then to more accounts asking.
+- The urgent fields (`is_urgent`, `urgent_set_by`, `urgent_reason`) stay in the data and are unused.
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "Estimated, Needs Review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "Estimated, Needs Review."
 
 ## Code map
@@ -54,13 +54,13 @@ Find things here instead of reading the whole file. Function names, not line num
 | Area | `app.js` | `styles.css` section |
 |---|---|---|
 | Data load | `init()` loads clusters, feedback, cascades, triage (`loadTriage()`, `buildTriage()` → `TRIAGE`) and company (`loadCompany()` → `COMPANY`) | |
-| Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, urgent, urgentBy, urgentReason, manual`) | |
+| Cluster model | `mapClusterToItem()` → items in `D` (fields: `id, s, x, y, title, accounts, manual`) | |
 | Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
 | Filters + dimming | `mkFilters()`, `updateFilterButtonStyles()`, `sync()`, global `active` | Filters |
 | Selection | `selectCluster()` (only entry point), `focusRecommended()`, `paintSelection()` (ring, glow, banner dim), global `selected` | Dots |
-| Banner | `renderBanner()`, `MAP_PICK` | Alert banner, Banner: dimmed, PM Priority |
+| Banner | `renderBanner()` | Alert banner, Banner: dimmed |
 | Mission | `openMissionPanel()`, `renderMissionBody()`; footer link `#mission-link` | Mission |
-| Card impact + signals | `buildImpactHTML()`, `buildScoreHTML()`, `buildSignalsHTML()`, `buildAIMatchesHTML()` | Impact and score bars, Customer Signals |
+| Card impact + signals | `buildImpactHTML()`, `buildScoreHTML()`, `buildSignalsHTML()`, `buildAIMatchesHTML()` | Impact and score bars, Customer Signal Sources |
 | Panel shell | `openPanel()`, `closePanel()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-body` | Side panel |
 | Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
 | Unprioritized (becomes Triage) | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `buildUnprioritizedCardHTML()`, `wireUnprioritizedCard()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Promote action |
@@ -78,7 +78,7 @@ The triage queue and score bars extend v1 pieces. One card builder, one promote 
 | "Triage (n)" | `updateUnprioritizedCount()` | n = `counts.needs_human` minus accepted/kept |
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
 | Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
-| Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first; its `reason` closes the summary), "AI-Matched" from `ai_matches` inside Customer Signals |
+| Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first; its `reason` closes the summary), "AI-Matched" from `ai_matches` inside Customer Signal Sources |
 | Mission link | Footer note | "the company's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
 
 Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry enriched `ai_matches` (and `sources`, which the card no longer shows). Don't edit the pipeline during UI work.

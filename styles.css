@@ -825,7 +825,7 @@ body {
   clip-path: inset(0 calc(100% - var(--filled)) 0 0 round 2px);
 }
 
-/* ── Customer Signals ── */
+/* ── Customer Signal Sources ── */
 .signals {
   margin-bottom: -16px; /* the toggle's own padding is the card's bottom edge */
   border-top: 1px solid var(--border);
