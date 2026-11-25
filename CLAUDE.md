@@ -32,7 +32,10 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Dots never overlap, and no state of a dot (resting, hovered, selected with its ring, or its hover label) ever crosses the chart border. The collision pass works in pixels: every pair has room for one dot at full selected size (1.3x plus the 6px ring and halo) next to the other at rest, and edges keep 6px clear of each dot's largest state. Hover labels flip below near the top and pin left or right near the sides, from each label's measured size (`labelSize()`), not fixed thresholds.
 - First load shows the recommendation with no clicks: its surface pill is filled, other surfaces dim, and on desktop (1024px+) its card opens in the side panel. Phones skip the auto-open because the panel covers the screen.
 - With the panel open on desktop, the page narrows to fit beside it rather than sliding under it.
-- The selected dot wears a solid 2px ring (`--selected-ring`: 85% white in dark, 85% near-black in light) with the faint surface-color halo outside it. Ring plus halo stay inside 6px (`GLOW`), so the collision math doesn't change.
+- **One look for the cluster dot:** surface fill (`dotFill()`), a solid 2px ring (`--selected-ring`: 85% white in dark, 85% near-black in light) and the faint surface-color halo outside it, all in one class, `.dot-ring`. The selected dot on the matrix, the selected card's header dot and the banner dot all use it. No near-copies. Cards for other clusters keep a plain dot, as on the matrix. Ring plus halo stay inside 6px (`GLOW`), so the collision math doesn't change.
+- **Title:** "Product Development Priority Matrix" is one line at 768px and up, "Priority Matrix" in the title green; beside the open panel its size follows the column so it still fits. Below 768px it's 26px and wraps to two lines on phones, only between the two phrases. Don't shrink it further to force one line.
+- **Panel search isn't sticky:** it scrolls away with the cards inside `#panel-scroll`. The panel header stays. The triage section tabs still pin under the header. Every new view starts at the top (`panelTop()`).
+- **Footer note:** same width as the chart card, left aligned to its left edge, 40px below it, and the mission link wraps with the sentence. The copyright line stays centered where it was.
 - The banner is fixed on the recommended priority: it never follows selection, and only its account count changes in a session. While another cluster is selected the whole banner dims (0.45, short fade) and stays clickable: clicking it selects the recommendation again. It's at full strength when the recommendation, or nothing, is selected. Every way of selecting a cluster goes through `selectCluster()`.
 - Clicking empty space on the chart while a cluster is selected closes the panel, same as closing it by hand. Clicking a dot selects it, dimmed dots included.
 - Filled surface pills keep white text with a subtle text shadow. Surface colors don't change.
@@ -45,7 +48,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - **Title case every header and label** (titles, item counts, tags, buttons, pills, bar labels and values, placeholders, quadrants, tooltips), in real title case, never all caps. Only descriptions and paragraphs are sentence case: summaries, signals, reasons, panel subtitles, empty states, done lines, the footer and the mission statement. Text from the data goes through `toTitleCase()`; the data itself doesn't change.
 - Triage cards show each tag once (`buildTags()`).
 - **No override in the tool. The recommendation is the best impact for the effort. Disagreement between functions belongs in the horse-trading room.** IDs never break ties: equal ratios go to the higher impact, then to more accounts asking.
-- The recommendation wears the title green (`--recommended`, darker in light mode): banner border, the ring around the banner dot, the "Recommended Priority" tag. The dot keeps its surface color. Amber belongs to the Capture surface and nothing else.
+- The recommendation wears the title green (`--recommended`, darker in light mode): banner border and the "Recommended Priority" tag. The banner dot wears the shared dot treatment, in its surface color. Amber belongs to the Capture surface and nothing else.
 - **Summaries never mention effort** (or cost, size, or how hard it is to build). Engineering owns effort. The text lives in `pipeline/summaries.json`, `pipeline/seed_clusters.json` and `data/priority_clusters.json`; the rule is in `pipeline/prompts/summarize.md`.
 - The urgent fields (`is_urgent`, `urgent_set_by`, `urgent_reason`) stay in the data and are unused.
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "Estimated, Needs Review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "Estimated, Needs Review."
@@ -61,11 +64,11 @@ Find things here instead of reading the whole file. Function names, not line num
 | Matrix | `renderDots()`, `repositionDots()`, `resolveCollisions()`, `dotSize()` | Matrix, Dots, Tooltip placement |
 | Hover label | `paintDot()`, `dotName()`, `effortLine()` (reads `effortModel`), `makeLabel()`, `labelSize()` | Dots (`.dot-label`), Tooltip placement |
 | Filters + dimming | `mkFilters()`, `updateFilterButtonStyles()`, `sync()`, global `active` | Filters |
-| Selection | `selectCluster()` (only entry point), `focusRecommended()`, `paintSelection()` (ring, glow, banner dim), global `selected` | Dots |
+| Selection | `selectCluster()` (only entry point), `focusRecommended()`, `paintSelection()` (ring, glow, banner dim), `dotFill()`, global `selected` | Dots (`.dot-ring`) |
 | Banner | `renderBanner()` | Alert banner, Banner: dimmed |
 | Mission | `openMissionPanel()`, `renderMissionBody()`; footer link `#mission-link` | Mission |
 | Card impact + signals | `buildImpactHTML()`, `buildScoreHTML()`, `buildSignalsHTML()`, `buildAIMatchesHTML()` | Impact and score bars, Customer Signal Sources |
-| Panel shell | `openPanel()`, `closePanel()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-body` | Side panel |
+| Panel shell | `openPanel()`, `closePanel()`, `panelTop()`, `respaceAfterSlide()`; DOM `#side-panel`, `#panel-title`, `#panel-count`, `#panel-scroll` (search, then `#panel-body`) | Side panel |
 | Cluster cards | `openCategoryPanel()`, `renderCategoryBody()`, `buildItemCard()`, `buildSignal()` | Cards |
 | Unprioritized (becomes Triage) | `openUnprioritizedPanel()`, `renderUnprioritizedBody()`, `buildUnprioritizedCardHTML()`, `wireUnprioritizedCard()`, `updateUnprioritizedCount()`; button `#unprioritized-btn` | Promote action |
 | Promote / undo | `promoteToPriority()`, `inferScores()`, `removeFromPriority()` | Manual items |
