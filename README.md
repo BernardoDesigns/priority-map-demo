@@ -33,7 +33,7 @@ Feedback flows through six steps. Each one drives a specific part of the interfa
 | **2. Embed** | Each request (subject, description, benefit) is turned into a vector with a small local model (MiniLM), so requests that mean the same thing sit close together even when worded differently | (behind the scenes) |
 | **3. Match + confidence** | Each unclustered request is scored against every cluster in its surface. Confidence is relative: 1.0 means it fits as well as a typical item already in that cluster | The triage queue |
 | **4. Review** | Every match the model proposes gets a second read: same request, different request, or unsure. A confident score alone never puts anything on the map | Which records join a cluster, and the "AI-matched" marker |
-| **5. Score** | Impact (0 to 10) = **55% mission fit + 45% demand**. Mission fit is scored against the company profile, with a one-line reason. Demand = unique accounts × prospect weight × severity × recency. Effort comes from the engineering estimate | Dot position and size |
+| **5. Score** | Impact (0 to 10) = **55% mission fit + 45% demand**. Mission fit is scored against the company profile, with a one-line reason. Demand = unique accounts × prospect weight × severity × recency. Effort comes from the engineering estimate (how it's graded: `docs/effort-model.md`, a design shown with synthetic data) | Dot position and size |
 | **6. Summarize** | Each cluster gets a short "why this matters" written from its own records. Every count it states is checked against the data | Cluster cards and the banner |
 
 ### Mission fit

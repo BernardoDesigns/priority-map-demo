@@ -7,7 +7,7 @@ From the final check against Atelier's conventions (Nov 25, 2026). Anything a vi
 1. **Group the triage queue by question.** The 31 records ask 13 distinct things. One card per question with its accounts listed means 13 decisions instead of 31.
 2. **Rescore when a decision lands.** Accepting a request updates counts and dot size, but impact and the AI summary wait for the next pipeline run (the card says so). Running the score step on each decision closes the loop.
 3. **Persist decisions.** They're session only. Each one already holds the model's top suggestion next to the person's choice, which is the training data for better confidence lines.
-4. **Effort for promoted themes.** It's a surface average, so themes from one surface stack in a column. An engineering estimate is the missing input.
+4. **Effort for promoted themes.** It's a surface average, so themes from one surface stack in a column. An engineering estimate is the missing input. `docs/effort-model.md` says how one would be graded (similar shipped work, risk multipliers, an engineer's sign-off) and what a promoted theme shows until then: confidence 0.1 · Low.
 
 ## Design
 
