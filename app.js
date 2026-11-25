@@ -268,9 +268,6 @@ function mapClusterToItem(row, feedbackMap) {
     title: toTitleCase(relabelCategoriesInText(row.display_title || '')),
     sig: relabelCategoriesInText(buildSignal(feedbackMap, row.notion_ids)),
     trust: relabelCategoriesInText(polishGrammar(row.rationale || '')),
-    urgent: row.is_urgent || false,
-    urgentBy: row.urgent_set_by || 'PM',
-    urgentReason: row.urgent_reason || '',
     accounts: countAccounts(feedbackMap, row.notion_ids),
     nids: (row.notion_ids || []).slice(),
     joined: [], // records accepted from triage this session
@@ -526,11 +523,6 @@ function buildAIMatchesHTML(item) {
   return `<div><div class="detail-label">${label}</div>${rows}</div>`;
 }
 
-// "PM Priority": a person moved this up
-function priorityLabel(item) {
-  return item.urgentBy + ' Priority';
-}
-
 // Plain tags, each label once per card no matter what the data repeats.
 function buildTags(labels) {
   const seen = new Set();
@@ -545,11 +537,7 @@ function buildItemCard(item, c) {
   el.className = 'card' + (item.manual ? ' card-manual' : '');
   const manualTag = item.manual ? '<span class="tag tag-manual">Estimated, Needs Review</span>' : '';
   const recTag = item._recommended ? '<span class="tag tag-recommended">Recommended Priority</span>' : '';
-  const overrideTag = item.urgent ? '<span class="tag tag-override">' + priorityLabel(item) + '</span>' : '';
-  const statusTags = recTag + overrideTag + manualTag;
-  const overrideBlock = item.urgent && item.urgentReason
-    ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' Moved This Up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
-    : '';
+  const statusTags = recTag + manualTag;
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
@@ -564,7 +552,6 @@ function buildItemCard(item, c) {
     ${removeBtn}
   </div>
   <div class="card-body">
-    ${overrideBlock}
     ${buildImpactHTML(item)}
     ${buildSignalsHTML(item)}
   </div>`;
@@ -953,7 +940,6 @@ function promoteToPriority(source, category) {
     trust: source.records
       ? themeSummary(source)
       : polishGrammar(source.request_benefit || ''),
-    urgent: false,
     accounts: countAccounts(FEEDBACK, nids),
     nids,
     joined: [],
@@ -1126,8 +1112,7 @@ function paintDot(d, item) {
   d.style.height = size + 'px';
   d.style.zIndex = 100 - size;
   const n = item.accounts || 0;
-  d.dataset.title = item.title + (n ? '  ·  ' + n + ' Account' + (n !== 1 ? 's' : '') : '')
-    + (item.urgent ? '  ·  ' + priorityLabel(item) : '');
+  d.dataset.title = item.title + (n ? '  ·  ' + n + ' Account' + (n !== 1 ? 's' : '') : '');
   d.setAttribute('aria-label', d.dataset.title);
 }
 
@@ -1235,12 +1220,6 @@ function renderDots() {
     }
     d.style.setProperty('--surface', c);
     paintDot(d, item);
-    if (item.urgent) {
-      const flag = document.createElement('span');
-      flag.className = 'dot-flag';
-      flag.setAttribute('aria-hidden', 'true');
-      d.appendChild(flag);
-    }
     d.setAttribute('role', 'button');
     d.setAttribute('tabindex', '0');
     d.onclick = () => selectCluster(item);
@@ -1294,15 +1273,12 @@ async function init() {
 
   // Find the most strategically significant item
   const alertEl = document.getElementById('alert-banner');
-  // Urgent items go first; within a group, the best impact-to-effort ratio wins.
-  // The ID never breaks a tie.
-  const value = item => ((100 - item.y) / 10) / Math.max(0.5, item.x / 10);
-  const bestOf = items => items.reduce((best, item) => (value(item) > value(best) ? item : best));
-  const urgentItems = D.filter(i => i.urgent);
-  let topItem = urgentItems.length ? bestOf(urgentItems) : (D.length ? bestOf(D) : null);
-  // What the map alone would pick. When a PM Priority beats it, the banner says so.
-  const mapPick = D.length ? bestOf(D) : null;
-  MAP_PICK = mapPick;
+  // Best impact-to-effort ratio. Ties go to the higher impact, then to more
+  // accounts asking, never to the ID.
+  const impactOf = item => (100 - item.y) / 10;
+  const value = item => impactOf(item) / Math.max(0.5, item.x / 10);
+  const topItem = D.slice().sort((a, b) =>
+    value(b) - value(a) || impactOf(b) - impactOf(a) || b.accounts - a.accounts)[0];
   if (topItem) topItem._recommended = true;
   if (!alertEl || !topItem) { if (alertEl) alertEl.style.display = 'none'; }
 
@@ -1429,41 +1405,21 @@ function selectCluster(item) {
  * Always the recommended priority. It dims while another cluster is selected,
  * and clicking it brings the recommendation back.
  */
-let MAP_PICK = null;
-
 function renderBanner() {
   const el = document.getElementById('alert-banner');
   const rec = D.find(i => i._recommended);
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  // When a person moved it up, name what the map alone would have picked
-  const note = rec.urgent && MAP_PICK && MAP_PICK !== rec
-    ? `<div class="alert-override">
-      <span class="override-pill">${priorityLabel(rec)}</span>
-      <span>The map's own pick is <a href="#" class="override-link" data-go="map">${MAP_PICK.title}</a>, the best impact for the effort. ${rec.urgentReason}</span>
-    </div>`
-    : '';
-
   el.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>
       <div class="alert-desc">${rec.trust || rec.sig}</div>
-      ${note}
     </div>`;
   el.style.display = '';
   el.style.cursor = 'pointer';
   el.onclick = () => focusRecommended({ openPanelOnMobile: true });
-
-  // Already on the map's pick: let the click through, back to the recommendation
-  const mapLink = el.querySelector('[data-go="map"]');
-  if (mapLink) mapLink.onclick = e => {
-    e.preventDefault();
-    if (selected === MAP_PICK) return;
-    e.stopPropagation();
-    selectCluster(MAP_PICK);
-  };
 }
 
 init();
