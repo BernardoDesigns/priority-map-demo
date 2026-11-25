@@ -44,6 +44,8 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - **Title case every header and label** (titles, item counts, tags, buttons, pills, bar labels and values, placeholders, quadrants, tooltips), in real title case, never all caps. Only descriptions and paragraphs are sentence case: summaries, signals, reasons, panel subtitles, empty states, done lines, the footer and the mission statement. Text from the data goes through `toTitleCase()`; the data itself doesn't change.
 - Triage cards show each tag once (`buildTags()`).
 - **No override in the tool. The recommendation is the best impact for the effort. Disagreement between functions belongs in the horse-trading room.** IDs never break ties: equal ratios go to the higher impact, then to more accounts asking.
+- The recommendation wears the title green (`--recommended`, darker in light mode): banner border, the ring around the banner dot, the "Recommended Priority" tag. The dot keeps its surface color. Amber belongs to the Capture surface and nothing else.
+- **Summaries never mention effort** (or cost, size, or how hard it is to build). Engineering owns effort. The text lives in `pipeline/summaries.json`, `pipeline/seed_clusters.json` and `data/priority_clusters.json`; the rule is in `pipeline/prompts/summarize.md`.
 - The urgent fields (`is_urgent`, `urgent_set_by`, `urgent_reason`) stay in the data and are unused.
 - Promoted feedback gets deterministic placeholder scores (surface average), shown dashed and tagged "Estimated, Needs Review." **Exception:** a promoted emerging theme keeps its pipeline impact; effort is still the surface average, and it's still dashed and tagged "Estimated, Needs Review."
 

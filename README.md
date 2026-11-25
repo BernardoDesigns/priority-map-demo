@@ -13,7 +13,7 @@ The sample dataset is synthetic, built for Atrium, a fictional company: the meet
 | **Position** | The ranking. Up = more impact, right = more effort. The top-left "sweet spot" (lightly tinted) is where the best trades live |
 | **Color** | The product surface the opportunity belongs to |
 | **Size** | How many unique accounts are asking for it |
-| **Amber flag** | A PM override: a person moved this ahead of what the map alone would pick |
+| **Green banner** | The recommended priority: the best impact for the effort. There's no override in the tool |
 
 Dots carry no numbers, because position already does the ranking. Names show on hover and in the card.
 
@@ -54,11 +54,10 @@ For Atrium, the pillars are:
 
 ### The recommendation
 
-1. Items a PM has flagged urgent come first.
-2. Within a group, the best impact-to-effort ratio wins.
-3. Nothing else breaks a tie.
+1. The best impact for the effort wins: the highest impact-to-effort ratio on the map.
+2. An exact tie goes to the higher impact, then to more accounts asking.
 
-When an override beats the map's own pick, the banner says so, names the map's pick (with a link), and gives the PM's reason. The card carries a "PM override" tag and a "Why the PM moved this up" note. The tool doesn't replace judgment. It makes judgment visible.
+There's no override in the tool. Disagreement between functions belongs in the horse-trading room. The tool doesn't replace judgment. It gives the room one map to argue from.
 
 ### Feedback that isn't on the map yet
 
