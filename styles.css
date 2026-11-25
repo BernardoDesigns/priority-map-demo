@@ -195,9 +195,7 @@ body {
   height: 360px;
   border-left: 1px solid var(--border-md);
   border-bottom: 1px solid var(--border-md);
-  /* Value gradient: strongest in the sweet spot (high impact, low effort),
-     so the eye reads position as priority without a ranking number. */
-  background: radial-gradient(ellipse 75% 85% at 0% 0%, rgba(29,158,117,0.16), rgba(29,158,117,0.05) 55%, transparent 80%);
+  /* No quadrant tint: the four quadrants read equal, and the color is the clusters' */
 }
 
 .ql-v {
