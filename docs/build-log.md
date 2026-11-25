@@ -1,10 +1,12 @@
 # Build log
 
-Feeds the "built in X hours" slide, so keep it accurate.
+Feeds the "X hours of work across three parallel sessions, done in Y hours" slide, so keep it accurate.
 Tracking starts the moment Claude Code receives the starter prompt. Earlier work is not counted here.
 One row per session. Times in ET. Log Eames (Atelier) time separately from build time.
 
-| Date | Start | End | Hours | Tool | What got done |
-|---|---|---|---|---|---|
+| Date | Lane | Start | End | Hours | Tool | What got done |
+|---|---|---|---|---|---|---|
 
-**Running total:** 0 h Claude Code, 0 h Eames.
+Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
+
+**Hours of work (all lanes):** 0. **Hours on the clock (first start to last finish):** 0.

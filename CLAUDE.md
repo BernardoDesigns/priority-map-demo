@@ -10,6 +10,8 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 
 ## Rules
 
+- **This repo is the code lane.** Work runs in three parallel lanes (code, deck, words) with a foreman coordinating. Only the code lane edits `app.js`, `styles.css`, `data/` and `pipeline/`. End each task with a short STATUS block (done, commit, screenshot paths, hours, blockers) for the foreman.
+- **The hero diagram is a placeholder** Bernardo is revising. Don't polish or rebuild it.
 - **Do not start servers or tunnels yourself.** If a preview or public link is needed, say so and stop. Bernardo starts them from his own shell (`cc`, `devup`, `tunnel`).
 - **Cache busting:** JS and CSS bust on the `?v=` string in `index.html`, not on file contents. Bump the tag on the line for the file you edited.
 - **Deploy:** connected to Vercel via Git. `git push origin main` deploys. Never use `vercel deploy` or `vercel --prod` from the CLI. (Vercel project and domain get set up last.)
