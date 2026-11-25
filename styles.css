@@ -295,7 +295,11 @@ body {
   animation: dot-pulse 1.2s ease-in-out 2;
 }
 
+/* The recommendation's glow while nothing is selected */
+.dot-glow { box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface) 20%, transparent) }
+
 .dot-selected {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface) 25%, transparent);
   transform: translate(-50%, -50%) scale(1.3);
   z-index: 30 !important;
 }
@@ -581,11 +585,24 @@ body {
 }
 
 .alert-title {
+  font: inherit;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
   line-height: 1.4;
+  display: block;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
   margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.alert-title:focus-visible,
+.override-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .alert-desc {
@@ -1254,36 +1271,6 @@ html, body { overflow-x: clip }
 }
 .dot.tip-left::before { left: 50% }
 
-/* ── Banner: selected-cluster state ── */
-.alert-eyebrow-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.alert-back {
-  flex-shrink: 0;
-  font: inherit;
-  font-size: 12px;
-  color: var(--text2);
-  background: none;
-  border: none;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.alert-back:hover { color: var(--text) }
-
-.alert-banner { transition: border-color .2s }
-
-.override-pill-quiet {
-  color: var(--text2);
-  border-color: var(--border-md);
-}
-
-@media (prefers-color-scheme: light) {
-  .override-pill-quiet { color: var(--text2); border-color: var(--border-md) }
-}
+/* ── Banner: dimmed while another cluster is selected ── */
+.alert-banner { transition: opacity .3s }
+.alert-banner.alert-dim { opacity: .45 }

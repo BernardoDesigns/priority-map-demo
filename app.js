@@ -44,6 +44,7 @@ let TRIAGE = { needs: [], themes: [], other: [] };
 let triageSection = 'needs';
 let COMPANY = null; // Atrium's profile: mission, customer, pillars, weights
 let FEEDBACK = {}; // notion_id -> [record], every record in the dataset
+let selected = null; // the cluster whose card is open, or null
 let renderBaseBody = null; // renderer for the active panel mode's native body
 
 /* ── Score-to-label helpers (effort/impact scores run 0.0–10.0) ── */
@@ -356,52 +357,38 @@ function closePanel() {
   document.getElementById('panel-overlay').classList.remove('open');
   document.body.classList.remove('panel-open');
   respaceAfterSlide();
-  document.querySelectorAll('.dot-selected').forEach(d => {
-    d.classList.remove('dot-selected');
-    d.style.boxShadow = '';
-  });
   // Reset the active category filter — closing the panel returns the map to default state
   if (active) {
     active = null;
     updateFilterButtonStyles();
     sync();
   }
-  // Restore the recommended-priority glow now that nothing else is active
-  const recommended = D.find(i => i._recommended);
-  if (recommended) {
-    const recDot = document.getElementById('d' + recommended.id);
-    const c = SURF[recommended.s]?.c || '#888';
-    if (recDot) recDot.style.boxShadow = '0 0 0 6px ' + c + '33';
-  }
   panelMode = null;
   renderBaseBody = null;
-  renderBanner(D.find(i => i._recommended));
+  selected = null;
+  paintSelection();
+}
+
+// The ring on the selected dot, the resting glow on the recommendation, and
+// whether the banner is dimmed. All three follow `selected`.
+function paintSelection() {
+  const resting = !selected && (!panelMode || panelMode === 'search');
+  D.forEach(item => {
+    const d = document.getElementById('d' + item.id);
+    if (!d) return;
+    d.classList.toggle('dot-selected', item === selected);
+    d.classList.toggle('dot-glow', resting && !!item._recommended);
+  });
+  document.getElementById('alert-banner')
+    ?.classList.toggle('alert-dim', !!selected && !selected._recommended);
 }
 
 /* ── Category detail panel (dot click) ── */
 
 function openCategoryPanel(selectedItem) {
   panelMode = 'category';
-  renderBanner(selectedItem);
-  const category = selectedItem.s;
-  const c = SURF[category]?.c || '#888';
-
-  // Mark the selected dot on the scatter plot
-  document.querySelectorAll('.dot-selected').forEach(d => {
-    d.classList.remove('dot-selected');
-    d.style.boxShadow = '';
-  });
-  // Clear the recommended-priority glow — only one item can be active at a time
-  const recommended = D.find(i => i._recommended);
-  if (recommended && recommended.id !== selectedItem.id) {
-    const recDot = document.getElementById('d' + recommended.id);
-    if (recDot) recDot.style.boxShadow = '';
-  }
-  const dot = document.getElementById('d' + selectedItem.id);
-  if (dot) {
-    dot.classList.add('dot-selected');
-    dot.style.boxShadow = '0 0 0 6px ' + c + '40';
-  }
+  selected = selectedItem;
+  paintSelection();
 
   renderBaseBody = () => renderCategoryBody(selectedItem);
   resetSearchInput();
@@ -410,19 +397,10 @@ function openCategoryPanel(selectedItem) {
   openPanel();
 }
 
-// For views that aren't about one cluster: drop the selected-dot treatment and
-// the recommended glow, and put the recommendation back in the banner.
+// For views that aren't about one cluster
 function clearSelection() {
-  document.querySelectorAll('.dot-selected').forEach(d => {
-    d.classList.remove('dot-selected');
-    d.style.boxShadow = '';
-  });
-  const recommended = D.find(i => i._recommended);
-  if (recommended) {
-    const recDot = document.getElementById('d' + recommended.id);
-    if (recDot) recDot.style.boxShadow = '';
-  }
-  renderBanner(recommended);
+  selected = null;
+  paintSelection();
 }
 
 function openCategoryListPanel(category) {
@@ -1061,7 +1039,7 @@ function recount(item) {
   item.sig = buildSignal(FEEDBACK, item.nids);
   repositionDots();
   sync();
-  if (bannerItem === item) renderBanner(item);
+  if (item._recommended) renderBanner();
 }
 
 function refreshMap() {
@@ -1266,9 +1244,9 @@ function renderDots() {
         + '%;background:transparent;border:2px dashed ' + c
         + ';color:' + c;
     } else {
-      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c
-        + (item._recommended ? ';box-shadow:0 0 0 6px ' + c + '33' : '');
+      d.style.cssText = 'left:' + pos.x + '%;top:' + pos.y + '%;background:' + c;
     }
+    d.style.setProperty('--surface', c);
     paintDot(d, item);
     if (item.urgent) {
       const flag = document.createElement('span');
@@ -1284,6 +1262,7 @@ function renderDots() {
     };
     scatter.appendChild(d);
   });
+  paintSelection();
 }
 
 function buildUI() {
@@ -1420,7 +1399,20 @@ async function init() {
     });
   }
 
+  // Empty space on the chart closes the open card. Dimmed dots let clicks
+  // through, so a click that lands on one selects it instead.
+  document.getElementById('scatter').addEventListener('click', e => {
+    if (!selected || e.target.closest('.dot')) return;
+    const hit = D.find(item => {
+      const r = document.getElementById('d' + item.id)?.getBoundingClientRect();
+      return r && Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2;
+    });
+    if (hit) selectCluster(hit);
+    else closePanel();
+  });
+
   buildUI();
+  renderBanner();
 
   // First load: show the recommendation without a single click. Its surface
   // pill is filled, the other surfaces dim, and on desktop the card is open.
@@ -1437,12 +1429,11 @@ function focusRecommended({ openPanelOnMobile }) {
     active = top.s;
     updateFilterButtonStyles();
     sync();
-    renderBanner(top);
   }
 }
 
-// One way in for "look at this cluster": fill its surface pill, dim the rest,
-// open its card, and put it in the banner.
+// One way in for "look at this cluster": fill its surface pill, dim the rest
+// and open its card.
 function selectCluster(item) {
   active = item.s;
   updateFilterButtonStyles();
@@ -1451,63 +1442,44 @@ function selectCluster(item) {
 }
 
 /* ── Banner ──
- * Shows the recommended priority by default, and whatever cluster is
- * selected while one is. Closing the panel brings the recommendation back.
+ * Always the recommended priority. It dims while another cluster is selected,
+ * and clicking it brings the recommendation back.
  */
 let MAP_PICK = null;
-let bannerItem = null;
 
-function renderBanner(item) {
+function renderBanner() {
   const el = document.getElementById('alert-banner');
-  if (!el || !item) return;
-  bannerItem = item;
   const rec = D.find(i => i._recommended);
-  const isRec = item === rec;
-  const c = SURF[item.s]?.c || '#D85A30';
-  const n = item.accounts || 0;
+  if (!el || !rec) return;
+  const c = SURF[rec.s]?.c || '#D85A30';
 
-  let note = '';
-  if (isRec && item.urgent && MAP_PICK && MAP_PICK !== item) {
-    note = `<div class="alert-override">
-      <span class="override-pill">${item.urgentBy} override</span>
-      <span>The map's own pick is <a href="#" class="override-link" data-go="map">${MAP_PICK.title}</a>, the best impact for the effort. ${item.urgentReason}</span>
-    </div>`;
-  } else if (!isRec && item.urgent) {
-    note = `<div class="alert-override">
-      <span class="override-pill">${item.urgentBy} override</span>
-      <span>${item.urgentReason}</span>
-    </div>`;
-  } else if (!isRec && item === MAP_PICK && rec) {
-    note = `<div class="alert-override alert-note">
-      <span class="override-pill override-pill-quiet">Map's pick</span>
-      <span>The best impact for the effort on the map. A PM override puts <a href="#" class="override-link" data-go="rec">${rec.title}</a> ahead of it.</span>
-    </div>`;
-  }
+  // When a person moved it up, name what the map alone would have picked
+  const note = rec.urgent && MAP_PICK && MAP_PICK !== rec
+    ? `<div class="alert-override">
+      <span class="override-pill">${rec.urgentBy} override</span>
+      <span>The map's own pick is <a href="#" class="override-link" data-go="map">${MAP_PICK.title}</a>, the best impact for the effort. ${rec.urgentReason}</span>
+    </div>`
+    : '';
 
   el.innerHTML = `<div class="alert-icon" style="background:${c};box-shadow:${c}33 0 0 0 5px" aria-hidden="true"></div>
     <div class="alert-body">
-      <div class="alert-eyebrow-row">
-        <div class="alert-eyebrow">${isRec ? 'Recommended priority' : 'Selected cluster'}${n ? ' · ' + n + ' account' + (n !== 1 ? 's' : '') + ' asking' : ''}</div>
-        ${isRec ? '' : '<button type="button" class="alert-back" data-go="rec">Back to the recommendation</button>'}
-      </div>
-      <div class="alert-title">${item.title}</div>
-      <div class="alert-desc">${item.trust || item.sig}</div>
+      <div class="alert-eyebrow">Recommended priority${rec.accounts ? ' · ' + accountsAsking(rec.accounts) : ''}</div>
+      <button type="button" class="alert-title">${rec.title}</button>
+      <div class="alert-desc">${rec.trust || rec.sig}</div>
       ${note}
     </div>`;
   el.style.display = '';
   el.style.cursor = 'pointer';
-  el.style.borderColor = isRec ? '' : c;
-  el.classList.toggle('alert-selected', !isRec);
+  el.onclick = () => focusRecommended({ openPanelOnMobile: true });
 
-  el.querySelectorAll('[data-go]').forEach(b => {
-    b.onclick = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (b.dataset.go === 'map') selectCluster(MAP_PICK);
-      else focusRecommended({ openPanelOnMobile: true });
-    };
-  });
-  el.onclick = () => (bannerItem === rec ? focusRecommended({ openPanelOnMobile: true }) : selectCluster(bannerItem));
+  // Already on the map's pick: let the click through, back to the recommendation
+  const mapLink = el.querySelector('[data-go="map"]');
+  if (mapLink) mapLink.onclick = e => {
+    e.preventDefault();
+    if (selected === MAP_PICK) return;
+    e.stopPropagation();
+    selectCluster(MAP_PICK);
+  };
 }
 
 init();
