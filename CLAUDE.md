@@ -38,7 +38,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - Filled surface pills keep white text with a subtle text shadow. Surface colors don't change.
 - Score bars never take a surface color. Every fill shows one cool-to-hot gradient (`--score-cool`, `--score-warm`, `--score-hot`) mapped across the full track, so only a long bar reaches the hot end.
 - Cluster card header is the title plus only the status tags that apply: recommended priority, PM Priority, "estimated, needs review." None apply, the title stands alone. No accounts, tier, effort, impact or quadrant tags.
-- Cluster card body leads with "Potential impact: X out of 10" (one decimal, after the PM's reason when there is one), a quiet "55% mission fit, 45% demand," the summary, then the five score bars. The score appears once. A single promoted request has no bars, so it skips the split line.
+- Cluster card body leads with "Potential impact: X out of 10" (one decimal, after the PM's reason when there is one), one paragraph, then the five score bars. The paragraph is the summary with the mission fit reason as its last sentence (`joinSentences()`); the Mission fit bar carries only its label and value. Triage theme cards read the same way. The score appears once, and the 55 / 45 split isn't on the card (it lives in the mission panel). A single promoted request has no bars.
 - Customer Signals is an accordion, closed by default, with the request count in its header. AI-matched records live inside it with their marker, confidence and reason. Triage theme cards show the same signals open, since they're the evidence for promoting.
 - No source chips on cards. Effort isn't shown on cards: it comes from the engineering estimate, positions the dots and feeds the recommendation.
 - Triage cards show each tag once (`buildTags()`).
@@ -77,7 +77,7 @@ The triage queue and score bars extend v1 pieces. One card builder, one promote 
 | "Triage (n)" | `updateUnprioritizedCount()` | n = `counts.needs_human` minus accepted/kept |
 | Promote theme / record | `promoteToPriority()` + `inferScores()` + `removeFromPriority()` | Promote a whole emerging theme (its `notion_ids`) |
 | Accept into cluster | `buildSignal()`, `countAccounts()`, `repositionDots()` | One small join function: add the record to the cluster, recount, re-space, re-render the card |
-| Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first, with its `reason`), "AI-matched" from `ai_matches` inside Customer Signals |
+| Score bars + AI-matched | `buildItemCard()`, `.tag`, `.detail-label` | Five bars from `impact_bars` (label, value, fraction; Mission fit first; its `reason` closes the summary), "AI-matched" from `ai_matches` inside Customer Signals |
 | Mission link | Footer note | "the company's mission" in the footer note opens the mission, customer and three pillars from `company.json` |
 
 Data is already shaped for this (`pipeline/recluster.py`): every triage record carries `subject, account, account_type, surfaces, priority, request_date`; suggestions carry `title, surface, confidence, confidence_word`; clusters and emerging themes carry `mission_fit` (fit, pillar, reason) and `impact_bars` (Mission fit plus four demand bars); clusters carry enriched `ai_matches` (and `sources`, which the card no longer shows). Don't edit the pipeline during UI work.

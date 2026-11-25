@@ -454,7 +454,6 @@ function buildScoreHTML(item) {
     return `<div class="score-row">
       <div class="score-head"><span>${b.label}</span><span class="detail-strong">${value}</span></div>
       <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
-      ${b.reason ? '<div class="detail-text">' + b.reason + '</div>' : ''}
     </div>`;
   }).join('');
   const joined = item.joined.length
@@ -465,14 +464,29 @@ function buildScoreHTML(item) {
   return `<div class="score-rows">${rows}${joined}</div>`;
 }
 
-// The score, how it's weighted, the summary, then the bars behind it. A single
-// promoted request has no bars or weighting yet, just the surface average.
+// Two sentences as one piece: one space, one period between them.
+function joinSentences(...parts) {
+  return parts.map(p => (p || '').trim()).filter(Boolean)
+    .map(p => p.replace(/[.\s]+$/, '') + (/[!?]["'”’)]*$|\.["'”’)]+$/.test(p) ? '' : '.'))
+    .join(' ');
+}
+
+// The mission fit reason closes the summary; its bar only carries the value.
+function fitReason(bars) {
+  return bars?.find(b => b.key === 'mission_fit')?.reason || '';
+}
+
+function themeSummary(theme) {
+  return countCopy(theme.accounts.length, { many: 'accounts are asking for this and no cluster covered it.', one: 'One account is asking for this and no cluster covered it.', zero: 'No cluster covered this yet.' });
+}
+
+// The score, one paragraph, then the bars behind it. A single promoted request
+// has no bars yet, just the surface average.
 function buildImpactHTML(item) {
-  const w = item.bars.length && COMPANY?.weighting;
+  const summary = joinSentences(item.trust, fitReason(item.bars));
   return `<div>
     <div class="impact-heading">Potential impact: ${item.impactScore.toFixed(1)} out of 10</div>
-    ${w ? `<div class="impact-split">${Math.round(w.mission_fit * 100)}% mission fit, ${Math.round(w.demand * 100)}% demand</div>` : ''}
-    ${item.trust ? `<div class="detail-text">${item.trust}</div>` : ''}
+    ${summary ? `<div class="detail-text">${summary}</div>` : ''}
     ${buildScoreHTML(item)}
   </div>`;
 }
@@ -822,7 +836,8 @@ function buildUnprioritizedCardHTML(r, section) {
   const blocks = [];
   if (isTheme) {
     const fit = r.impact_bars?.[0];
-    if (fit) blocks.push(['Mission fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span><br>' + fit.reason]);
+    blocks.push(['', joinSentences(themeSummary(r), fitReason(r.impact_bars))]);
+    if (fit) blocks.push(['Mission fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>']);
     blocks.push(['Customer Signals · ' + r.notion_ids.length, buildSignal(FEEDBACK, r.notion_ids)]);
   } else {
     if (section === 'needs' && r.reason) blocks.push([REASON_LABEL[r.why] || 'Reason', r.reason]);
@@ -857,7 +872,7 @@ function buildUnprioritizedCardHTML(r, section) {
     </div>
   </div>
   <div class="card-body">
-    ${blocks.map(([label, text]) => `<div><div class="detail-label">${label}</div><div class="detail-text">${text}</div></div>`).join('')}
+    ${blocks.map(([label, text]) => `<div>${label ? `<div class="detail-label">${label}</div>` : ''}<div class="detail-text">${text}</div></div>`).join('')}
   </div>
   <div class="promote-row${section === 'needs' ? ' promote-row-stack' : ''}">${actions}</div>`;
 }
@@ -936,7 +951,7 @@ function promoteToPriority(source, category) {
     title: toTitleCase(source.title || source.subject || 'Untitled'),
     sig: buildSignal(FEEDBACK, nids),
     trust: source.records
-      ? countCopy(source.accounts.length, { many: 'accounts are asking for this and no cluster covered it.', one: 'One account is asking for this and no cluster covered it.', zero: 'No cluster covered this yet.' })
+      ? themeSummary(source)
       : polishGrammar(source.request_benefit || ''),
     urgent: false,
     accounts: countAccounts(FEEDBACK, nids),

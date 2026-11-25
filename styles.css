@@ -827,13 +827,6 @@ body {
 
 .impact-heading + .detail-text { margin-top: 4px }
 
-.impact-split {
-  font-size: 12px;
-  color: var(--text3);
-  line-height: 1.5;
-  margin-bottom: 8px;
-}
-
 .score-rows { display: grid; gap: 10px; margin-top: 14px }
 
 .score-head {
