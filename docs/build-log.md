@@ -30,7 +30,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 13:06 | 13:12 | 0.1 | Claude Code | Round 5 follow-up: whole map lit on first load and after any close, nothing filtered; checks updated and pass; README and CLAUDE.md |
 | 2026-11-25 | Code | 13:16 | 13:27 | 0.18 | Claude Code | Triage rework: Emerging Themes, Needs a Human, Decided by AI; grouped by request; single requests held in search |
 | 2026-11-25 | Code | 13:47 | 13:59 | 0.2 | Claude Code | Triage round: Omitted by AI replaces Needs a Human, pill counts open themes, promoted themes are normal clusters, section pills always filled when active |
+| 2026-11-25 | Code | 17:29 | 17:37 | 0.13 | Claude Code | Mission panel: search bar removed in that state only |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 1.99 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 17.4
+**Hours of work (all lanes):** 2.12 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 21.0

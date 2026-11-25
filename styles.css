@@ -776,6 +776,7 @@ body {
   padding: 14px 24px;
   border-bottom: 1px solid var(--border);
 }
+.panel-mission .panel-search { display: none; }
 
 .panel-search .search-field-wrap {
   margin-bottom: 0;

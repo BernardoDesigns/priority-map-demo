@@ -323,7 +323,10 @@ function panelTop(behavior) {
 }
 
 function openPanel() {
-  document.getElementById('side-panel').classList.add('open');
+  const panel = document.getElementById('side-panel');
+  panel.classList.add('open');
+  // The mission is reading, not finding: no search there
+  panel.classList.toggle('panel-mission', panelMode === 'mission');
   document.getElementById('panel-overlay').classList.add('open');
   document.body.classList.add('panel-open');
   respaceAfterSlide();
