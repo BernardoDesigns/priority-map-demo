@@ -1,0 +1,108 @@
+# Product Development Priority Map
+
+A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into opportunities, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Every score shows where it came from, and every human override is visible.
+
+The sample dataset is synthetic, built for Atrium, a fictional meeting-notes company with five product surfaces: Capture, Recall, Brief, Connect and Admin.
+
+---
+
+## Reading the map
+
+| Signal | Meaning |
+|---|---|
+| **Position** | The ranking. Up = more impact, right = more effort. The top-left "sweet spot" (lightly tinted) is where the best trades live |
+| **Color** | The product surface the opportunity belongs to |
+| **Size** | How many unique accounts are asking for it |
+| **Amber flag** | A PM override: a person moved this ahead of what the map alone would pick |
+
+Dots carry no numbers, because position already does the ranking. Names show on hover and in the card.
+
+**On first load** the recommended priority is already in focus: its surface pill is filled, the other surfaces dim, and its card opens in the side panel. No clicks needed to see what the tool recommends and why.
+
+**The banner follows selection.** It shows the recommended priority by default. Selecting any cluster swaps the banner to that cluster, with a link back to the recommendation.
+
+---
+
+## How it works
+
+Feedback flows through six steps. Each one drives a specific part of the interface.
+
+| Step | What happens | What it drives on screen |
+|---|---|---|
+| **1. Ingest** | Feedback records arrive tagged by surface, with account, priority, date, description and benefit | Surface filter pills |
+| **2. Embed** | Each request (subject, description, benefit) is turned into a vector with a small local model (MiniLM), so requests that mean the same thing sit close together even when worded differently | (behind the scenes) |
+| **3. Match + confidence** | Each unclustered request is scored against every cluster in its surface. Confidence is relative: 1.0 means it fits as well as a typical item already in that cluster | The triage queue |
+| **4. Review** | Every match the model proposes gets a second read: same request, different request, or unsure. A confident score alone never puts anything on the map | Which records join a cluster, and the "AI-matched" marker |
+| **5. Score** | Impact = unique accounts × prospect weight × severity × recency, scaled 0 to 10. Effort comes from the engineering estimate | Dot position and size |
+| **6. Summarize** | Each cluster gets a short "why this matters" written from its own records. Every count it states is checked against the data | Cluster cards and the banner |
+
+### Confidence lines
+
+- **0.75 and up:** the model is confident. Still not enough on its own. In the sample data the model proposed 28 confident matches, and review judged 6 of them to be the same request. The rest shared vocabulary, not intent.
+- **0.45 to 0.75:** the model is guessing.
+- **Below 0.45:** no real opinion. These are checked for emerging themes instead.
+
+### The recommendation
+
+1. Items a PM has flagged urgent come first.
+2. Within a group, the best impact-to-effort ratio wins.
+3. Nothing else breaks a tie.
+
+When an override beats the map's own pick, the banner says so, names the map's pick (with a link), and gives the PM's reason. The card carries a "PM override" tag and a "Why the PM moved this up" note. The tool doesn't replace judgment. It makes judgment visible.
+
+### Feedback that isn't on the map yet
+
+Lives in `data/triage.json`, sorted by what it needs:
+
+| Group | What's in it |
+|---|---|
+| **Needs a human** | The reviewer was unsure, or the model and the reviewer disagree on a confident match |
+| **Emerging themes** | Three or more accounts asking for the same thing that no cluster covers yet |
+| **Other** | One-offs |
+
+Any record can be promoted by hand. It lands dashed and tagged "estimated, needs review", with placeholder scores (the average for its surface) until someone confirms real numbers.
+
+---
+
+## Project structure
+
+```
+index.html, styles.css, app.js   The app. Plain HTML, CSS and JS, no build step
+data/
+  feedback_records.json          Raw feedback (sample data)
+  priority_clusters.json         Clusters with scores, inputs, matches, overrides (generated)
+  triage.json                    Feedback not yet on the map, grouped (generated)
+pipeline/
+  recluster.py                   Steps 2 to 6
+  seed_clusters.json             Starting clusters: titles, surface, effort, overrides
+  review_decisions.json          Output of the review step
+  summaries.json                 Output of the summary step
+  prompts/                       The review and summary prompts
+  out/report.md                  What changed on the last run
+tools/                           Headless layout checks (no dev server needed)
+docs/                            Specs and the build log
+```
+
+## Regenerating the data
+
+```
+pip install fastembed scikit-learn numpy
+python3 pipeline/recluster.py
+```
+
+Don't hand-edit `data/priority_clusters.json` or `data/triage.json`. Change the inputs in `pipeline/` and rerun. The run fails if a summary states a count the data doesn't support.
+
+## Checks
+
+```
+pip install playwright && python3 -m playwright install chromium
+python3 -I tools/check_layout.py . /tmp/shots
+python3 -I tools/check_states.py . /tmp/shots
+python3 -I tools/check_width.py .
+```
+
+They load the site straight from disk and verify that dots never overlap, that no dot state (hovered, selected, its ring or its label) crosses the chart border at any width, that the banner follows selection, and that phones don't scroll sideways. See `tools/README.md` for the pass bar.
+
+## Deploying
+
+Connected to Vercel through Git: pushing to `main` deploys. `tools/`, `pipeline/`, `docs/` and `CLAUDE.md` are excluded from the deployed site (`.vercelignore`).
