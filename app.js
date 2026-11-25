@@ -12,7 +12,6 @@ const PALETTE = [
   '#B08D57', '#C75DAB', '#5DA6C7', '#8B6FC0',
 ];
 
-const TIER = { 1: 'quick win', 2: 'trust builder', 3: 'strategic' };
 // order keyed on the surface values used in data/priority_clusters.json
 const CATEGORY_ORDER = ['Capture', 'Recall', 'Brief', 'Connect', 'Admin'];
 const CATEGORY_MERGE = {};
@@ -46,30 +45,6 @@ let COMPANY = null; // Atrium's profile: mission, customer, pillars, weights
 let FEEDBACK = {}; // notion_id -> [record], every record in the dataset
 let selected = null; // the cluster whose card is open, or null
 let renderBaseBody = null; // renderer for the active panel mode's native body
-
-/* ── Score-to-label helpers (effort/impact scores run 0.0–10.0) ── */
-
-function effortLabel(score) {
-  if (score <= 1) return '~1-2 hrs';
-  if (score <= 2.5) return '~3 hrs – 3 days';
-  if (score <= 5) return '~1-2 wks';
-  if (score <= 7.5) return '~1 mo';
-  return '~2+ mos';
-}
-
-function impactLabel(score) {
-  if (score >= 8) return 'Very high';
-  if (score >= 6) return 'High';
-  if (score >= 4) return 'Med';
-  if (score >= 2) return 'Low-med';
-  return 'Low';
-}
-
-function tierFromScores(effort, impact) {
-  if (effort <= 3 && impact >= 5) return 1;
-  if (effort <= 6) return 2;
-  return 3;
-}
 
 function categoryColor(name) {
   if (CATEGORY_COLORS[name]) return CATEGORY_COLORS[name];
@@ -116,13 +91,6 @@ function polishGrammar(text) {
     result = result.replace(pattern, replacement);
   });
   return result;
-}
-
-function quadrant(x, y) {
-  if (x < 50 && y < 50) return 'sweet spot';
-  if (x >= 50 && y < 50) return 'strategic bet';
-  if (x < 50 && y >= 50) return 'low priority';
-  return 'high effort, low return';
 }
 
 /* ── Data loading ──
@@ -296,11 +264,8 @@ function mapClusterToItem(row, feedbackMap) {
   return {
     id: row.display_order,
     s: row.surface,
-    t: row.tier || tierFromScores(effort, impact),
     x, y,
     title: toTitleCase(relabelCategoriesInText(row.display_title || '')),
-    effort: row.effort_label || effortLabel(effort),
-    impact: row.impact_label || impactLabel(impact),
     sig: relabelCategoriesInText(buildSignal(feedbackMap, row.notion_ids)),
     trust: relabelCategoriesInText(polishGrammar(row.rationale || '')),
     urgent: row.is_urgent || false,
@@ -313,7 +278,6 @@ function mapClusterToItem(row, feedbackMap) {
     fit: row.mission_fit || null,
     bars: row.impact_bars || [],
     parts: row.impact_parts || null,
-    sources: row.sources || null,
     aiMatches: row.ai_matches || [],
   };
 }
@@ -479,8 +443,6 @@ function accountSplit(nids) {
 // the rest is the pipeline's and waits for the next run.
 function buildScoreHTML(item) {
   if (!item.bars.length) return '';
-  const w = COMPANY?.weighting;
-  const split = w ? ' · ' + Math.round(w.mission_fit * 100) + '% mission fit, ' + Math.round(w.demand * 100) + '% demand' : '';
   const rows = item.bars.map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
@@ -500,20 +462,36 @@ function buildScoreHTML(item) {
         many: 'requests accepted this session. Impact and the summary update on the next pipeline run.',
         one: 'One request accepted this session. Impact and the summary update on the next pipeline run.', zero: '' }) + '</div>'
     : '';
-  return `<div><div class="detail-label">Impact ${item.impactScore.toFixed(1)}${split}</div><div class="score-rows">${rows}${joined}</div></div>`;
+  return `<div class="score-rows">${rows}${joined}</div>`;
 }
 
-// Who each part of the card comes from, one chip per owner.
-const SOURCE_OWNERS = ['leadership', 'customer team', 'AI', 'eng', 'PM'];
-const SOURCE_PARTS = { mission: 'mission', feedback: 'feedback', cluster: 'grouping', summary: 'summary', mission_fit: 'fit', effort: 'effort', override: 'Priority' };
-function buildSourcesHTML(item) {
-  if (!item.sources) return '';
-  const chips = SOURCE_OWNERS.map(owner => {
-    const parts = Object.keys(SOURCE_PARTS)
-      .filter(k => (item.sources[k] || '').startsWith(owner)).map(k => SOURCE_PARTS[k]);
-    return parts.length ? `<span class="tag"><span class="detail-strong">${owner}</span> ${parts.join(', ')}</span>` : '';
-  }).join('');
-  return `<div><div class="detail-label">Sources</div><div class="tags">${chips}</div></div>`;
+// The score, how it's weighted, the summary, then the bars behind it. A single
+// promoted request has no bars or weighting yet, just the surface average.
+function buildImpactHTML(item) {
+  const w = item.bars.length && COMPANY?.weighting;
+  return `<div>
+    <div class="impact-heading">Potential impact: ${item.impactScore.toFixed(1)} out of 10</div>
+    ${w ? `<div class="impact-split">${Math.round(w.mission_fit * 100)}% mission fit, ${Math.round(w.demand * 100)}% demand</div>` : ''}
+    ${item.trust ? `<div class="detail-text">${item.trust}</div>` : ''}
+    ${buildScoreHTML(item)}
+  </div>`;
+}
+
+// Closed by default. The signals, then the requests the model matched.
+function buildSignalsHTML(item) {
+  const id = 'signals-' + item.id;
+  return `<div class="signals">
+    <button type="button" class="signals-toggle" aria-expanded="false" aria-controls="${id}">
+      <span>Customer Signals · ${item.nids.length}</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="signals-body" id="${id}"><div class="signals-inner">
+      <div class="detail-text">${item.sig}</div>
+      ${buildAIMatchesHTML(item)}
+    </div></div>
+  </div>`;
 }
 
 // Requests the model matched and the reviewer confirmed. The same request from
@@ -554,36 +532,30 @@ function buildItemCard(item, c) {
   const manualTag = item.manual ? '<span class="tag tag-manual">estimated, needs review</span>' : '';
   const recTag = item._recommended ? '<span class="tag tag-recommended">recommended priority</span>' : '';
   const overrideTag = item.urgent ? '<span class="tag tag-override">' + priorityLabel(item) + '</span>' : '';
+  const statusTags = recTag + overrideTag + manualTag;
   const overrideBlock = item.urgent && item.urgentReason
     ? '<div class="override-block"><div class="detail-label">Why the ' + item.urgentBy + ' moved this up</div><div class="detail-text">' + item.urgentReason + '</div></div>'
     : '';
   const removeBtn = item.manual
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
-  el.innerHTML = `<div class="card-top">
+  el.innerHTML = `<div class="card-top${statusTags ? '' : ' card-top-plain'}">
     <div class="item-num" style="${item.manual
       ? 'background:transparent;border:2px dashed ' + c + ';color:' + c
       : 'background:' + c}" aria-hidden="true"></div>
     <div style="flex:1;min-width:0">
       <div class="item-title">${item.title}</div>
-      <div class="tags">
-        ${recTag}
-        ${overrideTag}
-        ${manualTag}
-        ${buildTags([item.accounts && accountsAsking(item.accounts), TIER[item.t] || '—',
-          'effort: ' + item.effort, 'impact: ' + item.impact, quadrant(item.x, item.y)])}
-      </div>
+      ${statusTags ? '<div class="tags">' + statusTags + '</div>' : ''}
     </div>
     ${removeBtn}
   </div>
   <div class="card-body">
     ${overrideBlock}
-    <div><div class="detail-label">Why this matters</div><div class="detail-text">${item.trust}</div></div>
-    ${buildScoreHTML(item)}
-    <div><div class="detail-label">Customer signal</div><div class="detail-text">${item.sig}</div></div>
-    ${buildAIMatchesHTML(item)}
-    ${buildSourcesHTML(item)}
+    ${buildImpactHTML(item)}
+    ${buildSignalsHTML(item)}
   </div>`;
+  const signals = el.querySelector('.signals-toggle');
+  signals.onclick = () => signals.setAttribute('aria-expanded', String(signals.getAttribute('aria-expanded') !== 'true'));
   const rmBtn = el.querySelector('[data-action="remove"]');
   if (rmBtn) rmBtn.onclick = () => {
     removeFromPriority(item);
@@ -639,14 +611,18 @@ function renderUnprioritizedBody() {
   if (!list.length) listEl.innerHTML = '<div class="search-empty">' + section.copy.zero + '</div>';
 }
 
-// Re-render whatever the panel is showing after a decision, keep the scroll,
-// and hand focus to the control that takes it back (or to the card's first one).
+// Re-render whatever the panel is showing after a decision, keep the scroll and
+// any open signals, and hand focus to the control that takes it back (or to the card's first one).
 function refreshPanel(key) {
   const bodyEl = document.getElementById('panel-body');
   const top = bodyEl.scrollTop;
+  const open = [...bodyEl.querySelectorAll('.signals-toggle[aria-expanded="true"]')].map(b => b.getAttribute('aria-controls'));
   const q = document.getElementById('search-input')?.value || '';
   if (q.trim()) renderSearchResults(q);
   else if (renderBaseBody) renderBaseBody();
+  bodyEl.querySelectorAll('.signals-toggle').forEach(b => {
+    if (open.includes(b.getAttribute('aria-controls'))) b.setAttribute('aria-expanded', 'true');
+  });
   bodyEl.scrollTop = top;
   const card = [...bodyEl.querySelectorAll('.card')].find(c => c.dataset.key === key);
   card?.querySelector('button, select')?.focus({ preventScroll: true });
@@ -726,11 +702,8 @@ function searchableTextForItem(item) {
   return [
     item.title,
     item.s,
-    item.effort,
-    item.impact,
     item.sig,
     item.trust,
-    TIER[item.t] || '',
   ].filter(Boolean).join(' ').toLowerCase();
 }
 
@@ -850,7 +823,7 @@ function buildUnprioritizedCardHTML(r, section) {
   if (isTheme) {
     const fit = r.impact_bars?.[0];
     if (fit) blocks.push(['Mission fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span><br>' + fit.reason]);
-    blocks.push(['Customer signal', buildSignal(FEEDBACK, r.notion_ids)]);
+    blocks.push(['Customer Signals · ' + r.notion_ids.length, buildSignal(FEEDBACK, r.notion_ids)]);
   } else {
     if (section === 'needs' && r.reason) blocks.push([REASON_LABEL[r.why] || 'Reason', r.reason]);
     blocks.push(['Request', expandAcronyms(r.request_description || r.subject || '')]);
@@ -958,12 +931,9 @@ function promoteToPriority(source, category) {
   const newItem = {
     id: nextOrder,
     s: category,
-    t: tierFromScores(effort, impact),
     x: effort * 10,
     y: 100 - (impact * 10),
     title: toTitleCase(source.title || source.subject || 'Untitled'),
-    effort: effortLabel(effort),
-    impact: impactLabel(impact),
     sig: buildSignal(FEEDBACK, nids),
     trust: source.records
       ? countCopy(source.accounts.length, { many: 'accounts are asking for this and no cluster covered it.', one: 'One account is asking for this and no cluster covered it.', zero: 'No cluster covered this yet.' })
@@ -976,9 +946,6 @@ function promoteToPriority(source, category) {
     fit: source.mission_fit || null,
     bars: source.impact_bars || [],
     parts: source.impact_parts || null,
-    sources: source.records
-      ? { mission: 'leadership', feedback: 'customer team', cluster: 'AI', mission_fit: 'AI' }
-      : { feedback: 'customer team' },
     aiMatches: [],
     manual: true,
     _record: source,

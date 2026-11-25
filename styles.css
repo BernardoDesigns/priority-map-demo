@@ -389,6 +389,10 @@ body {
   margin-bottom: 7px;
 }
 
+/* No status tags: the title stands alone, level with its dot */
+.card-top-plain { align-items: center }
+.card-top-plain .item-title { margin-bottom: 0 }
+
 .tags {
   display: flex;
   gap: 6px;
@@ -534,6 +538,7 @@ body {
   max-width: 560px;
   margin: 0 auto 10px;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .footer-mark {
@@ -771,6 +776,7 @@ body {
 .panel-body {
   flex: 1;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 16px 24px 32px;
   -webkit-overflow-scrolling: touch;
 }
@@ -811,8 +817,22 @@ body {
   background: var(--border-md);
 }
 
-/* ── Score sources ── */
-.score-rows { display: grid; gap: 10px; margin-top: 8px }
+/* ── Impact and score bars ── */
+.impact-heading {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.impact-split {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.score-rows { display: grid; gap: 10px; margin-top: 14px }
 
 .score-head {
   display: flex;
@@ -839,6 +859,60 @@ body {
   height: 100%;
   background: linear-gradient(90deg, var(--score-cool), var(--score-warm) 50%, var(--score-hot));
   clip-path: inset(0 calc(100% - var(--filled)) 0 0 round 2px);
+}
+
+/* ── Customer Signals ── */
+.signals {
+  margin-bottom: -16px; /* the toggle's own padding is the card's bottom edge */
+  border-top: 1px solid var(--border);
+}
+
+.signals-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--text3);
+  cursor: pointer;
+}
+
+.signals-toggle:hover { color: var(--text) }
+
+.signals-toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.signals-toggle svg { transition: transform .3s ease }
+.signals-toggle[aria-expanded="true"] svg { transform: rotate(180deg) }
+
+.signals-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .3s ease, visibility .3s;
+}
+
+.signals-toggle[aria-expanded="true"] + .signals-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.signals-inner { min-height: 0; overflow: hidden }
+.signals-inner > :last-child { padding-bottom: 16px }
+.signals-inner > * + * { margin-top: 16px }
+
+@media (prefers-reduced-motion: reduce) {
+  .signals-toggle svg, .signals-body { transition: none }
 }
 
 .tag-ai { border-style: dashed; color: var(--text); flex-shrink: 0 }
