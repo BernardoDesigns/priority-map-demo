@@ -10,7 +10,7 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 
 ## Rules
 
-- **This repo is the code lane.** Work runs in three parallel lanes (code, deck, words). A foreman (a scheduled task, every 30 minutes) reads each lane's status and only pings Bernardo when he's truly needed. Only the code lane edits `app.js`, `styles.css`, `data/` and `pipeline/`.
+- **This repo is the code lane.** Work runs in three parallel lanes (code, deck, words). A foreman (a scheduled task, hourly at :23, 9 AM to 11 PM ET) reads each lane's status and only pings Bernardo when he's truly needed. Only the code lane edits `app.js`, `styles.css`, `data/` and `pipeline/`.
 - **Status is automatic:** after every commit, overwrite `docs/status.md` (updated time ET, now, done, next, screenshots ready for the deck with paths, waiting on Bernardo yes/no and what, blocked yes/no and why, hours this phase) and push it with the commit. The foreman reads it from GitHub. Nobody pastes status by hand.
 - **Screenshots for the deck** go in `docs/shots/` (committed), named for what they show, e.g. `triage-needs-human-1440.png`. List them in `docs/status.md`.
 - **The hero diagram is a placeholder** Bernardo is revising. Don't polish or rebuild it.
