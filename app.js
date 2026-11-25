@@ -386,7 +386,7 @@ function renderCategoryListBody(category) {
   const bodyEl = document.getElementById('panel-body');
 
   titleEl.textContent = 'Surface: ' + categoryLabel(category);
-  countEl.textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
+  countEl.textContent = items.length + ' Item' + (items.length !== 1 ? 's' : '');
   bodyEl.innerHTML = '';
 
   items.forEach(item => {
@@ -404,7 +404,7 @@ function renderCategoryBody(selectedItem) {
   const bodyEl = document.getElementById('panel-body');
 
   titleEl.textContent = 'Surface: ' + categoryLabel(category);
-  countEl.textContent = (siblings.length + 1) + ' item' + (siblings.length ? 's' : '');
+  countEl.textContent = (siblings.length + 1) + ' Item' + (siblings.length ? 's' : '');
   bodyEl.innerHTML = '';
 
   const selectedCard = buildItemCard(selectedItem, c);
