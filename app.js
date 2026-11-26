@@ -276,7 +276,6 @@ function mapClusterToItem(row, feedbackMap) {
     bars: row.impact_bars || [],
     parts: row.impact_parts || null,
     aiMatches: row.ai_matches || [],
-    effortModel: row.effort_model || null,
   };
 }
 
@@ -436,6 +435,13 @@ function renderCategoryBody(selectedItem) {
 
 /* ── Score sources ── */
 
+// One number format on screen: out of 10, one decimal, no "/10". Scores are
+// already out of 10; confidences arrive 0 to 1 (scale 1) and stay that way in
+// the data and every threshold. Every printed score or confidence comes here.
+function formatScore(value, scale = 10) {
+  return (value * 10 / scale).toFixed(1);
+}
+
 // Unique customers and prospects behind a set of records.
 function accountKinds(nids) {
   const recs = nids.flatMap(id => FEEDBACK[id] || []);
@@ -472,7 +478,7 @@ const METER_INFO = {
   prospect_weight: "How many of the accounts asking are prospects, not yet customers. More prospects raise demand by up to half, which moves the dot up a little.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
-  effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. The confidence says how solid that estimate is. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
+  effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
 };
 
 let infoSeq = 0;
@@ -492,11 +498,11 @@ function scoreRow(key, label, value, fraction) {
 }
 
 // Engineering's number, last because it isn't an impact input. Same rhythm as
-// the bars. Anything promoted has the surface average and no sign-off.
+// the bars. Just the score: its confidence is for the room, not the card.
+// Anything promoted shows the surface average.
 function effortRow(item) {
   const score = Math.round(item.x) / 10;
-  const word = item.effortModel?.confidence_word || 'Low';
-  return scoreRow('effort', 'Engineering Effort', score.toFixed(1) + ' · ' + toTitleCase(word) + ' Confidence', score / 10);
+  return scoreRow('effort', 'Engineering Effort', formatScore(score), score / 10);
 }
 
 // Five bars, mission fit first, then the effort meter. Only the accounts and
@@ -511,6 +517,8 @@ function buildScoreHTML(item) {
       ({ value, fraction } = dealsBar(item, b));
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
+    } else if ((b.key === 'severity' || b.key === 'recency') && item.parts) {
+      value = formatScore(item.parts[b.key], 1);
     }
     return scoreRow(b.key, b.label, value, fraction);
   }).join('');
@@ -539,7 +547,7 @@ function fitReason(bars) {
 function buildImpactHTML(item) {
   const summary = joinSentences(item.trust, fitReason(item.bars));
   return `<div>
-    <div class="impact-heading">Potential Impact: ${item.impactScore.toFixed(1)} out of 10</div>
+    <div class="impact-heading">Potential Impact: ${formatScore(item.impactScore)} out of 10</div>
     ${summary ? `<div class="detail-text">${summary}</div>` : ''}
     ${buildScoreHTML(item)}
   </div>`;
@@ -578,7 +586,7 @@ function buildAIMatchesHTML(item) {
   const sorted = [...groups.values()].sort((x, y) =>
     y.confidence - x.confidence || y.accounts.size - x.accounts.size || x.subject.localeCompare(y.subject));
   const rows = sorted.map(m => `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
-    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · ${m.confidence.toFixed(2)} · ${toTitleCase(m.confidence_word)}</span></div>
+    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · ${formatScore(m.confidence, 1)} · ${toTitleCase(m.confidence_word)}</span></div>
     <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
   </div>`).join('');
   const label = countCopy(item.aiMatches.length, { many: 'Requests Matched by AI, Confirmed in Review', one: 'One Request Matched by AI, Confirmed in Review', zero: '' });
@@ -852,7 +860,7 @@ function suggestedCluster(r) {
 }
 
 function confidenceText(x) {
-  return x.confidence.toFixed(2) + ' · ' + toTitleCase(x.confidence_word);
+  return formatScore(x.confidence, 1) + ' · ' + toTitleCase(x.confidence_word);
 }
 
 function buildUnprioritizedCardHTML(r) {
@@ -863,7 +871,7 @@ function buildUnprioritizedCardHTML(r) {
     ? '<ul class="account-list">' + r.accounts.map(x => '<li>' + x + '</li>').join('') + '</ul>' : 'No account named'];
 
   const tags = {
-    themes: () => [r.surface, accountsAsking(r.accounts.length), 'impact: ' + r.impact_score.toFixed(1)],
+    themes: () => [r.surface, accountsAsking(r.accounts.length), 'impact: ' + formatScore(r.impact_score)],
     omitted: () => [],
     singles: () => [accountName(r) || 'No account named', r.account_type, r.priority && r.priority + ' priority', ...(r.products || [])],
   }[section]();
@@ -910,7 +918,10 @@ function buildUnprioritizedCardHTML(r) {
 
 // "9.0 · A Record You Can Defend", or a plain statement when it serves no pillar.
 function fitValue(bar, fit) {
-  return toTitleCase(fit && fit.pillar === 'none' ? bar.value + ' · serves no pillar' : bar.value);
+  const [num, ...pillar] = bar.value.split(' · ');
+  const parts = [fit ? formatScore(fit.fit) : num, ...pillar];
+  if (fit && fit.pillar === 'none') parts.push('serves no pillar');
+  return toTitleCase(parts.join(' · '));
 }
 
 function buildDecisionHTML(r) {

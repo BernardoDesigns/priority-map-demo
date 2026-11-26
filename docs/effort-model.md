@@ -68,7 +68,7 @@ Adjusted engineer-weeks map to the score that positions the dot. Each step up is
 
 ## Confidence
 
-Every effort score carries a confidence from 0 to 1. It uses the same lines as the model's match confidence: **0.75 and up is High, 0.45 to 0.75 is Medium, below 0.45 is Low.**
+Every effort score carries a confidence from 0 to 1. It uses the same lines as the model's match confidence: **0.75 and up is High, 0.45 to 0.75 is Medium, below 0.45 is Low.** Those lines live in the data and the code as 0 to 1. Anywhere a confidence is shown on screen, it reads out of 10 with one decimal (0.75 shows as 7.5), like every number in the UI.
 
 | Evidence | Points |
 |---|---|
@@ -77,9 +77,9 @@ Every effort score carries a confidence from 0 to 1. It uses the same lines as t
 | An engineer confirmed it | 0.2 |
 | Confirmed this quarter | 0.1 |
 
-**In the UI:** the Engineering Effort meter on every cluster card, last, under the five impact bars, in the same rhythm: `3.0 · High Confidence`, the score out of 10 with one decimal and the confidence word, with a bar filled to score / 10 (3.0 fills 30%). The confidence itself stays 0 to 1 behind the word. Nothing about effort is in the hover label or the banner.
+**In the UI:** the Engineering Effort meter on every cluster card, last, under the five impact bars, in the same rhythm: `3.0`, the score out of 10 with one decimal, with a bar filled to score / 10 (3.0 fills 30%). The confidence isn't on screen: it's for the conversation in the room. If it's ever shown, it reads out of 10 like every number in the UI (0.9 shows as 9.0), while the data and the 0.75 / 0.45 lines stay 0 to 1. Nothing about effort is in the hover label or the banner.
 
-**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. A promoted theme is a normal cluster on the map, so its meter, `· Low Confidence`, is where the missing estimate shows. A promoted request also wears the dashed "Estimated, Needs Review" state.
+**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. A promoted theme is a normal cluster on the map; its meter shows the surface average. A promoted request also wears the dashed "Estimated, Needs Review" state.
 
 Promoted requests and themes get a floor of 0.1 · Low. The points table alone would give 0, but a floor keeps "unknown until a spike" visible instead of looking like no score.
 

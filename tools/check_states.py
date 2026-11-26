@@ -45,6 +45,22 @@ async def dimmed(pg):
 # Triage: two sections in order, the pill and the section pills agree after every promote,
 # overrule and undo (from the panel, the card's Remove, and search), a promoted theme is a
 # normal cluster, a single request stays estimated, the active section is always filled.
+# One number format: no score or confidence prints as 0.xx or "/10" on any
+# cluster card, triage card (both sections) or search result.
+NUM_JS=r"""async () => {
+  const bad=[], wait=ms=>new Promise(r=>setTimeout(r,ms)), $=q=>document.querySelector(q);
+  const scan=(where)=>{ const t=$('#panel-body').textContent, m=t.match(/(^|[^\d.])0\.\d+|\/10\b/);
+    if(m) bad.push(where+': '+t.slice(Math.max(0,m.index-30),m.index+12).replace(/\s+/g,' ')); };
+  for (const item of D) { selectCluster(item); await wait(250); scan('card '+item.id); }
+  closePanel(); await wait(300);
+  $('#unprioritized-btn').click(); await wait(400); scan('triage themes');
+  $('[data-section=omitted]').click(); await wait(250); scan('triage omitted');
+  closePanel(); await wait(300);
+  openSearchPanel(); await wait(300); renderSearchResults(''); await wait(200); scan('search, all');
+  for (const q of ['a','e','sync','audit']) { renderSearchResults(q); await wait(150); scan('search '+q); }
+  closePanel(); await wait(400);
+  return bad;
+}"""
 # AI-matched records in descending confidence (ties: accounts, then title).
 # Meters: every cluster card's meters share one rhythm (label row, label to bar,
 # bar to the next label), every meter has an info button named for it whose
@@ -122,7 +138,7 @@ TRIAGE_JS="""async () => {
   ok('theme hover label',d.getAttribute('aria-label')===dotName(m)&&!/Effort/.test(d.querySelector('.dot-label').textContent));
   selectCluster(m); await wait(300);
   const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row[data-key=effort]');
-  ok('theme effort meter',!!em&&em.querySelector('.score-label > span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith(' · Low Confidence')&&!em.querySelector('.detail-strong').textContent.includes('/10'));
+  ok('theme effort meter',!!em&&em.querySelector('.score-label > span').textContent==='Engineering Effort'&&/^\\d{1,2}\\.\\d$/.test(em.querySelector('.detail-strong').textContent));
   closePanel(); $('#unprioritized-btn').click(); await wait(400);
   ok('theme impact',m.impactScore===m._record.impact_score);
   ok('theme done line',/On the map under [A-Za-z]+[.]/.test($('.card-done').innerText)&&!/estimated/i.test($('.card-done').innerText));
@@ -300,6 +316,7 @@ async def main():
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
       print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
       if w>=1024: print(w,await dimmed(pg),errs)
+      nb=await pg.evaluate(NUM_JS); print(w,'one number format on cards, triage and search:',not nb,nb[:4],errs)
       mb=await pg.evaluate(METER_JS); print(w,'meters even, info on every meter, tip inside the panel, Escape:',not mb,mb[:6],errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
       print(w,'triage counts, promoted looks, section pills:',not bad,bad[:6],errs)
