@@ -19,7 +19,7 @@ Dots carry no numbers, because position already does the ranking. Names show on 
 
 **On first load** nothing is open, selected or filtered: the whole map is lit. The banner names the recommended priority and why, and its dot wears the same halo as its dot on the matrix. Clicking the banner, or its dot on the matrix, opens its card. Closing the panel comes back to this state.
 
-**The banner stays on the recommendation.** Selecting another cluster dims it, and clicking it brings the recommendation back.
+**The banner stays on the recommendation.** It stays at full strength whatever is selected, and clicking it brings the recommendation back.
 
 ---
 
@@ -113,7 +113,7 @@ python3 -I tools/check_states.py . /tmp/shots
 python3 -I tools/check_width.py .
 ```
 
-They load the site straight from disk and verify that dots never overlap, that no dot state (hovered, selected, its ring or its label) crosses the chart border at any width, that the banner stays on the recommendation and dims while another cluster is selected, and that phones don't scroll sideways. See `tools/README.md` for the pass bar.
+They load the site straight from disk and verify that dots never overlap, that no dot state (hovered, selected, its ring or its label) crosses the chart border at any width, that the banner stays on the recommendation at full strength, and that phones don't scroll sideways. See `tools/README.md` for the pass bar.
 
 ## Deploying
 

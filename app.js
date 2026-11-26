@@ -349,8 +349,8 @@ function setSurface(s) {
   sync();
 }
 
-// The ring on the selected dot, on the banner's dot when that's the
-// recommendation, and whether the banner is dimmed. All three follow `selected`.
+// The ring on the selected dot, and on the banner's dot when that's the
+// recommendation. Both follow `selected`. The banner itself never dims.
 function paintSelection() {
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
@@ -359,7 +359,6 @@ function paintSelection() {
     d.classList.toggle('dot-ring', item === selected);
   });
   const banner = document.getElementById('alert-banner');
-  banner?.classList.toggle('alert-dim', !!selected && !selected._recommended);
   banner?.querySelector('.alert-icon')?.classList.toggle('dot-ring', !!selected?._recommended);
 }
 
@@ -1559,7 +1558,7 @@ function selectCluster(item) {
 
 /* ── Banner ──
  * Always the recommended priority. Clicking it selects the recommendation, which
- * rings its dot here and on the matrix. It dims while another cluster is selected.
+ * rings its dot here and on the matrix. It stays at full strength in every state.
  */
 function renderBanner() {
   const el = document.getElementById('alert-banner');

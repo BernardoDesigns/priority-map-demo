@@ -13,7 +13,7 @@ MEASURE="""async () => {
     const out=Math.min(r.left-ring-pr.left, pr.right-(r.right+ring), r.top-ring-pr.top, pr.bottom-(r.bottom+ring));
     const rec=D.find(i=>i._recommended), el=document.getElementById('alert-banner');
     const fixed=document.querySelector('.alert-title').textContent===rec.title;
-    const dims=el.classList.contains('alert-dim')===(item!==rec);
+    const dims=!el.classList.contains('alert-dim')&&getComputedStyle(el).opacity==='1';  // never dims
     const bi=el.querySelector('.alert-icon'), num=document.querySelector('#panel-body .card .item-num'), sh=e=>getComputedStyle(e).boxShadow;
     const rings=bi.classList.contains('dot-ring')===(item===rec)&&/6px/.test(sh(bi))
       &&[d,num].every(e=>/2px/.test(sh(e))&&/6px/.test(sh(e))===(item===rec));
@@ -245,7 +245,7 @@ INV="""() => {
     ok('closed: nothing dimmed',!$$('.dot-dim').length);
     ok('closed: search inputs empty',!$('#search-input').value&&!$('#toolbar-search-input').value);
   }
-  ok('banner dim',$('#alert-banner').classList.contains('alert-dim')===(!!selected&&!selected._recommended));
+  ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
   $$('.fbtn[data-s]').forEach(b=>ok('pill count '+b.dataset.s,b.textContent.endsWith('('+D.filter(i=>i.s===b.dataset.s).length+')')));
   const n=TRIAGE.themes.filter(r=>!r.decision).length;
   ok('triage pill count',$('#unprioritized-btn').textContent===(n?'Triage ('+n+')':'Triage: Clear'));
@@ -354,7 +354,7 @@ async def main():
       await pg.route('http://demo.local/**',hd); await pg.goto('http://demo.local/'); await pg.wait_for_timeout(1500)
       res=await pg.evaluate(MEASURE)
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
-      print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
+      print(w,'min clearance px:',worst,'| banner fixed and never dims, halo only on it, ring on the selected, only the chosen dot lit:',allmatch,'|',res[-1],errs)
       if w>=1024: print(w,await dimmed(pg),errs)
       db=await pg.evaluate(DOTS_JS); print(w,'panel dots match the matrix, columns, titles, overrule:',not db,db[:4],errs)
       nb=await pg.evaluate(NUM_JS); print(w,'one number format on cards, triage and search:',not nb,nb[:4],errs)

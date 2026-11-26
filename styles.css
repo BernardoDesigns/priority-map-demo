@@ -1276,7 +1276,3 @@ html, body { overflow-x: clip }
   border-bottom-color: var(--tooltip-bg);
 }
 .dot.tip-left::before { left: 50% }
-
-/* ── Banner: dimmed while another cluster is selected ── */
-.alert-banner { transition: opacity .3s }
-.alert-banner.alert-dim { opacity: .45 }
