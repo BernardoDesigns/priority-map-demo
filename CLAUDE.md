@@ -18,7 +18,8 @@ A static frontend: `index.html`, `styles.css`, `app.js`, plain JS, no build step
 - **Do not start servers or tunnels yourself.** Bernardo watches the build on localhost with `cc`, run from this folder, and refreshes when he likes. If a public link is needed, say so and stop.
 - **Keep it watchable:** commit at every visible step, never leave the app broken between steps, and post a one-line "worth a look" note when something visible lands.
 - **Push freely.** Vercel isn't connected yet, so a push has no audience. Bernardo reviews screenshots whenever he gets to them; fixes go in the next commit. (Once Vercel is connected, pushes deploy: revisit this.)
-- **Run `tools/` checks once per task**, not after every edit.
+- **Run `tools/` checks once per task**, not after every edit, through one script: `tools/run_checks.sh --before` saves the dot-position and recommendation baseline before a change, and `tools/run_checks.sh` runs check_width, check_layout and check_states, compares positions and the recommendation to the baseline (IDENTICAL or the differences), prints one summary and exits non-zero on any failure. Full logs land in `.checks/` (ignored). It uses `.venv/bin/python` (Playwright) when present.
+- **Shell hygiene:** one plain command per Bash call (no `;`, `&&`, `||` or pipe chains), file edits only through Edit and Write (no heredocs, `sed -i` or inline Python), and temporary scripts written to the scratchpad with Write before running them. Reusable checks live in `tools/`.
 - **Cache busting:** JS and CSS bust on the `?v=` string in `index.html`, not on file contents. Bump the tag on the line for the file you edited.
 - **Deploy:** connected to Vercel via Git. `git push origin main` deploys. Never use `vercel deploy` or `vercel --prod` from the CLI. (Vercel project and domain get set up last.)
 - **Honesty:** keep the footer note that Atrium is fictional and the data is synthetic. Never add real client names from the original project.

@@ -42,7 +42,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 07:55 | 08:05 | 0.17 | Claude Code | One score format: scores out of 10 with one decimal, bars fill to the number (no 0.4 / 0.6 floors), at the source, in the data and live; positions verified identical |
 | 2026-11-26 | Code | 08:10 | 08:40 | 0.50 | Claude Code | One number format: every confidence on screen out of 10 through formatScore(); effort meter shows just the score (confidence dropped per Bernardo); positions and AI-matched order verified identical |
 | 2026-11-26 | Code | 08:53 | 09:06 | 0.22 | Claude Code | Panel and banner dots sized by dotSize() like the matrix, in a fixed-width dot column; resize live on overrule; positions verified identical |
+| 2026-11-26 | Code | ~09:10 | 09:22 | 0.20 | Claude Code | tools/run_checks.sh (all checks plus the position baseline in one call), repo .venv for Playwright, shell hygiene rule; start time approximate (not recorded) |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 5.12 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 36.5
+**Hours of work (all lanes):** 5.32 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 36.8
