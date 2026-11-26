@@ -349,9 +349,18 @@ body {
   color: white;
   flex-shrink: 0;
   font-family: 'DM Mono', monospace;
-  margin-top: 1px;
   cursor: pointer;
   transition: transform .12s;
+}
+
+/* Panel and banner dots sit in a column as wide as the largest dot, centered,
+   so every title starts at the same x. Size comes from dotSize() in app.js. */
+.dot-col {
+  flex: 0 0 var(--dot-col, 40px);
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .item-num:hover { transform: scale(1.15) }
@@ -392,7 +401,7 @@ body {
 
 .card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;  /* the dot centers against the title block */
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -406,7 +415,6 @@ body {
 }
 
 /* No status tags: the title stands alone, level with its dot */
-.card-top-plain { align-items: center }
 .card-top-plain .item-title { margin-bottom: 0 }
 
 .tags {
@@ -562,7 +570,6 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
   color: white;
   font-family: 'DM Mono', monospace;
   font-size: 12px;
@@ -784,8 +791,6 @@ body {
   background: var(--raised);
 }
 
-/* Room for the ring and halo, so they clear the title and the rule below */
-.panel-body .item-num:is(.dot-ring, .dot-halo) { margin: 4px 6px }
 
 .panel-body .card .card-body {
   grid-template-columns: 1fr;

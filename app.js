@@ -610,6 +610,13 @@ function dotFill(item, c) {
     : 'background:' + c);
 }
 
+// A panel or banner copy of a cluster dot: the matrix's own size, in a column
+// as wide as the largest dot so titles line up. paintDot() keeps it in step.
+function dotCol(item, cls, style) {
+  const size = dotSize(item);
+  return `<div class="dot-col"><div class="${cls}" data-dot="${item.id ?? ''}" style="${style};width:${size}px;height:${size}px" aria-hidden="true"></div></div>`;
+}
+
 function dotHalo(item) {
   return item._recommended ? ' dot-halo' : '';
 }
@@ -623,7 +630,7 @@ function buildItemCard(item, c) {
     ? '<a class="remove-btn" data-action="remove">Remove</a>'
     : '';
   el.innerHTML = `<div class="card-top${manualTag ? '' : ' card-top-plain'}">
-    <div class="item-num${dotHalo(item)}" style="${dotFill(item, c)}" aria-hidden="true"></div>
+    ${dotCol(item, 'item-num' + dotHalo(item), dotFill(item, c))}
     <div style="flex:1;min-width:0">
       ${eyebrow}<div class="item-title">${item.title}</div>
       ${manualTag ? '<div class="tags">' + manualTag + '</div>' : ''}
@@ -904,7 +911,9 @@ function buildUnprioritizedCardHTML(r) {
   }[section]();
 
   return `<div class="card-top${tags.length ? '' : ' card-top-plain'}">
-    <div class="item-num item-num-static${section === 'themes' ? '' : ' item-num-empty'}"${section === 'themes' ? ' style="background:' + c + '"' : ''} aria-hidden="true"></div>
+    ${section === 'themes'
+      ? dotCol({ accounts: r.accounts.length }, 'item-num item-num-static', 'background:' + c)
+      : '<div class="dot-col"><div class="item-num item-num-static item-num-empty" aria-hidden="true"></div></div>'}
     <div style="flex:1;min-width:0">
       <div class="item-title">${toTitleCase(r.title || r.subject || 'Untitled')}</div>
       ${tags.length ? '<div class="tags">' + buildTags(tags) + '</div>' : ''}
@@ -1178,6 +1187,11 @@ function paintDot(d, item) {
   const size = dotSize(item);
   d.style.width = size + 'px';
   d.style.height = size + 'px';
+  // Its copies in the panel and the banner follow, so an overrule resizes both
+  document.querySelectorAll('[data-dot="' + item.id + '"]').forEach(p => {
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+  });
   d.style.zIndex = 100 - size;
   d.dataset.title = dotName(item);
   d.setAttribute('aria-label', d.dataset.title);
@@ -1277,8 +1291,15 @@ function resolveCollisions(items) {
 
 // Move existing dots to fresh collision-free positions without rebuilding
 // them, so selection and dimming survive a resize.
+// The panel's dot column is as wide as the largest dot on the map (at least
+// DOT_MAX), so a cluster that grows past it in a session still lines up.
+function setDotColumn() {
+  document.documentElement.style.setProperty('--dot-col', Math.max(DOT_MAX, ...D.map(dotSize)) + 'px');
+}
+
 function repositionDots() {
   if (!D || !D.length) return;
+  setDotColumn();
   const posMap = resolveCollisions(D);
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
@@ -1295,6 +1316,7 @@ function repositionDots() {
 function renderDots() {
   const scatter = document.getElementById('scatter');
   scatter.querySelectorAll('.dot').forEach(d => d.remove());
+  setDotColumn();
   const posMap = resolveCollisions(D);
   D.forEach(item => {
     const d = document.createElement('div');
@@ -1528,7 +1550,7 @@ function renderBanner() {
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
 
-  el.innerHTML = `<div class="alert-icon${dotHalo(rec)}" style="${dotFill(rec, c)}" aria-hidden="true"></div>
+  el.innerHTML = `${dotCol(rec, 'alert-icon' + dotHalo(rec), dotFill(rec, c))}
     <div class="alert-body">
       <div class="alert-eyebrow">Recommended Priority${rec.accounts ? ' · ' + toTitleCase(accountsAsking(rec.accounts)) : ''}</div>
       <button type="button" class="alert-title">${rec.title}</button>

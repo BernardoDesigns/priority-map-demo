@@ -45,6 +45,33 @@ async def dimmed(pg):
 # Triage: two sections in order, the pill and the section pills agree after every promote,
 # overrule and undo (from the panel, the card's Remove, and search), a promoted theme is a
 # normal cluster, a single request stays estimated, the active section is always filled.
+# Panel dots match the matrix: every panel and banner copy of a cluster dot has
+# its matrix dot's diameter at rest, theme dots use dotSize(), every dot column
+# is the same width, and an overrule resizes the copies with the matrix dot.
+DOTS_JS=r"""async () => {
+  const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+  const same=(where)=>$$('[data-dot]').filter(e=>e.dataset.dot).forEach(e=>{ const m=document.getElementById('d'+e.dataset.dot);
+    ok(where+' dot '+e.dataset.dot+' '+e.offsetWidth+' vs '+(m&&m.offsetWidth),!!m&&e.offsetWidth===m.offsetWidth&&e.offsetHeight===m.offsetHeight); });
+  const cols=(where)=>{ const w=$$('.dot-col').map(c=>c.getBoundingClientRect().width); ok(where+' columns '+[...new Set(w)],w.every(x=>Math.abs(x-w[0])<0.5)); };
+  same('banner');
+  for (const item of D) { selectCluster(item); await wait(250); same('card '+item.id); cols('card '+item.id);
+    const t=$$('.card .item-title').map(e=>Math.round(e.getBoundingClientRect().left)); ok('titles line up '+item.id,new Set(t).size===1); }
+  closePanel(); await wait(300);
+  $('#unprioritized-btn').click(); await wait(400);
+  $$('.triage-list .card').forEach((card,k)=>{ const d=card.querySelector('.item-num'), th=TRIAGE.themes[k];
+    if(d&&th&&!th.decision) ok('theme dot '+k,d.offsetWidth===dotSize({accounts:th.accounts.length})); });
+  cols('triage');
+  // Overrule into a cluster: its copies resize with the matrix dot
+  $('[data-section=omitted]').click(); await wait(250);
+  const btn=$('.triage-list [data-action=accept]'), it=D.find(i=>i.id===+btn.dataset.cluster), was=dotSize(it);
+  btn.click(); await wait(300); selectCluster(it); await wait(300);
+  same('after overrule'); ok('overrule card dot '+was+'->'+dotSize(it),$('.card-selected .item-num').offsetWidth===dotSize(it));
+  closePanel(); await wait(300); $('#unprioritized-btn').click(); await wait(300); $('[data-section=omitted]').click(); await wait(250);
+  $('.triage-list [data-action=undo]').click(); await wait(300); same('after undo');
+  closePanel(); await wait(400);
+  return bad;
+}"""
 # One number format: no score or confidence prints as 0.xx or "/10" on any
 # cluster card, triage card (both sections) or search result.
 NUM_JS=r"""async () => {
@@ -316,6 +343,7 @@ async def main():
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
       print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
       if w>=1024: print(w,await dimmed(pg),errs)
+      db=await pg.evaluate(DOTS_JS); print(w,'panel dots match the matrix, columns, titles, overrule:',not db,db[:4],errs)
       nb=await pg.evaluate(NUM_JS); print(w,'one number format on cards, triage and search:',not nb,nb[:4],errs)
       mb=await pg.evaluate(METER_JS); print(w,'meters even, info on every meter, tip inside the panel, Escape:',not mb,mb[:6],errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
