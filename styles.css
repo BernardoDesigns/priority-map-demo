@@ -360,14 +360,17 @@ body {
   transition: transform .12s;
 }
 
-/* Panel and banner dots sit in a column as wide as the largest dot, centered,
-   so every title starts at the same x. Size comes from dotSize() in app.js. */
+/* Panel and banner dots sit in a fixed-width column (--dot-col: the largest dot
+   plus GLOW on each side, set by setDotColumn()), so every title starts at the
+   same x. Each dot is pinned top left, inset by GLOW (--glow) so the halo and
+   ring never clip. The column starts GLOW above the text, so the dot's top
+   lines up with the first text line and nothing moves when the text wraps.
+   Size comes from dotSize() in app.js. */
 .dot-col {
-  flex: 0 0 var(--dot-col, 40px);
-  align-self: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 var(--dot-col, 52px);
+  align-self: flex-start;
+  margin-top: calc(-1 * var(--glow, 6px));
+  padding: var(--glow, 6px) 0 0 var(--glow, 6px);
 }
 
 .item-num:hover { transform: scale(1.15) }
@@ -408,7 +411,7 @@ body {
 
 .card-top {
   display: flex;
-  align-items: center;  /* the dot centers against the title block */
+  align-items: flex-start;  /* the dot pins to the first text line */
   gap: 12px;
   margin-bottom: 12px;
 }

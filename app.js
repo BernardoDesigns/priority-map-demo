@@ -1306,8 +1306,12 @@ function resolveCollisions(items) {
 // them, so selection and dimming survive a resize.
 // The panel's dot column is as wide as the largest dot on the map (at least
 // DOT_MAX), so a cluster that grows past it in a session still lines up.
+// The panel and banner dot column: the largest dot plus GLOW each side, so the
+// dot can sit GLOW in from the top left with its halo and ring unclipped.
 function setDotColumn() {
-  document.documentElement.style.setProperty('--dot-col', Math.max(DOT_MAX, ...D.map(dotSize)) + 'px');
+  const root = document.documentElement.style;
+  root.setProperty('--glow', GLOW + 'px');
+  root.setProperty('--dot-col', Math.max(DOT_MAX, ...D.map(dotSize)) + 2 * GLOW + 'px');
 }
 
 function repositionDots() {

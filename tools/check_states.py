@@ -56,8 +56,14 @@ DOTS_JS=r"""async () => {
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
   const same=(where)=>$$('[data-dot]').filter(e=>e.dataset.dot).forEach(e=>{ const m=document.getElementById('d'+e.dataset.dot);
     ok(where+' dot '+e.dataset.dot+' '+e.offsetWidth+' vs '+(m&&m.offsetWidth),!!m&&e.offsetWidth===m.offsetWidth&&e.offsetHeight===m.offsetHeight); });
-  const cols=(where)=>{ const w=$$('.dot-col').map(c=>c.getBoundingClientRect().width); ok(where+' columns '+[...new Set(w)],w.every(x=>Math.abs(x-w[0])<0.5)); };
-  same('banner');
+  const cols=(where)=>{ const w=$$('.dot-col').map(c=>c.getBoundingClientRect().width); ok(where+' columns '+[...new Set(w)],w.every(x=>Math.abs(x-w[0])<0.5)); pins(where); };
+  // Every dot pinned top left: GLOW in from the column's left and top, its top level
+  // with the first text line (the eyebrow where there is one, else the title)
+  const pins=(where)=>$$('.dot-col').filter(c=>c.offsetParent).forEach((c,k)=>{ const d=c.firstElementChild.getBoundingClientRect(), cr=c.getBoundingClientRect();
+    const txt=c.nextElementSibling.firstElementChild.getBoundingClientRect();
+    ok(where+' pin '+k+' left '+(d.left-cr.left)+' top '+(d.top-cr.top),Math.abs(d.left-cr.left-GLOW)<0.5&&Math.abs(d.top-cr.top-GLOW)<0.5);
+    ok(where+' pin '+k+' level '+(d.top-txt.top),Math.abs(d.top-txt.top)<0.5); });
+  same('banner'); pins('banner');
   for (const item of D) { selectCluster(item); await wait(250); same('card '+item.id); cols('card '+item.id);
     const t=$$('.card .item-title').map(e=>Math.round(e.getBoundingClientRect().left)); ok('titles line up '+item.id,new Set(t).size===1); }
   closePanel(); await wait(300);
