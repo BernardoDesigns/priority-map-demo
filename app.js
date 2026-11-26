@@ -911,7 +911,12 @@ function buildUnprioritizedCardHTML(r) {
 
   const actions = {
     themes: () => `<button type="button" class="fbtn fbtn-surface" style="color:${c};border-color:${c}" data-action="promote-theme">Promote to the Map</button>`,
-    omitted: () => top ? `<button type="button" class="remove-btn" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>` : '',
+    // Same pill as Promote, in the surface of the cluster it would join
+    omitted: () => {
+      if (!top) return '';
+      const tc = SURF[top.item.s]?.c || '#888';
+      return `<button type="button" class="fbtn fbtn-surface" style="color:${tc};border-color:${tc}" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>`;
+    },
     singles: () => `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
       <option value="" disabled selected>Make This a Priority</option>
       ${SK.map(s => `<option value="${s}">${categoryLabel(s)}</option>`).join('')}

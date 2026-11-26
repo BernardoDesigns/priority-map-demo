@@ -177,6 +177,9 @@ TRIAGE_JS="""async () => {
   // Overrule every omitted request and undo it: the pill never moves
   $('#unprioritized-btn').click(); await wait(400); await go('omitted');
   ok('one reason label',$$('.card-omitted').length===O&&$$('.card-omitted').every(c=>c.innerText.includes('Why the AI Left It Out')&&c.querySelectorAll('button').length===1));
+  // Overrule is the Promote pill, in the surface of the cluster it would join
+  $$('.card-omitted [data-action=accept]').forEach((b,k)=>{ const tgt=D.find(i=>i.id===+b.dataset.cluster), c=$('.fbtn[data-s='+tgt.s+']').style.borderColor;
+    ok('overrule pill '+k,b.tagName==='BUTTON'&&b.classList.contains('fbtn')&&b.classList.contains('fbtn-surface')&&b.style.color===c&&b.style.borderColor===c); });
   for(let k=0;k<O;k++){ const at=()=>$$('.triage-list .card')[k];
     const it=D.find(i=>i.id===+at().querySelector('[data-action=accept]').dataset.cluster), was=it.accounts;
     at().querySelector('[data-action=accept]').click(); await wait(120); counts('overrule '+k,N,O-1); ok('overrule adds '+k,it.accounts>=was&&TRIAGE.omitted[k].notion_ids.every(x=>it.nids.includes(x)));
