@@ -125,6 +125,36 @@ NUM_JS=r"""async () => {
 # bar to the next label), every meter has an info button named for it whose
 # described text is the map's, the tip stays inside the panel, one opens at a
 # time, and Escape closes the tip without closing the panel.
+# The light / dark switch: 56 x 31 at every width, flush with the banner's right
+# edge, centered on the title at 768 and up and level with its first line below,
+# clear of the title (also beside the open panel); a role=switch whose aria-checked,
+# data-theme, the moon's side and the saved choice agree after each toggle.
+THEME_JS=r"""async () => {
+  const bad=[], ok=(n,v)=>{ if(!v) bad.push(n) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const sw=document.getElementById('theme-switch'), html=document.documentElement;
+  const geo=(where)=>{ const s=sw.getBoundingClientRect(), b=document.getElementById('alert-banner').getBoundingClientRect(), t=document.querySelector('.hero-title'), tr=t.getBoundingClientRect();
+    const lh=parseFloat(getComputedStyle(t).lineHeight), right=Math.max(...[...t.querySelectorAll('.hero-phrase')].map(e=>e.getBoundingClientRect().right));
+    ok(where+' size '+s.width+'x'+s.height,Math.abs(s.width-56)<0.5&&Math.abs(s.height-31)<0.5);
+    ok(where+' flush right',Math.abs(b.right-s.right)<0.5);
+    ok(where+' level with line one',Math.abs((s.top+s.bottom)/2-(tr.top+lh/2))<0.6);
+    ok(where+' clear of title '+(s.left-right),s.left-right>=8); };
+  const start=html.dataset.theme;
+  geo('closed'); selectCluster(D[0]); await wait(500); geo('panel open'); closePanel(); await wait(450);
+  ok('role and label',sw.getAttribute('role')==='switch'&&sw.getAttribute('aria-label')==='Dark Mode'&&sw.tagName==='BUTTON');
+  for (let k=0;k<2;k++) {
+    sw.click(); await wait(350);
+    const t=html.dataset.theme, m=sw.querySelector('.theme-moon').getBoundingClientRect(), s=sw.getBoundingClientRect();
+    let saved=null; try{ saved=localStorage.getItem('theme') }catch(e){}
+    ok('toggle '+k,k===0?t!==start:t===start);
+    ok('aria matches '+t,sw.getAttribute('aria-checked')===String(t==='dark'));
+    ok('moon side '+t,t==='dark'?(s.right-m.right)<(m.left-s.left):(m.left-s.left)<(s.right-m.right));
+    ok('saved '+t,saved===t);
+    ok('outline and moon in the text color',getComputedStyle(sw).borderTopColor===getComputedStyle(document.body).color&&getComputedStyle(sw).color===getComputedStyle(document.body).color);
+  }
+  ok('back to start',html.dataset.theme===start);
+  try{ localStorage.removeItem('theme') }catch(e){}
+  return bad;
+}"""
 METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
@@ -394,6 +424,7 @@ async def main():
       db=await pg.evaluate(DOTS_JS); print(w,'panel dots match the matrix, columns, titles, overrule:',not db,db[:4],errs)
       nb=await pg.evaluate(NUM_JS); print(w,'one number format on cards, triage and search:',not nb,nb[:4],errs)
       mb=await pg.evaluate(METER_JS); print(w,'meters even, info on every meter, tip inside the panel, Escape:',not mb,mb[:6],errs)
+      tb=await pg.evaluate(THEME_JS); print(w,'theme switch size, place, moon, toggle:',not tb,tb[:6],errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
       print(w,'triage counts, promoted looks, section pills:',not bad,bad[:6],errs)
       if w in (1440,390): pg.set_default_timeout(5000); print(w,'state walk:',await walk(pg,w),errs)

@@ -1461,6 +1461,32 @@ function hideTip() {
   openTip = null;
 }
 
+/* ── Light / dark switch ──
+ * The head script in index.html already set data-theme before first paint. A
+ * click sets the mode and saves it; blocked storage still switches for the
+ * session. Until someone picks, the page follows the system setting. */
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('theme-switch')?.setAttribute('aria-checked', String(theme === 'dark'));
+}
+
+function wireThemeSwitch() {
+  const btn = document.getElementById('theme-switch');
+  if (!btn) return;
+  setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try { localStorage.setItem('theme', next); } catch (e) { /* this session only */ }
+  });
+  const system = window.matchMedia('(prefers-color-scheme: light)');
+  system.addEventListener?.('change', e => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) {}
+    if (saved !== 'light' && saved !== 'dark') setTheme(e.matches ? 'light' : 'dark');
+  });
+}
+
 function wireMeterInfo() {
   const panel = document.getElementById('side-panel');
   const infoBtn = e => e.target.closest?.('.info-btn');
@@ -1637,4 +1663,5 @@ function renderBanner() {
   paintSelection();
 }
 
+wireThemeSwitch();  // works before the data loads
 init();

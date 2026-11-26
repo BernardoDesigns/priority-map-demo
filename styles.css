@@ -22,26 +22,28 @@
   --tooltip-text: #1A1918;
   --r: 10px;
   --r-sm: 6px;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #FAFAF8;
-    --raised: #F0EDE8;
-    --card: #FFFFFF;
-    --border: rgba(0,0,0,0.08);
-    --border-md: rgba(0,0,0,0.15);
-    --text: #1A1918;
-    --text2: #6A6866;
-    --text3: #4d4d4d;
-    --recommended: #0F6E50;
-    --score-cool: #56658C;
-    --score-warm: #C0605F;
-    --score-hot: #D63A18;
-    --selected-ring: rgba(15,14,13,0.85);
-    --tooltip-bg: #1A1918;
-    --tooltip-text: #F0EDE8;
-  }
+/* Light mode. The head script in index.html sets data-theme before first paint:
+   the saved choice, else the system setting. The switch flips it. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FAFAF8;
+  --raised: #F0EDE8;
+  --card: #FFFFFF;
+  --border: rgba(0,0,0,0.08);
+  --border-md: rgba(0,0,0,0.15);
+  --text: #1A1918;
+  --text2: #6A6866;
+  --text3: #4d4d4d;
+  --recommended: #0F6E50;
+  --score-cool: #56658C;
+  --score-warm: #C0605F;
+  --score-hot: #D63A18;
+  --selected-ring: rgba(15,14,13,0.85);
+  --tooltip-bg: #1A1918;
+  --tooltip-text: #F0EDE8;
 }
 
 /* ── Base ── */
@@ -125,7 +127,10 @@ body {
 
 /* ── Main layout ── */
 /* The panel's own motion, shared by everything that moves with it */
-:root { --panel-ease: .35s cubic-bezier(.4, 0, .2, 1) }
+:root {
+  --panel-curve: cubic-bezier(.4, 0, .2, 1);
+  --panel-ease: .35s var(--panel-curve);
+}
 
 /* Centered with real numbers, not auto: auto can't animate, so the page would
    jump while the panel slides. Percentages are of the body, scrollbar excluded. */
@@ -150,7 +155,17 @@ body {
 }
 
 /* ── Hero ── */
-.hero { margin-bottom: 28px; container-type: inline-size }
+/* The title and the mode switch share one row; the switch sits flush right,
+   on the banner's right edge. The title's size follows its own column (the row
+   minus the switch), so it never runs into the switch. */
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 38px;
+}
+
+.hero-title-wrap { flex: 1; min-width: 0; container-type: inline-size }
 
 /* Two phrases that never break inside. One line at 768px and up, where the size
    follows the column so it still fits beside the open panel. Below that it's
@@ -161,11 +176,63 @@ body {
   color: var(--text);
   letter-spacing: -.02em;
   line-height: 1.15;
-  margin-bottom: 10px;
 }
 
 @media (min-width: 768px) {
+  .hero { align-items: center }
   .hero-title { font-size: min(32px, 5.8cqi); white-space: nowrap }
+}
+
+/* ── Light / dark switch ──
+   An outline pill on the page: track in the page's background, outline and moon
+   in the text color, so both flip with the mode. Moon left in light mode, right
+   in dark. Only the moon moves; the page changes instantly. */
+.theme-switch {
+  --switch-h: 31px;
+  flex: 0 0 auto;
+  position: relative;
+  width: 56px;
+  height: var(--switch-h);
+  /* Under 768 the switch is level with the title's first line, wherever it wraps */
+  margin-top: calc((26px * 1.15 - var(--switch-h)) / 2);
+  padding: 0;
+  border: 2px solid var(--text);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .theme-switch { margin-top: 0 }
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* A filled crescent opening to the upper right; the round stroke softens its tips */
+.theme-moon {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transform: translateY(-50%);
+  transition: transform .25s var(--panel-curve);
+}
+
+/* 52px inside the outline, 3px clear each side: the moon travels 25px. Keyed to
+   data-theme (set before first paint), so the moon never slides in on load. */
+[data-theme="dark"] .theme-moon { transform: translate(25px, -50%) }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-moon { transition: none }
 }
 
 .hero-phrase { display: inline-block; white-space: nowrap }
@@ -599,9 +666,7 @@ body {
 
 /* Container fill follows the matrix (var(--raised)); in light mode that's pale,
    so the white label switches to the readable text color. */
-@media (prefers-color-scheme: light) {
-  .alert-eyebrow { color: var(--text); }
-}
+[data-theme="light"] .alert-eyebrow { color: var(--text) }
 
 .alert-title {
   font: inherit;
@@ -656,9 +721,7 @@ body {
 
 .alert-inline:hover { background: rgba(29,158,117,0.18) }
 
-@media (prefers-color-scheme: light) {
-  .alert-inline { background: rgba(29,158,117,0.08) }
-}
+[data-theme="light"] .alert-inline { background: rgba(29,158,117,0.08) }
 
 .alert-inline-icon {
   width: 18px;

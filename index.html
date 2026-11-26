@@ -4,16 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Product Development Priority Matrix | Atrium (Demo)</title>
+<script>
+  // The mode is set before first paint, so the page never flashes the wrong
+  // theme: the saved choice, else the system setting.
+  (function () {
+    var t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="styles.css?v=46">
 </head>
 <body>
 
 <main class="main">
 
   <div class="hero">
-    <h1 class="hero-title"><span class="hero-phrase">Product Development</span> <span class="hero-phrase hero-accent">Priority Matrix</span></h1>
+    <div class="hero-title-wrap">
+      <h1 class="hero-title"><span class="hero-phrase">Product Development</span> <span class="hero-phrase hero-accent">Priority Matrix</span></h1>
+    </div>
+    <button type="button" class="theme-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Dark Mode">
+      <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
   </div>
 
   <div class="alert-banner" id="alert-banner" style="display:none"></div>
@@ -108,7 +123,7 @@
   </div>
 </aside>
 
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 <!-- Vercel Web Analytics -->
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
