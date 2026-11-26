@@ -496,7 +496,7 @@ function scoreRow(key, label, value, fraction) {
 function effortRow(item) {
   const score = Math.round(item.x) / 10;
   const word = item.effortModel?.confidence_word || 'Low';
-  return scoreRow('effort', 'Engineering Effort', score + '/10 · ' + toTitleCase(word) + ' Confidence', score / 10);
+  return scoreRow('effort', 'Engineering Effort', score.toFixed(1) + ' · ' + toTitleCase(word) + ' Confidence', score / 10);
 }
 
 // Five bars, mission fit first, then the effort meter. Only the accounts and
@@ -908,7 +908,7 @@ function buildUnprioritizedCardHTML(r) {
   <div class="promote-row">${actions}</div>`;
 }
 
-// "9/10 · A Record You Can Defend", or a plain statement when it serves no pillar.
+// "9.0 · A Record You Can Defend", or a plain statement when it serves no pillar.
 function fitValue(bar, fit) {
   return toTitleCase(fit && fit.pillar === 'none' ? bar.value + ' · serves no pillar' : bar.value);
 }

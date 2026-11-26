@@ -38,7 +38,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "9/10 \u00b7 A record you can defend",
+        "value": "9.0 \u00b7 A record you can defend",
         "fraction": 0.9,
         "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."
       },
@@ -57,14 +57,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.94",
-        "fraction": 0.9
+        "value": "9.4",
+        "fraction": 0.94
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.76",
-        "fraction": 0.4
+        "value": "7.6",
+        "fraction": 0.76
       }
     ],
     "sources": {
@@ -140,7 +140,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "6/10 \u00b7 A record you can defend",
+        "value": "6.0 \u00b7 A record you can defend",
         "fraction": 0.6,
         "reason": "Keeps the record complete when the room's wifi drops, which matters, but it's coverage rather than accuracy or governance."
       },
@@ -159,14 +159,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.93",
-        "fraction": 0.883
+        "value": "9.3",
+        "fraction": 0.93
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.90",
-        "fraction": 0.75
+        "value": "9.0",
+        "fraction": 0.9
       }
     ],
     "sources": {
@@ -278,7 +278,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "5/10 \u00b7 A record you can defend",
+        "value": "5.0 \u00b7 A record you can defend",
         "fraction": 0.5,
         "reason": "Helps people find what was said, but it's mostly convenience on top of the record, not trust in it."
       },
@@ -297,14 +297,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.74",
-        "fraction": 0.567
+        "value": "7.4",
+        "fraction": 0.74
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.71",
-        "fraction": 0.275
+        "value": "7.1",
+        "fraction": 0.71
       }
     ],
     "sources": {
@@ -377,7 +377,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "9/10 \u00b7 Governed by default",
+        "value": "9.0 \u00b7 Governed by default",
         "fraction": 0.9,
         "reason": "Per-workspace retention is a standard ask in a regulated security review and squarely governed by default."
       },
@@ -396,14 +396,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.93",
-        "fraction": 0.883
+        "value": "9.3",
+        "fraction": 0.93
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.70",
-        "fraction": 0.25
+        "value": "7.0",
+        "fraction": 0.7
       }
     ],
     "sources": {
@@ -600,7 +600,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "9/10 \u00b7 Decisions that turn into owned work",
+        "value": "9.0 \u00b7 Decisions that turn into owned work",
         "fraction": 0.9,
         "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."
       },
@@ -619,14 +619,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.75",
-        "fraction": 0.583
+        "value": "7.5",
+        "fraction": 0.75
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.67",
-        "fraction": 0.175
+        "value": "6.7",
+        "fraction": 0.67
       }
     ],
     "sources": {
@@ -705,7 +705,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "3/10",
+        "value": "3.0",
         "fraction": 0.3,
         "reason": "Tone presets add a setting without adding trust; this is the cosmetic option the profile calls out as not our focus."
       },
@@ -724,14 +724,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.90",
-        "fraction": 0.833
+        "value": "9.0",
+        "fraction": 0.9
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.87",
-        "fraction": 0.675
+        "value": "8.7",
+        "fraction": 0.87
       }
     ],
     "sources": {
@@ -856,7 +856,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "5/10 \u00b7 Decisions that turn into owned work",
+        "value": "5.0 \u00b7 Decisions that turn into owned work",
         "fraction": 0.5,
         "reason": "Drafts help follow-through, but they send meeting content out by email, so they only half fit a governed record."
       },
@@ -875,14 +875,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.83",
-        "fraction": 0.717
+        "value": "8.3",
+        "fraction": 0.83
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.94",
-        "fraction": 0.85
+        "value": "9.4",
+        "fraction": 0.94
       }
     ],
     "sources": {
@@ -960,7 +960,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "3/10",
+        "value": "3.0",
         "fraction": 0.3,
         "reason": "Two-way CRM sync pulls Atrium toward being a sales tool, which the profile says is not our focus."
       },
@@ -979,14 +979,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.88",
-        "fraction": 0.8
+        "value": "8.8",
+        "fraction": 0.88
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.84",
-        "fraction": 0.6
+        "value": "8.4",
+        "fraction": 0.84
       }
     ],
     "sources": {
@@ -1062,7 +1062,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "2/10",
+        "value": "2.0",
         "fraction": 0.2,
         "reason": "Auto-joining from the calendar is convenience that cuts against the consent and recording controls regulated teams need."
       },
@@ -1081,14 +1081,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.70",
-        "fraction": 0.5
+        "value": "7.0",
+        "fraction": 0.7
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.87",
-        "fraction": 0.675
+        "value": "8.7",
+        "fraction": 0.87
       }
     ],
     "sources": {
@@ -1248,7 +1248,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "10/10 \u00b7 Governed by default",
+        "value": "10.0 \u00b7 Governed by default",
         "fraction": 1.0,
         "reason": "SSO and an exportable audit trail are what a regulated buyer asks for first; without them there's no deal."
       },
@@ -1267,14 +1267,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.79",
-        "fraction": 0.65
+        "value": "7.9",
+        "fraction": 0.79
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.80",
-        "fraction": 0.5
+        "value": "8.0",
+        "fraction": 0.8
       }
     ],
     "sources": {
@@ -1359,7 +1359,7 @@
       {
         "key": "mission_fit",
         "label": "Mission fit",
-        "value": "9/10 \u00b7 Governed by default",
+        "value": "9.0 \u00b7 Governed by default",
         "fraction": 0.9,
         "reason": "Controlling who sees which meetings is access control, the core of governed by default."
       },
@@ -1378,14 +1378,14 @@
       {
         "key": "severity",
         "label": "Severity",
-        "value": "0.85",
-        "fraction": 0.75
+        "value": "8.5",
+        "fraction": 0.85
       },
       {
         "key": "recency",
         "label": "Recency",
-        "value": "0.70",
-        "fraction": 0.25
+        "value": "7.0",
+        "fraction": 0.7
       }
     ],
     "sources": {

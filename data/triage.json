@@ -961,7 +961,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "9/10 \u00b7 A record you can defend",
+          "value": "9.0 \u00b7 A record you can defend",
           "fraction": 0.9,
           "reason": "Showing where the record is unsure is written into the first pillar; it's what makes the rest defensible."
         },
@@ -980,14 +980,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1024,7 +1024,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "8/10 \u00b7 Decisions that turn into owned work",
+          "value": "8.0 \u00b7 Decisions that turn into owned work",
           "fraction": 0.8,
           "reason": "Separating decisions from discussion is the backbone of traceable follow-through."
         },
@@ -1043,14 +1043,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "1.00",
+          "value": "10.0",
           "fraction": 1.0
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1087,7 +1087,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "8/10 \u00b7 Governed by default",
+          "value": "8.0 \u00b7 Governed by default",
           "fraction": 0.8,
           "reason": "Admins setting recording rules that the product enforces is governed by default."
         },
@@ -1106,14 +1106,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.80",
-          "fraction": 0.667
+          "value": "8.0",
+          "fraction": 0.8
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1150,7 +1150,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "6/10 \u00b7 A record you can defend",
+          "value": "6.0 \u00b7 A record you can defend",
           "fraction": 0.6,
           "reason": "Lets people check a quote against the audio, which supports a defensible record."
         },
@@ -1169,14 +1169,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "1.00",
+          "value": "10.0",
           "fraction": 1.0
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1213,7 +1213,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "6/10 \u00b7 A record you can defend",
+          "value": "6.0 \u00b7 A record you can defend",
           "fraction": 0.6,
           "reason": "A global enterprise's record is only complete if every language in the room is captured."
         },
@@ -1232,14 +1232,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.87",
-          "fraction": 0.675
+          "value": "8.7",
+          "fraction": 0.87
         }
       ]
     },
@@ -1276,7 +1276,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "6/10 \u00b7 Governed by default",
+          "value": "6.0 \u00b7 Governed by default",
           "fraction": 0.6,
           "reason": "Gives admins visibility they need to govern rollout, a supporting piece of governance."
         },
@@ -1295,14 +1295,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1339,7 +1339,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "5/10 \u00b7 A record you can defend",
+          "value": "5.0 \u00b7 A record you can defend",
           "fraction": 0.5,
           "reason": "Helps non-English teams use the record, though it's access more than accuracy."
         },
@@ -1358,14 +1358,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.80",
-          "fraction": 0.667
+          "value": "8.0",
+          "fraction": 0.8
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1402,7 +1402,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "4/10",
+          "value": "4.0",
           "fraction": 0.4,
           "reason": "Useful for enterprise IT, but it moves content out unless admins control it."
         },
@@ -1421,13 +1421,13 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "1.00",
+          "value": "10.0",
           "fraction": 1.0
         }
       ]
@@ -1465,7 +1465,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "4/10 \u00b7 A record you can defend",
+          "value": "4.0 \u00b7 A record you can defend",
           "fraction": 0.4,
           "reason": "Adds context to the record, but it's a capture extra more than a trust gap."
         },
@@ -1484,14 +1484,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.80",
-          "fraction": 0.667
+          "value": "8.0",
+          "fraction": 0.8
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1528,7 +1528,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "4/10",
+          "value": "4.0",
           "fraction": 0.4,
           "reason": "Handy search refinement; convenience rather than trust or governance."
         },
@@ -1547,14 +1547,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1591,7 +1591,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "3/10",
+          "value": "3.0",
           "fraction": 0.3,
           "reason": "Search convenience for power users; doesn't move trust, governance or follow-through."
         },
@@ -1610,14 +1610,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.60",
-          "fraction": 0.333
+          "value": "6.0",
+          "fraction": 0.6
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.87",
-          "fraction": 0.675
+          "value": "8.7",
+          "fraction": 0.87
         }
       ]
     },
@@ -1654,7 +1654,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "3/10",
+          "value": "3.0",
           "fraction": 0.3,
           "reason": "A formatting preference; nice, but it doesn't make the record more trustworthy."
         },
@@ -1673,14 +1673,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1717,7 +1717,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "4/10 \u00b7 A record you can defend",
+          "value": "4.0 \u00b7 A record you can defend",
           "fraction": 0.4,
           "reason": "Adds shared-screen context to the record; useful, not a trust gap."
         },
@@ -1736,14 +1736,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.40",
-          "fraction": 0.0
+          "value": "4.0",
+          "fraction": 0.4
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1780,7 +1780,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "3/10",
+          "value": "3.0",
           "fraction": 0.3,
           "reason": "Navigation convenience that doesn't change what the record can be trusted for."
         },
@@ -1799,14 +1799,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.60",
-          "fraction": 0.333
+          "value": "6.0",
+          "fraction": 0.6
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1843,7 +1843,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "3/10",
+          "value": "3.0",
           "fraction": 0.3,
           "reason": "Copies recordings outside Atrium's controls; only fits if admins govern where they land."
         },
@@ -1862,14 +1862,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.60",
-          "fraction": 0.333
+          "value": "6.0",
+          "fraction": 0.6
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     },
@@ -1906,7 +1906,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "2/10",
+          "value": "2.0",
           "fraction": 0.2,
           "reason": "Moves meeting content into ungoverned documents, which works against governed by default."
         },
@@ -1925,14 +1925,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.60",
-          "fraction": 0.333
+          "value": "6.0",
+          "fraction": 0.6
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.73",
-          "fraction": 0.325
+          "value": "7.3",
+          "fraction": 0.73
         }
       ]
     },
@@ -1969,7 +1969,7 @@
         {
           "key": "mission_fit",
           "label": "Mission fit",
-          "value": "2/10",
+          "value": "2.0",
           "fraction": 0.2,
           "reason": "Sends meeting content into chat, outside governed spaces, which the profile calls out as not our focus."
         },
@@ -1988,14 +1988,14 @@
         {
           "key": "severity",
           "label": "Severity",
-          "value": "0.70",
-          "fraction": 0.5
+          "value": "7.0",
+          "fraction": 0.7
         },
         {
           "key": "recency",
           "label": "Recency",
-          "value": "0.60",
-          "fraction": 0.0
+          "value": "6.0",
+          "fraction": 0.6
         }
       ]
     }

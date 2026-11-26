@@ -130,12 +130,13 @@ def deals_value(prospects, accounts):
 
 
 def impact_bars(parts, max_accounts, fit):
-    """Mission fit plus the four demand inputs, each with a 0-1 fill for the card's bars."""
+    """Mission fit plus the four demand inputs. Scores read out of 10 with one decimal
+    and fill to that number; the two counts keep their own fills."""
     clip = lambda v: round(max(0.0, min(1.0, v)), 3)
     pillar = PILLAR_NAMES.get(fit["pillar"])
     return [
         {"key": "mission_fit", "label": "Mission fit",
-         "value": f"{fit['fit']}/10" + (f" · {pillar}" if pillar else ""),
+         "value": f"{fit['fit']:.1f}" + (f" · {pillar}" if pillar else ""),
          "fraction": clip(fit["fit"] / 10), "reason": fit["reason"]},
         {"key": "accounts", "label": "Accounts asking",
          "value": f"{parts['accounts']} ({parts['customers']} customers, {parts['prospects']} prospects)",
@@ -143,9 +144,9 @@ def impact_bars(parts, max_accounts, fit):
         {"key": "prospect_weight", "label": "Prospects asking",
          "value": deals_value(parts["prospects"], parts["accounts"]), "fraction": clip((parts["prospect_weight"] - 1) / 0.5)},
         {"key": "severity", "label": "Severity",
-         "value": f"{parts['severity']:.2f}", "fraction": clip((parts["severity"] - 0.4) / 0.6)},
+         "value": f"{parts['severity'] * 10:.1f}", "fraction": clip(parts["severity"])},
         {"key": "recency", "label": "Recency",
-         "value": f"{parts['recency']:.2f}", "fraction": clip((parts["recency"] - 0.6) / 0.4)},
+         "value": f"{parts['recency'] * 10:.1f}", "fraction": clip(parts["recency"])},
     ]
 
 

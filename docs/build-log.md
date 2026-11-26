@@ -39,7 +39,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 07:09 | 07:29 | 0.33 | Claude Code | Meter info icons and even meter spacing built; held for two info texts that didn't match the code |
 | 2026-11-26 | Code | 07:34 | 07:43 | 0.15 | Claude Code | Info icons finished: the two rewritten texts, Deals Waiting on It renamed Prospects Asking (pipeline label and 28 data labels); positions verified identical |
 | 2026-11-26 | Code | 07:43 | 07:53 | 0.17 | Claude Code | AI-matched records sorted by the model's confidence (ties: accounts, then title), at render in buildAIMatchesHTML(); new order check |
+| 2026-11-26 | Code | 07:55 | 08:05 | 0.17 | Claude Code | One score format: scores out of 10 with one decimal, bars fill to the number (no 0.4 / 0.6 floors), at the source, in the data and live; positions verified identical |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 4.23 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 35.3
+**Hours of work (all lanes):** 4.40 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 35.5

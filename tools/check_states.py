@@ -75,6 +75,10 @@ METER_JS=r"""async () => {
       const tip=b&&document.getElementById(b.getAttribute('aria-describedby'));
       ok('info '+item.id+' '+key,!!b&&b.tagName==='BUTTON'&&b.getAttribute('aria-label')==='About '+name&&!!tip&&tip.textContent===METER_INFO[key]&&tip.getAttribute('role')==='tooltip');
       if(!tip) continue;
+      // Scores read out of 10 with one decimal and fill to that number
+      if(['mission_fit','severity','recency','effort'].includes(key)){ const v=row.querySelector('.detail-strong').textContent, m=v.match(/^(\d{1,2}\.\d)( · |$)/);
+        ok('score format '+item.id+' '+key,!!m&&!v.includes('/10'));
+        if(m) ok('score fill '+item.id+' '+key,row.querySelector('.score-fill').style.getPropertyValue('--filled')===Math.round(+m[1]*10)+'%'); }
       if(key==='prospect_weight') ok('prospects label '+item.id,name==='Prospects Asking'&&b.getAttribute('aria-label')==='About Prospects Asking');
       const lc=getComputedStyle(row.querySelector('.score-label > span')).color;
       ok('icon color '+key,getComputedStyle(b).color===lc);
@@ -118,7 +122,7 @@ TRIAGE_JS="""async () => {
   ok('theme hover label',d.getAttribute('aria-label')===dotName(m)&&!/Effort/.test(d.querySelector('.dot-label').textContent));
   selectCluster(m); await wait(300);
   const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row[data-key=effort]');
-  ok('theme effort meter',!!em&&em.querySelector('.score-label > span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith('/10 · Low Confidence'));
+  ok('theme effort meter',!!em&&em.querySelector('.score-label > span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith(' · Low Confidence')&&!em.querySelector('.detail-strong').textContent.includes('/10'));
   closePanel(); $('#unprioritized-btn').click(); await wait(400);
   ok('theme impact',m.impactScore===m._record.impact_score);
   ok('theme done line',/On the map under [A-Za-z]+[.]/.test($('.card-done').innerText)&&!/estimated/i.test($('.card-done').innerText));
