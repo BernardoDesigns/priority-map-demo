@@ -876,8 +876,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Fixed against the side panel (it's transformed), placed in app.js */
+/* Fixed against the side panel (it's transformed), placed in app.js as wide as
+   the meter's bar track. Lines fill that width instead of balancing short. */
 .info-tip {
+  text-wrap: pretty;
   position: fixed;
   left: 0;
   top: 0;

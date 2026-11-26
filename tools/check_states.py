@@ -132,6 +132,10 @@ METER_JS=r"""async () => {
       const t=r(tip);
       ok('tip inside panel '+item.id+' '+key,t.left>=pr.left-0.5&&t.right<=pr.right+0.5&&t.top>=pr.top-0.5&&t.bottom<=pr.bottom+0.5&&getComputedStyle(tip).visibility==='visible');
       ok('one open '+key,$$('.info-tip.open').length===1);
+      // The tip spans the meter: the bar track's left and right edges
+      const tk=r(row.querySelector('.score-track'));
+      ok('tip spans track '+item.id+' '+key,Math.abs(t.left-tk.left)<=1&&Math.abs(t.right-tk.right)<=1);
+      ok('tip above or below '+item.id+' '+key,t.bottom<=r(b).top+0.5||t.top>=r(b).bottom-0.5);
     }
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     await wait(30);

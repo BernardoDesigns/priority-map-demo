@@ -1383,10 +1383,15 @@ function showTip(btn) {
   const panel = document.getElementById('side-panel');
   const pr = panel.getBoundingClientRect(), br = btn.getBoundingClientRect();
   const PAD = 12, GAP = 8;
-  tip.style.maxWidth = Math.min(260, pr.width - 2 * PAD) + 'px';
+  // As wide as the meter's bar track, lined up with its left and right edges
+  const track = btn.closest('.score-row')?.querySelector('.score-track');
+  const tr = track ? track.getBoundingClientRect() : null;
+  const span = tr ? Math.min(tr.width, pr.width - 2 * PAD) : Math.min(260, pr.width - 2 * PAD);
+  tip.style.width = span + 'px';
+  tip.style.maxWidth = span + 'px';
   tip.classList.add('open');
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = br.left + br.width / 2 - w / 2;
+  let x = tr ? tr.left : br.left + br.width / 2 - w / 2;
   x = Math.max(pr.left + PAD, Math.min(pr.right - PAD - w, x));
   let y = br.top - GAP - h;
   if (y < pr.top + PAD) y = br.bottom + GAP;
