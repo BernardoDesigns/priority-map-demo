@@ -77,9 +77,9 @@ Every effort score carries a confidence from 0 to 1. It uses the same lines as t
 | An engineer confirmed it | 0.2 |
 | Confirmed this quarter | 0.1 |
 
-**In the UI:** one extra line in the dot's hover label, under the name: `Effort Confidence: 0.9 · High`. Nothing else about effort is shown. It stays off the card.
+**In the UI:** the Engineering Effort meter on every cluster card, under the five impact bars after a small gap (it isn't an impact input): `3/10 · High Confidence`, the score out of 10 and the confidence word, with a bar filled to score / 10. Nothing about effort is in the hover label or the banner.
 
-**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. A promoted theme is a normal cluster on the map, so this line is where the missing estimate shows. A promoted request also wears the dashed "Estimated, Needs Review" state.
+**A promoted request or theme** has no similar work on file and no sign-off. Its effort is still the surface average, so its confidence is 0.1 · Low. A promoted theme is a normal cluster on the map, so its meter, `· Low Confidence`, is where the missing estimate shows. A promoted request also wears the dashed "Estimated, Needs Review" state.
 
 Promoted requests and themes get a floor of 0.1 · Low. The points table alone would give 0, but a floor keeps "unknown until a spike" visible instead of looking like no score.
 

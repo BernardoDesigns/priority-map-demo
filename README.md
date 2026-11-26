@@ -15,7 +15,7 @@ The sample dataset is synthetic, built for Atrium, a fictional company: the meet
 | **Size** | How many unique accounts are asking for it |
 | **Green banner** | The recommended priority: the best impact for the effort. There's no override in the tool |
 
-Dots carry no numbers, because position already does the ranking. Names show on hover and in the card. The hover label also says how sure the effort score is.
+Dots carry no numbers, because position already does the ranking. Names show on hover and in the card. Each card ends with an Engineering Effort meter: the score out of 10 and how sure engineering is of it.
 
 **On first load** nothing is open, selected or filtered: the whole map is lit. The banner names the recommended priority and why, and its dot wears the same halo as its dot on the matrix. Clicking the banner, or its dot on the matrix, opens its card. Closing the panel comes back to this state.
 

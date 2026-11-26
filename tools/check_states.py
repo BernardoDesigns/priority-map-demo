@@ -67,7 +67,11 @@ TRIAGE_JS="""async () => {
   $('[data-action=promote-theme]').click(); await wait(300); counts('promote',N-1,O);
   let m=D[D.length-1], d=document.getElementById('d'+m.id);
   ok('theme dot',!d.classList.contains('dot-manual')&&cs(d).opacity==='1'&&cs(d).borderTopWidth==='0px'&&cs(d).backgroundColor===$('.fbtn[data-s='+m.s+']').style.borderColor);
-  ok('theme hover line',/Effort Confidence: 0.1 · Low/.test(d.getAttribute('aria-label')));
+  ok('theme hover label',d.getAttribute('aria-label')===dotName(m)&&!/Effort/.test(d.querySelector('.dot-label').textContent));
+  selectCluster(m); await wait(300);
+  const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row-effort');
+  ok('theme effort meter',!!em&&em.querySelector('.score-head span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith('/10 · Low Confidence'));
+  closePanel(); $('#unprioritized-btn').click(); await wait(400);
   ok('theme impact',m.impactScore===m._record.impact_score);
   ok('theme done line',/On the map under [A-Za-z]+[.]/.test($('.card-done').innerText)&&!/estimated/i.test($('.card-done').innerText));
   $('[data-action=undo]').click(); await wait(300); counts('undo promote',N,O);

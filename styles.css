@@ -278,15 +278,6 @@ body {
   z-index: 40;
 }
 
-.dot-label-effort {
-  margin-top: 2px;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  font-weight: 400;
-  color: color-mix(in srgb, var(--tooltip-text) 70%, var(--tooltip-bg));
-  white-space: nowrap;
-}
-
 /* Measured in app.js, never shown */
 .dot-label-ruler { left: 0; top: 0; bottom: auto; transform: none; visibility: hidden }
 
@@ -823,6 +814,9 @@ body {
 .impact-heading + .detail-text { margin-top: 4px }
 
 .score-rows { display: grid; gap: 10px; margin-top: 14px }
+
+/* Effort isn't an impact input: a small gap sets it apart from the five bars */
+.score-row-effort { margin-top: 8px }
 
 .score-head {
   display: flex;

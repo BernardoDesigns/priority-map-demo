@@ -447,10 +447,24 @@ function accountSplit(nids) {
   return kinds.length > 1 ? (customers + prospects) + ' (' + kinds.join(', ') + ')' : kinds[0] || 'none named';
 }
 
-// Five bars, mission fit first. Only the accounts bar moves during a session;
-// the rest is the pipeline's and waits for the next run.
+function scoreRow(label, value, fraction, cls = '') {
+  return `<div class="score-row${cls ? ' ' + cls : ''}">
+      <div class="score-head"><span>${toTitleCase(label)}</span><span class="detail-strong">${value}</span></div>
+      <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
+    </div>`;
+}
+
+// Engineering's number, set apart from the impact bars because it isn't one of
+// their inputs. Anything promoted has the surface average and no sign-off.
+function effortRow(item) {
+  const score = Math.round(item.x) / 10;
+  const word = item.effortModel?.confidence_word || 'Low';
+  return scoreRow('Engineering Effort', score + '/10 · ' + toTitleCase(word) + ' Confidence', score / 10, 'score-row-effort');
+}
+
+// Five bars, mission fit first, then the effort meter. Only the accounts bar
+// moves during a session; the rest is the pipeline's and waits for the next run.
 function buildScoreHTML(item) {
-  if (!item.bars.length) return '';
   const rows = item.bars.map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
@@ -459,17 +473,14 @@ function buildScoreHTML(item) {
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     }
-    return `<div class="score-row">
-      <div class="score-head"><span>${toTitleCase(b.label)}</span><span class="detail-strong">${value}</span></div>
-      <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
-    </div>`;
+    return scoreRow(b.label, value, fraction);
   }).join('');
   const joined = item.joined.length
     ? '<div class="detail-text">' + countCopy(item.joined.length, {
         many: 'requests accepted this session. Impact and the summary update on the next pipeline run.',
         one: 'One request accepted this session. Impact and the summary update on the next pipeline run.', zero: '' }) + '</div>'
     : '';
-  return `<div class="score-rows">${rows}${joined}</div>`;
+  return `<div class="score-rows">${rows}${joined}${effortRow(item)}</div>`;
 }
 
 // Two sentences as one piece: one space, one period between them.
@@ -484,8 +495,8 @@ function fitReason(bars) {
   return bars?.find(b => b.key === 'mission_fit')?.reason || '';
 }
 
-// The score, one paragraph, then the bars behind it. A single promoted request
-// has no bars yet, just the surface average.
+// The score, one paragraph, then the bars behind it and the effort meter. A
+// single promoted request has no impact bars yet, just the meter.
 function buildImpactHTML(item) {
   const summary = joinSentences(item.trust, fitReason(item.bars));
   return `<div>
@@ -1114,29 +1125,14 @@ function paintDot(d, item) {
   d.style.height = size + 'px';
   d.style.zIndex = 100 - size;
   d.dataset.title = dotName(item);
-  const effort = effortLine(item);
-  d.setAttribute('aria-label', d.dataset.title + ', ' + effort);
-  fillLabel(d.querySelector('.dot-label'), d.dataset.title, effort);
-}
-
-// How sure engineering is of the effort score. A promoted request or theme has
-// no similar work on file and no sign-off.
-function effortLine(item) {
-  const { confidence, confidence_word } = item.effortModel || { confidence: 0.1, confidence_word: 'Low' };
-  return 'Effort Confidence: ' + confidence + ' · ' + confidence_word;
-}
-
-function fillLabel(el, name, effort) {
-  el.children[0].textContent = name;
-  el.children[1].textContent = effort;
+  d.setAttribute('aria-label', d.dataset.title);
+  d.querySelector('.dot-label').textContent = d.dataset.title;
 }
 
 function makeLabel(cls) {
   const el = document.createElement('div');
   el.className = cls;
   el.setAttribute('aria-hidden', 'true');
-  el.append(document.createElement('div'), document.createElement('div'));
-  el.children[1].className = 'dot-label-effort';
   return el;
 }
 
@@ -1148,7 +1144,7 @@ function labelSize(item) {
     labelRuler = makeLabel('dot-label dot-label-ruler');
     document.getElementById('scatter').appendChild(labelRuler);
   }
-  fillLabel(labelRuler, dotName(item), effortLine(item));
+  labelRuler.textContent = dotName(item);
   return { w: labelRuler.offsetWidth, h: labelRuler.offsetHeight };
 }
 
