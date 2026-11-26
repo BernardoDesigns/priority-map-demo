@@ -154,9 +154,8 @@ async def walk(pg,w):
     nonlocal n; n+=1
     for f in await pg.evaluate(INV): bad.append(f'{tag}: {f}')
   async def open_search():
-    if await is_open() and (phone or await pg.evaluate("panelMode")=='mission'):
-      if await pg.evaluate("panelMode")=='mission' or phone and not await pg.is_visible('#search-input'):
-        await pg.click('#panel-close'); await pg.wait_for_timeout(300)
+    if phone and await is_open() and not await pg.is_visible('#search-input'):
+      await pg.click('#panel-close'); await pg.wait_for_timeout(300)
     if not await is_open():
       await pg.click('#toolbar-search-input' if phone else '#search-btn'); await pg.wait_for_timeout(400)
   async def search(q):
@@ -180,7 +179,6 @@ async def walk(pg,w):
     'recommendation':[('#alert-banner .alert-title',)],
     'triage themes':[('#unprioritized-btn',)],
     'triage omitted':[('#unprioritized-btn',),('[data-section=omitted]',)],
-    'mission':[('#mission-link',)],
     'search':[('#toolbar-search-input' if phone else '#search-btn',)],
   }
   actions={

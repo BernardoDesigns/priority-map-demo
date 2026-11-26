@@ -33,7 +33,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-25 | Code | 17:29 | 17:37 | 0.13 | Claude Code | Mission panel: search bar removed in that state only |
 | 2026-11-25 | Code | 17:56 | 18:17 | 0.35 | Claude Code | Search bug round: search clears the map state, results cover every surface, state walk check; Sweet Spot gradient removed |
 | 2026-11-25 | Code | 18:21 | 18:35 | 0.23 | Claude Code | Dimming follows the view: touched clusters lit only in triage; exact lit-set check |
+| 2026-11-26 | Code | 05:50 | 06:10 | 0.33 | Claude Code | Mission panel and footer link removed (ranking unchanged, positions verified identical); footer note plain text; footer spacing 24/16/16 |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 2.70 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 22.0
+**Hours of work (all lanes):** 3.03 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 33.5

@@ -41,7 +41,6 @@ let panelMode = null; // 'category' | 'unprioritized' | 'search'
 // Themes, requests the AI left off the map, and single requests. `decision` on any of them is this session's call; null means open.
 let TRIAGE = { themes: [], omitted: [], singles: [] };
 let triageSection = 'themes';
-let COMPANY = null; // Atrium's profile: mission, customer, pillars, weights
 let FEEDBACK = {}; // notion_id -> [record], every record in the dataset
 let selected = null; // the cluster whose card is open, or null
 let renderBaseBody = null; // renderer for the active panel mode's native body
@@ -146,15 +145,6 @@ async function loadCascades() {
   } catch (e) {
     console.warn('moderate_cascades.json:', e.message);
     return [];
-  }
-}
-
-async function loadCompany() {
-  try {
-    return await loadJSON('/data/company.json');
-  } catch (e) {
-    console.warn('company.json:', e.message);
-    return null;
   }
 }
 
@@ -325,8 +315,6 @@ function panelTop(behavior) {
 function openPanel() {
   const panel = document.getElementById('side-panel');
   panel.classList.add('open');
-  // The mission is reading, not finding: no search there
-  panel.classList.toggle('panel-mission', panelMode === 'mission');
   document.getElementById('panel-overlay').classList.add('open');
   document.body.classList.add('panel-open');
   respaceAfterSlide();
@@ -655,38 +643,6 @@ function refreshPanel(key) {
   scroller.scrollTop = top;
   const card = [...bodyEl.querySelectorAll('.card')].find(c => c.dataset.key === key);
   card?.querySelector('button, select')?.focus({ preventScroll: true });
-}
-
-/* ── Mission panel ── */
-
-function openMissionPanel() {
-  if (!COMPANY) return;
-  if (panelMode === 'mission') { closePanel(); return; }
-  panelMode = 'mission';
-  // The mission ranks everything, so nothing is singled out
-  setSurface(null);
-  clearSelection();
-  renderBaseBody = renderMissionBody;
-  resetSearchInput();
-  renderBaseBody();
-  panelTop();
-  openPanel();
-}
-
-function renderMissionBody() {
-  const { name, one_liner, mission, primary_customer: customer, pillars, weighting: w } = COMPANY;
-  document.getElementById('panel-title').textContent = name + "'s Mission";
-  document.getElementById('panel-count').textContent = one_liner;
-  const card = inner => '<div class="card"><div class="card-body">' + inner + '</div></div>';
-  const block = (label, inner) => '<div><div class="detail-label">' + label + '</div>' + inner + '</div>';
-  document.getElementById('panel-body').innerHTML =
-    card(block('Mission', '<div class="item-title">' + mission + '</div>')
-      + block('How It Counts', '<div class="detail-text">Impact is ' + Math.round(w.mission_fit * 100) + '% mission fit and '
-        + Math.round(w.demand * 100) + '% customer demand. Leadership owns the mission and the weights. The AI applies them and gives a reason on every score.</div>'))
-    + card(block('Primary Customer', '<div class="detail-text">' + customer.segment + '</div>')
-      + block('Who Signs', '<div class="detail-text">' + customer.economic_buyer + '</div>'))
-    + card(block('Three Pillars', pillars.map(p =>
-        '<div class="pillar"><div class="item-title">' + toTitleCase(p.name) + '</div><div class="detail-text">' + p.description + '</div></div>').join('')));
 }
 
 /* ── Search panel ── */
@@ -1329,10 +1285,9 @@ window.addEventListener('resize', () => {
 /* ── Init ── */
 
 async function init() {
-  const [clusters, cascades, triageData, allFeedback, company] = await Promise.all([
-    loadClusters(), loadCascades(), loadTriage(), allFeedbackRecords(), loadCompany(),
+  const [clusters, cascades, triageData, allFeedback] = await Promise.all([
+    loadClusters(), loadCascades(), loadTriage(), allFeedbackRecords(),
   ]);
-  COMPANY = company;
 
   clusters.forEach(c => {
     if (CATEGORY_MERGE[c.surface]) c.surface = CATEGORY_MERGE[c.surface];
@@ -1378,13 +1333,6 @@ async function init() {
       setSurface('__unprioritized__');
       openUnprioritizedPanel();
     };
-  }
-
-  // The footer note links to the mission; without the profile it's plain text
-  const missionLink = document.getElementById('mission-link');
-  if (missionLink && COMPANY) {
-    missionLink.setAttribute('href', '#');
-    missionLink.onclick = e => { e.preventDefault(); openMissionPanel(); };
   }
 
   // Wire panel controls

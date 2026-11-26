@@ -127,7 +127,7 @@ body {
 .main {
   max-width: 920px;
   margin: 0 auto;
-  padding: 36px 28px 96px;
+  padding: 36px 28px 0;  /* the footer owns the space below the copyright */
   transition: margin .35s cubic-bezier(.4, 0, .2, 1), max-width .35s cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -170,7 +170,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;  /* collapses with the footer: 24px to the note */
 }
 
 .matrix-toolbar {
@@ -529,8 +529,8 @@ body {
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   color: var(--text3);
-  padding: 0 0 24px;
-  margin-top: 40px;
+  padding: 0 0 16px;
+  margin-top: 24px;
 }
 
 .footer-note {
@@ -539,9 +539,7 @@ body {
   color: var(--text2);
   text-align: left;
   line-height: 1.5;
-  /* The room the note gave up stays below it, so the copyright line doesn't move */
-  min-height: 4.5em;
-  margin-bottom: 50px;
+  margin-bottom: 16px;
 }
 
 /* ── Alert banner ── */
@@ -774,7 +772,6 @@ body {
   padding: 14px 24px;
   border-bottom: 1px solid var(--border);
 }
-.panel-mission .panel-search { display: none; }
 
 .panel-search .search-field-wrap {
   margin-bottom: 0;
@@ -920,26 +917,6 @@ body {
   line-height: 1.5;
   color: var(--text2);
 }
-
-/* ── Mission ── */
-.footer-link { color: inherit }
-
-.footer-link[href] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footer-link[href]:hover { color: var(--text) }
-
-.footer-link:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.panel-body .card .card-body:first-child { border-top: none; padding-top: 0 }
-
-.pillar { margin-top: 10px }
-.pillar .item-title { margin-bottom: 2px }
 
 /* ── Triage ── */
 .triage-sections {
