@@ -1164,10 +1164,11 @@ function sync() {
   D.forEach(item => {
     const d = document.getElementById('d' + item.id);
     if (!d) return;
-    // Dimming follows the view: no filter lights everything, a surface lights
-    // exactly its dots, and triage lights what this session's decisions touched
+    // Dimming follows the view: no filter lights everything, or only the
+    // cluster chosen directly; a surface lights exactly its dots; triage lights
+    // what this session's decisions touched
     let show;
-    if (!active) show = true;
+    if (!active) show = !selected || item === selected;
     else if (active === '__unprioritized__') show = !!item._record || item.joined.length > 0;
     else show = item.s === active;
     d.classList.toggle('dot-dim', !show);
@@ -1546,11 +1547,14 @@ async function init() {
   // dot and the matrix dot marks the recommendation.
 }
 
-// One way in for "look at this cluster": fill its surface pill, dim the rest
-// and open its card.
+// One way in for "look at this cluster". Selection lights what you chose:
+// inside a surface you already picked, the whole surface stays lit and its pill
+// filled; from anywhere else (a dot, the banner, search, another surface) the
+// filter drops and only this cluster is lit. Its card opens either way.
 function selectCluster(item) {
-  setSurface(item.s);
+  const inSurface = !!active && active === item.s;
   openCategoryPanel(item);
+  setSurface(inSurface ? item.s : null);
 }
 
 /* ── Banner ──

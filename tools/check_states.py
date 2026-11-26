@@ -17,7 +17,10 @@ MEASURE="""async () => {
     const bi=el.querySelector('.alert-icon'), num=document.querySelector('#panel-body .card .item-num'), sh=e=>getComputedStyle(e).boxShadow;
     const rings=bi.classList.contains('dot-ring')===(item===rec)&&/6px/.test(sh(bi))
       &&[d,num].every(e=>/2px/.test(sh(e))&&/6px/.test(sh(e))===(item===rec));
-    res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims&&rings]);
+    // Chosen directly (no surface picked): only this dot is lit and no pill fills
+    const lit=[...document.querySelectorAll('.dot:not(.dot-dim)')].map(e=>e.id);
+    const alone=lit.length===1&&lit[0]==='d'+item.id&&!document.querySelector('.fbtn[data-s].fbtn-filled');
+    res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims&&rings&&alone]);
   }
   closePanel(); await new Promise(r=>setTimeout(r,450));
   const el=document.getElementById('alert-banner');
@@ -224,8 +227,8 @@ INV="""() => {
   const rings=$$('.dot.dot-ring');
   ok('one ring, the selected',rings.length===(selected?1:0)&&(!selected||rings[0]===dot(selected)));
   ok('selected not dimmed',!selected||!dot(selected).classList.contains('dot-dim'));
-  // Dimming follows the view: no filter lights all, a surface exactly its dots, triage exactly what this session touched
-  const want=D.filter(i=>!active||(active==='__unprioritized__'?!!i._record||i.joined.length>0:i.s===active)).map(i=>i.id).sort((a,b)=>a-b);
+  // Dimming follows the view: no filter lights all (or only the cluster chosen directly), a surface exactly its dots, triage exactly what this session touched
+  const want=D.filter(i=>!active?(!selected||i===selected):(active==='__unprioritized__'?!!i._record||i.joined.length>0:i.s===active)).map(i=>i.id).sort((a,b)=>a-b);
   const lit=D.filter(i=>!dot(i).classList.contains('dot-dim')).map(i=>i.id).sort((a,b)=>a-b);
   ok('lit set '+JSON.stringify(lit)+' want '+JSON.stringify(want),JSON.stringify(lit)===JSON.stringify(want));
   ok('filled pill is active',JSON.stringify($$('.fbtn[data-s].fbtn-filled').map(b=>b.dataset.s))===JSON.stringify(SK.includes(active)?[active]:[]));
@@ -323,6 +326,13 @@ async def walk(pg,w):
       if phone: await pg.click('#panel-close'); await pg.wait_for_timeout(350)
       i=promoted.get(s_) or await pg.evaluate(f"D.find(i=>i.s==='{s_}').id")
       await pg.click(f'#d{i}'); await pg.wait_for_timeout(350); await check(f'{w} three surfaces / select {s_}')
+      # Inside a chosen surface the surface stays lit and its pill filled; on phones the pill
+      # was closed first, so this was a direct click: only the dot is lit
+      if await pg.evaluate("active")!=(None if phone else s_): bad.append(f'{w} select {s_}: active {await pg.evaluate("active")}')
+      if not phone:
+        o=await pg.evaluate(f"D.find(i=>i.s!=='{s_}').id")
+        await pg.click(f'#d{o}', force=True); await pg.wait_for_timeout(350); await check(f'{w} three surfaces / other surface from {s_}')
+        if await pg.evaluate(f"active===null&&selected.id==={o}&&document.querySelectorAll('.dot:not(.dot-dim)').length===1")!=True: bad.append(f'{w} other surface from {s_}: filter not dropped')
     await triage('themes')
     for key,_ in picks: await pg.click(card(key)+' [data-action=undo]'); await pg.wait_for_timeout(300)
     await check(f'{w} three surfaces / undo'); await pg.click('#panel-close'); await pg.wait_for_timeout(400); await check(f'{w} three surfaces / close')

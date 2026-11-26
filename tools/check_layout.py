@@ -16,7 +16,7 @@ wholeMapLit:active===null&&!document.querySelector('.fbtn-filled')&&!document.qu
 OPEN="""(()=>{const rec=D.find(i=>i._recommended),b=document.getElementById('alert-banner'),s=e=>getComputedStyle(e).boxShadow,bd=b.querySelector('.alert-icon'),md=document.getElementById('d'+rec.id),card=document.querySelector('#panel-body .card');
 return {cardOpen:document.getElementById('side-panel').classList.contains('open')&&card.querySelector('.item-title').textContent===rec.title,
 ringAndHalo:s(bd)===s(md)&&s(bd)===s(card.querySelector('.item-num'))&&/2px.*6px/.test(s(bd))&&bd.classList.contains('dot-ring'),bannerFull:!b.classList.contains('alert-dim'),
-itsSurface:active===rec.s&&[...document.querySelectorAll('.fbtn-filled')].map(x=>x.dataset.s).join()===rec.s&&D.every(i=>document.getElementById('d'+i.id).classList.contains('dot-dim')===(i.s!==rec.s)),cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
+onlyItLit:active===null&&!document.querySelector('.fbtn-filled')&&D.every(i=>document.getElementById('d'+i.id).classList.contains('dot-dim')===(i!==rec)),cardGreen:getComputedStyle(card).borderColor===getComputedStyle(b).borderColor,eyebrow:card.querySelector('.alert-eyebrow').textContent==='Recommended Priority',noPill:![...card.querySelectorAll('.card-top .tag')].some(t=>/recommended/i.test(t.textContent))}})()"""
 def ok(r): return True if all(r.values()) else 'FAIL '+', '.join(k for k,v in r.items() if not v)
 async def main():
   async with async_playwright() as p:
