@@ -563,7 +563,7 @@ function buildSignalsHTML(item) {
 }
 
 // Requests the model matched and the reviewer confirmed. The same request from
-// several accounts reads as one row.
+// several accounts reads as one row, in order of the model's confidence.
 function buildAIMatchesHTML(item) {
   if (!item.aiMatches.length) return '';
   const groups = new Map();
@@ -572,7 +572,12 @@ function buildAIMatchesHTML(item) {
     if (!groups.has(key)) groups.set(key, { ...m, accounts: new Set() });
     groups.get(key).accounts.add(expandCustomerName(m.account));
   });
-  const rows = [...groups.values()].map(m => `<div class="ai-match">
+  // The model's confidence, highest first. Ties go to more accounts, then the
+  // title, so the order never depends on data order or IDs. Sorted here, at
+  // render, so anything added to the list in a session slots in by its own.
+  const sorted = [...groups.values()].sort((x, y) =>
+    y.confidence - x.confidence || y.accounts.size - x.accounts.size || x.subject.localeCompare(y.subject));
+  const rows = sorted.map(m => `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
     <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · ${m.confidence.toFixed(2)} · ${toTitleCase(m.confidence_word)}</span></div>
     <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
   </div>`).join('');

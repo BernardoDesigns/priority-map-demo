@@ -45,6 +45,7 @@ async def dimmed(pg):
 # Triage: two sections in order, the pill and the section pills agree after every promote,
 # overrule and undo (from the panel, the card's Remove, and search), a promoted theme is a
 # normal cluster, a single request stays estimated, the active section is always filled.
+# AI-matched records in descending confidence (ties: accounts, then title).
 # Meters: every cluster card's meters share one rhythm (label row, label to bar,
 # bar to the next label), every meter has an info button named for it whose
 # described text is the map's, the tip stays inside the panel, one opens at a
@@ -65,6 +66,10 @@ METER_JS=r"""async () => {
       ok('label to bar '+item.id+'/'+k,near(tracks[k].top-h.bottom,tracks[0].top-heads[0].bottom));
       if(k) ok('bar to label '+item.id+'/'+k,near(h.top-tracks[k-1].bottom,heads[1].top-tracks[0].bottom)); });
     const pr=r($('#side-panel'));
+    // AI-matched: highest confidence first, then more accounts, then the title
+    const am=[...card.querySelectorAll('.ai-match')].map(x=>[+x.dataset.confidence,+x.dataset.accounts,x.querySelector('.suggest-title').textContent]);
+    ok('ai-matched order '+item.id,am.every((m,k)=>!k||am[k-1][0]>m[0]||am[k-1][0]===m[0]&&(am[k-1][1]>m[1]||am[k-1][1]===m[1]&&am[k-1][2].localeCompare(m[2])<=0)));
+    ok('ai-matched shown '+item.id,am.length===new Set(item.aiMatches.map(m=>m.subject+'|'+m.confidence+'|'+m.reason)).size);
     for (const row of rows) {
       const key=row.dataset.key, b=row.querySelector('.info-btn'), name=row.querySelector('.score-label > span').textContent;
       const tip=b&&document.getElementById(b.getAttribute('aria-describedby'));
