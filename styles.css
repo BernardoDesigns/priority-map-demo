@@ -20,6 +20,7 @@
   --cascade-accent: #1D9E75;
   --tooltip-bg: #FFFFFF;
   --tooltip-text: #1A1918;
+  --switch: #959595;  /* the mode switch's pill and moons, from the Figma, the same in both modes */
   --r: 10px;
   --r-sm: 6px;
   color-scheme: dark;
@@ -37,7 +38,6 @@
   --text: #1A1918;
   --text2: #6A6866;
   --text3: #4d4d4d;
-  --recommended: #0F6E50;
   --score-cool: #56658C;
   --score-warm: #C0605F;
   --score-hot: #D63A18;
@@ -184,55 +184,56 @@ body {
 }
 
 /* ── Light / dark switch ──
-   An outline pill on the page: track in the page's background, outline and moon
-   in the text color, so both flip with the mode. Moon left in light mode, right
-   in dark. Only the moon moves; the page changes instantly. */
+   Bernardo's Figma frames "Light" (1:100) and "Dark" (1:102), used verbatim: one
+   34 x 19 SVG at 1x, a 1px #959595 pill with no fill, a filled moon in light mode
+   and an outlined one in dark. A click slides the moon across on the panel's timing.
+   The button pads the visible switch to a 44 x 44 hit area; negative margins give
+   the padding back, so the row lays out around the 34 x 19 switch alone and its
+   right edge stays flush with the banner. */
 .theme-switch {
-  --switch-h: 31px;
+  --hit-x: 5px;     /* (44 - 34) / 2 */
+  --hit-y: 12.5px;  /* (44 - 19) / 2 */
   flex: 0 0 auto;
-  position: relative;
-  width: 56px;
-  height: var(--switch-h);
+  display: block;
+  padding: var(--hit-y) var(--hit-x);
+  margin: 0 calc(-1 * var(--hit-x)) calc(-1 * var(--hit-y));
   /* Under 768 the switch is level with the title's first line, wherever it wraps */
-  margin-top: calc((26px * 1.15 - var(--switch-h)) / 2);
-  padding: 0;
-  border: 2px solid var(--text);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
+  margin-top: calc((26px * 1.15 - 19px) / 2 - var(--hit-y));
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
 @media (min-width: 768px) {
-  .theme-switch { margin-top: 0 }
+  .theme-switch { margin-top: calc(-1 * var(--hit-y)) }
 }
 
-.theme-switch:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 3px;
-}
+.theme-svg { display: block; width: 34px; height: 19px; overflow: visible }
+/* The track fills like the side panel's close button (--raised), in both modes */
+.theme-svg rect { stroke: var(--switch); fill: var(--raised) }
+.theme-svg path { fill: var(--switch) }
 
-/* A filled crescent opening to the upper right; the round stroke softens its tips */
-.theme-moon {
-  position: absolute;
-  top: 50%;
-  left: 3px;
-  width: 21px;
-  height: 21px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transform: translateY(-50%);
-  transition: transform .25s var(--panel-curve);
-}
-
-/* 52px inside the outline, 3px clear each side: the moon travels 25px. Keyed to
-   data-theme (set before first paint), so the moon never slides in on load. */
-[data-theme="dark"] .theme-moon { transform: translate(25px, -50%) }
+/* One moon per mode. On a click the moon travels to the other end on the panel's
+   pace and curve (--panel-ease) and crossfades from filled to outlined, so each end
+   state is the Figma frame exactly. The moons' centers sit 15px apart (x 9 and 24).
+   The outer .moon-dark group takes the motion; the inner translate(16 1) is the
+   Figma's, untouched. data-theme is set before first paint, so nothing moves on load. */
+.moon-light,
+.moon-dark { transition: transform var(--panel-ease), opacity var(--panel-ease) }
+[data-theme="dark"] .moon-light { transform: translateX(15px); opacity: 0 }
+[data-theme="light"] .moon-dark { transform: translateX(-15px); opacity: 0 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-moon { transition: none }
+  .moon-light,
+  .moon-dark { transition: none }
+}
+
+/* The keyboard ring hugs the pill, outside it, not the transparent hit area */
+.theme-switch:focus-visible { outline: none }
+.theme-switch:focus-visible .theme-svg {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
 .hero-phrase { display: inline-block; white-space: nowrap }

@@ -1,9 +1,12 @@
-"""The deck screenshot set, shot from disk (no server). Light theme, 2x.
+"""The deck screenshot set, shot from disk (no server), in both themes, 2x.
 
-    .venv/bin/python -I tools/deck_shots.py . docs/shots
+    .venv/bin/python -I tools/deck_shots.py . docs/shots [light|dark|both]
 
-Each shot is named for what it shows. Prints one line per shot and any page
-errors. Rerun it whenever the UI changes and Bernardo approves the new look.
+Each shot is named for what it shows. Light keeps the plain names; dark adds
+-dark before the width (default-recommendation-dark-1440.png). The theme is
+set through the saved choice, the same way the switch sets it. Prints one line
+per shot and any page errors. Rerun it whenever the UI changes and Bernardo
+approves the new look.
 """
 import sys, pathlib, mimetypes, asyncio
 from playwright.async_api import async_playwright
@@ -11,6 +14,8 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(sys.argv[1]).resolve()
 OUT = pathlib.Path(sys.argv[2]).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
+WHICH = sys.argv[3] if len(sys.argv) > 3 else 'both'
+THEMES = ('light', 'dark') if WHICH == 'both' else (WHICH,)
 
 REC = "D.find(i=>i._recommended)"
 OTHER = "D.find(i=>!i._recommended&&D.filter(j=>j.s===i.s).length>1)"
@@ -21,9 +26,17 @@ async def main():
     errors = []
     async with async_playwright() as p:
         b = await p.chromium.launch()
+        for theme in THEMES:
+            await shoot(b, theme, errors)
+        await b.close()
+    print('page errors:', errors or 'none')
+    sys.exit(1 if errors else 0)
 
+
+async def shoot(b, theme, errors):
         async def page(w, h):
-            pg = await b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme='light')
+            pg = await b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=theme)
+            await pg.add_init_script(f"try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")
             pg.on('pageerror', lambda e: errors.append(str(e)))
 
             async def route(r):
@@ -42,6 +55,9 @@ async def main():
             return pg
 
         async def shot(pg, name, full=False):
+            if theme == 'dark':
+                stem, width = name[:-4].rsplit('-', 1)
+                name = f'{stem}-dark-{width}.png'
             await pg.mouse.move(1, 1)
             await pg.wait_for_timeout(250)
             await pg.screenshot(path=str(OUT / name), full_page=full)
@@ -123,8 +139,5 @@ async def main():
         await pg.wait_for_timeout(500)
         await shot(pg, 'triage-omitted-390.png')
         await pg.close()
-        await b.close()
-    print('page errors:', errors or 'none')
-    sys.exit(1 if errors else 0)
 
 asyncio.run(main())

@@ -1,4 +1,4 @@
-import sys, pathlib, mimetypes, asyncio
+import sys, json, pathlib, mimetypes, asyncio
 from playwright.async_api import async_playwright
 ROOT=pathlib.Path(sys.argv[1]); OUT=pathlib.Path(sys.argv[2])
 MEASURE="""async () => {
@@ -125,36 +125,72 @@ NUM_JS=r"""async () => {
 # bar to the next label), every meter has an info button named for it whose
 # described text is the map's, the tip stays inside the panel, one opens at a
 # time, and Escape closes the tip without closing the panel.
-# The light / dark switch: 56 x 31 at every width, flush with the banner's right
-# edge, centered on the title at 768 and up and level with its first line below,
-# clear of the title (also beside the open panel); a role=switch whose aria-checked,
-# data-theme, the moon's side and the saved choice agree after each toggle.
+# The light / dark switch is Bernardo's Figma SVG verbatim (frames Light 1:100 and
+# Dark 1:102): rendered 34 x 19 at 1x, the viewBox, rect and both path d strings
+# exactly as given, #959595 everywhere (no pure black or white), only the light
+# moon in light mode and only the dark moon in dark, the same box in both modes, a
+# hit area of at least 44 x 44. Flush with the banner's right edge, level with the
+# title's first line (centered on the one-line title at 768 and up), clear of the
+# title (also beside the open panel); aria-checked, data-theme and the saved choice
+# agree after each toggle.
+SWITCH_SPEC = {
+  'viewBox': '0 0 34 19',
+  'rect': {'x': '0.5', 'y': '0.5', 'width': '33', 'height': '18', 'rx': '9'},
+  'light': 'M8.49013 3C8.46086 3.00005 8.43165 3.00266 8.40283 3.0078C6.81071 3.29059 5.37954 4.15251 4.38498 5.42753C3.39042 6.70254 2.90282 8.30048 3.0161 9.91355C3.12938 11.5266 3.83552 13.0407 4.99852 14.1642C6.16152 15.2877 7.69911 15.9412 9.31513 15.9986C9.39718 16.0016 9.47923 15.9986 9.56058 15.9986C10.61 15.9992 11.6441 15.7471 12.5755 15.2636C13.5069 14.7801 14.3082 14.0794 14.9116 13.2208C14.9605 13.1469 14.9891 13.0613 14.9944 12.9728C14.9997 12.8842 14.9816 12.7958 14.9419 12.7165C14.9022 12.6372 14.8423 12.5698 14.7682 12.521C14.6941 12.4722 14.6085 12.4438 14.5199 12.4387C13.521 12.351 12.5556 12.0349 11.6984 11.5146C10.8412 10.9944 10.1151 10.284 9.57617 9.43837C9.03728 8.59274 8.70006 7.63452 8.59057 6.63777C8.48108 5.64102 8.60226 4.63245 8.94473 3.69C8.97387 3.6146 8.98457 3.53332 8.97594 3.45295C8.96731 3.37257 8.93961 3.29542 8.89514 3.22792C8.85066 3.16042 8.79071 3.10452 8.72026 3.06487C8.64981 3.02523 8.57091 3.00299 8.49013 3Z',
+  'dark': 'M6.75124 2.7068C6.52202 3.68541 6.49083 4.69999 6.65951 5.69083C6.82819 6.68168 7.19332 7.62878 7.73344 8.47643C8.27355 9.32407 8.97774 10.0551 9.80456 10.6266C10.6314 11.1981 11.5642 11.5984 12.548 11.8041C12.0307 12.3392 11.4112 12.765 10.7262 13.0561C10.0413 13.3472 9.3048 13.4977 8.56054 13.4987C8.49129 13.4987 8.42144 13.5013 8.35164 13.4987C7.05597 13.4529 5.81729 12.9547 4.85072 12.0906C3.88416 11.2265 3.25079 10.0512 3.06061 8.76875C2.87042 7.48629 3.13545 6.17773 3.80965 5.07034C4.48385 3.96295 5.52464 3.12669 6.75124 2.7068V2.7068ZM7.48999 1.5C7.46072 1.50005 7.43151 1.50266 7.40269 1.5078C5.81057 1.79059 4.3794 2.65251 3.38483 3.92753C2.39027 5.20254 1.90267 6.80048 2.01595 8.41355C2.12923 10.0266 2.83538 11.5407 3.99838 12.6642C5.16138 13.7877 6.69897 14.4412 8.31499 14.4986C8.39704 14.5016 8.47909 14.4986 8.56044 14.4986C9.60985 14.4992 10.644 14.2471 11.5754 13.7636C12.5067 13.2801 13.308 12.5794 13.9114 11.7208C13.9604 11.6469 13.9889 11.5613 13.9942 11.4728C13.9995 11.3842 13.9814 11.2958 13.9417 11.2165C13.902 11.1372 13.8421 11.0698 13.768 11.021C13.694 10.9722 13.6083 10.9438 13.5198 10.9387C12.5209 10.851 11.5555 10.5349 10.6983 10.0146C9.84104 9.49439 9.11492 8.784 8.57603 7.93837C8.03714 7.09274 7.69991 6.13452 7.59042 5.13777C7.48094 4.14102 7.60211 3.13245 7.94459 2.19C7.97373 2.1146 7.98442 2.03332 7.9758 1.95295C7.96717 1.87257 7.93947 1.79542 7.89499 1.72792C7.85052 1.66042 7.79056 1.60452 7.72012 1.56487C7.64967 1.52523 7.57077 1.50299 7.48999 1.5V1.5Z',
+}
 THEME_JS=r"""async () => {
+  const SPEC=__SWITCH_SPEC__;
   const bad=[], ok=(n,v)=>{ if(!v) bad.push(n) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const sw=document.getElementById('theme-switch'), html=document.documentElement;
-  const geo=(where)=>{ const s=sw.getBoundingClientRect(), b=document.getElementById('alert-banner').getBoundingClientRect(), t=document.querySelector('.hero-title'), tr=t.getBoundingClientRect();
+  const sw=document.getElementById('theme-switch'), html=document.documentElement, svg=sw.querySelector('svg');
+  const rect=svg.querySelector('rect'), light=svg.querySelector('.moon-light'), darkWrap=svg.querySelector('.moon-dark'), darkG=darkWrap&&darkWrap.querySelector('g'), dark=darkG&&darkG.querySelector('path');
+  // The moon travels on the panel's pace and curve
+  const panelT=getComputedStyle(document.getElementById('side-panel')), moonT=getComputedStyle(light);
+  ok('moon on the panel timing '+moonT.transitionDuration+' '+moonT.transitionTimingFunction,moonT.transitionDuration.split(',')[0].trim()===panelT.transitionDuration.split(',')[0].trim()&&moonT.transitionTimingFunction.split(', ')[0]===panelT.transitionTimingFunction.split(', ')[0]);
+  // Verbatim SVG
+  ok('viewBox '+svg.getAttribute('viewBox'),svg.getAttribute('viewBox')===SPEC.viewBox);
+  Object.entries(SPEC.rect).forEach(([a,v])=>ok('rect '+a,rect.getAttribute(a)===v));
+  ok('light moon d',light&&light.getAttribute('d')===SPEC.light);
+  ok('dark moon d',dark&&dark.getAttribute('d')===SPEC.dark);
+  ok('dark moon at translate(16 1)',darkG&&darkG.getAttribute('transform')==='translate(16 1)');
+  ok('three shapes only',svg.querySelectorAll('rect,path').length===3);
+  const geo=(where)=>{ const s=svg.getBoundingClientRect(), h=sw.getBoundingClientRect(), b=document.getElementById('alert-banner').getBoundingClientRect(), t=document.querySelector('.hero-title'), tr=t.getBoundingClientRect();
     const lh=parseFloat(getComputedStyle(t).lineHeight), right=Math.max(...[...t.querySelectorAll('.hero-phrase')].map(e=>e.getBoundingClientRect().right));
-    ok(where+' size '+s.width+'x'+s.height,Math.abs(s.width-56)<0.5&&Math.abs(s.height-31)<0.5);
+    ok(where+' svg 34x19 '+s.width+'x'+s.height,Math.abs(s.width-34)<0.01&&Math.abs(s.height-19)<0.01);
+    ok(where+' hit area >= 44 '+h.width+'x'+h.height,h.width>=44&&h.height>=44);
     ok(where+' flush right',Math.abs(b.right-s.right)<0.5);
     ok(where+' level with line one',Math.abs((s.top+s.bottom)/2-(tr.top+lh/2))<0.6);
     ok(where+' clear of title '+(s.left-right),s.left-right>=8); };
   const start=html.dataset.theme;
   geo('closed'); selectCluster(D[0]); await wait(500); geo('panel open'); closePanel(); await wait(450);
   ok('role and label',sw.getAttribute('role')==='switch'&&sw.getAttribute('aria-label')==='Dark Mode'&&sw.tagName==='BUTTON');
+  const shown=el=>{ const g=el.closest('.moon-light,.moon-dark'), cs=getComputedStyle(g); return cs.opacity==='1'&&(cs.transform==='none'||cs.transform==='matrix(1, 0, 0, 1, 0, 0)') };
+  const pure=c=>/^rgba?\((0, 0, 0|255, 255, 255)(, 1)?\)$/.test(c);
+  const boxes={};
   for (let k=0;k<2;k++) {
-    sw.click(); await wait(350);
-    const t=html.dataset.theme, m=sw.querySelector('.theme-moon').getBoundingClientRect(), s=sw.getBoundingClientRect();
+    sw.click(); await wait(450);
+    const t=html.dataset.theme;
     let saved=null; try{ saved=localStorage.getItem('theme') }catch(e){}
     ok('toggle '+k,k===0?t!==start:t===start);
     ok('aria matches '+t,sw.getAttribute('aria-checked')===String(t==='dark'));
-    ok('moon side '+t,t==='dark'?(s.right-m.right)<(m.left-s.left):(m.left-s.left)<(s.right-m.right));
     ok('saved '+t,saved===t);
-    ok('outline and moon in the text color',getComputedStyle(sw).borderTopColor===getComputedStyle(document.body).color&&getComputedStyle(sw).color===getComputedStyle(document.body).color);
+    ok('only the '+t+' moon shows',t==='dark'?(shown(dark)&&!shown(light)):(shown(light)&&!shown(dark)));
+    const cols=[getComputedStyle(rect).stroke,getComputedStyle(light).fill,getComputedStyle(dark).fill];
+    ok('#959595 everywhere '+t+' '+cols,cols.every(c=>c==='rgb(149, 149, 149)'&&!pure(c)));
+    ok('track fills like the close button '+t,getComputedStyle(rect).fill===getComputedStyle(document.getElementById('panel-close')).backgroundColor&&['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(sw).backgroundColor));
+    const r=svg.getBoundingClientRect(); boxes[t]=[r.left,r.top,r.width,r.height];
+  }
+  ok('same box in both modes '+boxes.light+' / '+boxes.dark,boxes.light.every((v,i)=>Math.abs(v-boxes.dark[i])<0.01));
+  // The recommendation's border is the title green in both modes
+  for (let k=0;k<2;k++) {
+    const t=html.dataset.theme, title=getComputedStyle(document.querySelector('.hero-accent')).color, banner=getComputedStyle(document.getElementById('alert-banner')).borderTopColor;
+    ok('banner border = title green '+t+' '+banner+' / '+title,banner===title&&title==='rgb(29, 158, 117)');
+    sw.click(); await wait(100);
   }
   ok('back to start',html.dataset.theme===start);
   try{ localStorage.removeItem('theme') }catch(e){}
   return bad;
-}"""
+}""".replace('__SWITCH_SPEC__', json.dumps(SWITCH_SPEC))
 METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
@@ -424,7 +460,7 @@ async def main():
       db=await pg.evaluate(DOTS_JS); print(w,'panel dots match the matrix, columns, titles, overrule:',not db,db[:4],errs)
       nb=await pg.evaluate(NUM_JS); print(w,'one number format on cards, triage and search:',not nb,nb[:4],errs)
       mb=await pg.evaluate(METER_JS); print(w,'meters even, info on every meter, tip inside the panel, Escape:',not mb,mb[:6],errs)
-      tb=await pg.evaluate(THEME_JS); print(w,'theme switch size, place, moon, toggle:',not tb,tb[:6],errs)
+      tb=await pg.evaluate(THEME_JS); print(w,'theme switch is the Figma SVG, size, place, moons, toggle:',not tb,tb[:6],errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
       print(w,'triage counts, promoted looks, section pills:',not bad,bad[:6],errs)
       if w in (1440,390): pg.set_default_timeout(5000); print(w,'state walk:',await walk(pg,w),errs)

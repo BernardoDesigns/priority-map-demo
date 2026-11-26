@@ -26,7 +26,7 @@ python3 -m venv .venv
 ## Deck screenshots
 
 ```
-.venv/bin/python -I tools/deck_shots.py . docs/shots   # the full deck set, light theme, 2x
+.venv/bin/python -I tools/deck_shots.py . docs/shots   # the full deck set in both themes, 2x (dark names add -dark before the width; a third arg light or dark shoots one)
 ```
 
 Reshoot only once Bernardo approves the UI. Not a check: it isn't in the runner.

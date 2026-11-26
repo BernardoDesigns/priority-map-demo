@@ -49,7 +49,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 11:11 | 11:57 | 0.77 | Claude Code | Direct click shows one card with See All; quadrant labels as collision obstacles (three dots moved at 390, recommendation identical); footer note shortened and 30% lighter; copyright in caps |
 | 2026-11-26 | Code | 12:12 | 12:24 | 0.20 | Claude Code | UI approved: meter info copy without weights, pushes-deploy rule and allow list, full deck reshoot (19 shots, tools/deck_shots.py) |
 | 2026-11-26 | Code | 12:57 | 13:11 | 0.23 | Claude Code | Light / dark switch: outline pill with a sliding moon, data-theme set before first paint, saved choice, system default; both themes reviewed; check added |
+| 2026-11-26 | Code | 13:17 | 13:42 | 0.42 | Claude Code | Switch is Bernardo's Figma SVG verbatim (34 x 19, #959595, 44px hit area), track filled like the close button, moon slides on the panel's timing; recommendation border is the title green in light mode; checks added; deck reshot in light and dark (38 shots) |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 7.98 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 40.7
+**Hours of work (all lanes):** 8.40 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 41.1
