@@ -79,6 +79,23 @@ DOTS_JS=r"""async () => {
   closePanel(); await wait(300); $('#unprioritized-btn').click(); await wait(300); $('[data-section=omitted]').click(); await wait(250);
   $('.triage-list [data-action=undo]').click(); await wait(300); same('after undo');
   closePanel(); await wait(400);
+  // A direct click shows only what you chose: one card, ringed, one dot lit, and
+  // See All when the surface has more. See All matches a pill-first pick exactly.
+  const view=()=>({active, sel:selected&&selected.id, lit:$$('.dot:not(.dot-dim)').map(e=>e.id).join(),
+    pills:$$('.fbtn[data-s].fbtn-filled').map(b=>b.dataset.s).join(), cards:$$('#panel-body .card .item-title').map(e=>e.textContent).join('|'),
+    ringed:$$('#panel-body .card .item-num.dot-ring').length, first:$('#panel-body .card')?.classList.contains('card-selected'), count:$('#panel-count').textContent});
+  for (const item of D) {
+    const n=D.filter(i=>i.s===item.s).length;
+    selectCluster(item); await wait(200);
+    const v=view(), sa=$('[data-action=see-all]');
+    ok('direct one card '+item.id,v.cards===item.title&&v.ringed===1&&v.first&&v.lit==='d'+item.id&&!v.pills&&v.active===null);
+    ok('see all '+item.id,n>1?!!sa&&sa.textContent==='See All '+categoryLabel(item.s)+' ('+n+')'&&sa.classList.contains('remove-btn'):!sa);
+    if(!sa){ closePanel(); await wait(200); continue; }
+    sa.click(); await wait(200); const a=JSON.stringify(view());
+    closePanel(); await wait(200); $('.fbtn[data-s='+item.s+']').click(); await wait(200); selectCluster(item); await wait(200);
+    const b=JSON.stringify(view()); ok('see all = pill first '+item.id+' '+a+' vs '+b,a===b&&!$('[data-action=see-all]'));
+    closePanel(); await wait(200);
+  }
   return bad;
 }"""
 # One number format: no score or confidence prints as 0.xx or "/10" on any

@@ -1131,6 +1131,9 @@ body {
   color: var(--text);
 }
 
+/* "See All <Surface> (n)" under a cluster chosen directly: the neutral text action */
+.see-all-row { margin: 2px 0 16px }
+
 .dot-manual {
   background: transparent !important;
 }
@@ -1245,7 +1248,8 @@ body {
   }
 
   .panel-body .fbtn,
-  .panel-body .promote-select { min-height: 44px }
+  .panel-body .promote-select,
+  .see-all-row .remove-btn { min-height: 44px }
 
   .card-done .remove-btn,
   .card-omitted .remove-btn { position: relative }

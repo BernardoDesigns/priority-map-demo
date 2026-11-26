@@ -410,10 +410,15 @@ function renderCategoryListBody(category) {
   });
 }
 
+// A cluster's card. Chosen directly (no surface filter), it's the only card,
+// with "See All <Surface> (n)" under it when the surface has more. Inside the
+// active surface, the rest of the surface follows it, as when the pill came first.
 function renderCategoryBody(selectedItem) {
   const category = selectedItem.s;
   const c = SURF[category]?.c || '#888';
-  const siblings = D.filter(i => i.s === category && i.id !== selectedItem.id);
+  const all = D.filter(i => i.s === category);
+  const inSurface = active === category;
+  const siblings = inSurface ? all.filter(i => i.id !== selectedItem.id) : [];
 
   const titleEl = document.getElementById('panel-title');
   const countEl = document.getElementById('panel-count');
@@ -427,6 +432,19 @@ function renderCategoryBody(selectedItem) {
   selectedCard.classList.add('card-selected');
   selectedCard.querySelector('.item-num').classList.add('dot-ring');
   bodyEl.appendChild(selectedCard);
+
+  if (!inSurface && all.length > 1) {
+    const row = document.createElement('div');
+    row.className = 'see-all-row';
+    const label = `See All ${categoryLabel(category)} (${all.length})`;
+    row.innerHTML = `<button type="button" class="remove-btn" data-action="see-all">${label}</button>`;
+    // Switch to the surface's view, exactly as if its pill had been picked first
+    row.querySelector('button').addEventListener('click', () => {
+      setSurface(category);
+      renderBaseBody();
+    });
+    bodyEl.appendChild(row);
+  }
 
   if (siblings.length) {
     const divider = document.createElement('div');
