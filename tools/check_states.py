@@ -57,6 +57,9 @@ TRIAGE_JS="""async () => {
   const go=async k=>{ $('[data-section='+k+']').click(); await wait(250) };
   const snap=()=>JSON.stringify(D.map(i=>[i.id,i.accounts,i.nids.length,i.joined.length]));
   const before=snap();
+  // Deals bar: prospects of accounts, same fill and value as the data at load
+  D.forEach(i=>{ const b=i.bars.find(x=>x.key==='prospect_weight'); if(!b) return; const d=dealsBar(i,b);
+    ok('deals at load '+i.id,d.fraction===b.fraction&&d.value===toTitleCase(b.value)&&!/x1/.test(d.value)); });
   $('#unprioritized-btn').click(); await wait(500); counts('open',N,O);
   ok('opens on themes',$('[data-section=themes]').getAttribute('aria-pressed')==='true');
   ok('grouped',O===new Set(TRIAGE.omitted.map(g=>g.subject)).size&&TRIAGE.omitted.every(g=>g.records.length===g.notion_ids.length));
@@ -85,6 +88,7 @@ TRIAGE_JS="""async () => {
   for(let k=0;k<O;k++){ const at=()=>$$('.triage-list .card')[k];
     const it=D.find(i=>i.id===+at().querySelector('[data-action=accept]').dataset.cluster), was=it.accounts;
     at().querySelector('[data-action=accept]').click(); await wait(120); counts('overrule '+k,N,O-1); ok('overrule adds '+k,it.accounts>=was&&TRIAGE.omitted[k].notion_ids.every(x=>it.nids.includes(x)));
+    ok('overrule deals '+k,dealsBar(it,it.bars.find(x=>x.key==='prospect_weight')||{}).value.endsWith(' of '+it.accounts+' Account'+(it.accounts===1?'':'s')));
     at().querySelector('[data-action=undo]').click(); await wait(120); counts('undo overrule '+k,N,O); }
   // Promote everything, then take it all back
   await go('themes'); for(let k=0;k<N;k++){ $('[data-action=promote-theme]').click(); await wait(60); counts('promote '+k,N-1-k,O); }

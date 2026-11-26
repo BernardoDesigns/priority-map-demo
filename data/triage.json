@@ -974,7 +974,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1037,7 +1037,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1100,7 +1100,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1163,7 +1163,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1226,7 +1226,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1289,7 +1289,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1352,7 +1352,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.00",
+          "value": "none of 3 accounts",
           "fraction": 0.0
         },
         {
@@ -1415,7 +1415,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1478,7 +1478,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1541,7 +1541,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1604,7 +1604,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1667,7 +1667,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1730,7 +1730,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.33",
+          "value": "2 of 3 accounts",
           "fraction": 0.66
         },
         {
@@ -1793,7 +1793,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.00",
+          "value": "none of 3 accounts",
           "fraction": 0.0
         },
         {
@@ -1856,7 +1856,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.17",
+          "value": "1 of 3 accounts",
           "fraction": 0.34
         },
         {
@@ -1919,7 +1919,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.00",
+          "value": "none of 3 accounts",
           "fraction": 0.0
         },
         {
@@ -1982,7 +1982,7 @@
         {
           "key": "prospect_weight",
           "label": "Deals waiting on it",
-          "value": "x1.00",
+          "value": "none of 3 accounts",
           "fraction": 0.0
         },
         {

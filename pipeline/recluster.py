@@ -124,6 +124,11 @@ def record_view(r):
 PILLAR_NAMES = {}
 
 
+def deals_value(prospects, accounts):
+    """'2 of 5 accounts', 'none of 3 accounts': prospects out of the accounts asking."""
+    return f"{prospects or 'none'} of {accounts} account{'' if accounts == 1 else 's'}"
+
+
 def impact_bars(parts, max_accounts, fit):
     """Mission fit plus the four demand inputs, each with a 0-1 fill for the card's bars."""
     clip = lambda v: round(max(0.0, min(1.0, v)), 3)
@@ -136,7 +141,7 @@ def impact_bars(parts, max_accounts, fit):
          "value": f"{parts['accounts']} ({parts['customers']} customers, {parts['prospects']} prospects)",
          "fraction": clip(parts["accounts"] / max(1, max_accounts))},
         {"key": "prospect_weight", "label": "Deals waiting on it",
-         "value": f"x{parts['prospect_weight']:.2f}", "fraction": clip((parts["prospect_weight"] - 1) / 0.5)},
+         "value": deals_value(parts["prospects"], parts["accounts"]), "fraction": clip((parts["prospect_weight"] - 1) / 0.5)},
         {"key": "severity", "label": "Severity",
          "value": f"{parts['severity']:.2f}", "fraction": clip((parts["severity"] - 0.4) / 0.6)},
         {"key": "recency", "label": "Recency",

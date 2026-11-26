@@ -435,16 +435,32 @@ function renderCategoryBody(selectedItem) {
 
 /* ── Score sources ── */
 
-// Unique customers and prospects, counted live so a joined request shows up.
-function accountSplit(nids) {
+// Unique customers and prospects behind a set of records.
+function accountKinds(nids) {
   const recs = nids.flatMap(id => FEEDBACK[id] || []);
   const uniq = key => new Set(recs.map(r => r[key]).filter(Boolean)).size;
-  const customers = uniq('customer_name'), prospects = uniq('prospect_name');
+  return { customers: uniq('customer_name'), prospects: uniq('prospect_name') };
+}
+
+// Counted live, so a joined request shows up.
+function accountSplit(nids) {
+  const { customers, prospects } = accountKinds(nids);
   const kinds = [
     countCopy(customers, { many: 'customers', one: '1 customer', zero: '' }),
     countCopy(prospects, { many: 'prospects', one: '1 prospect', zero: '' }),
   ].filter(Boolean);
   return kinds.length > 1 ? (customers + prospects) + ' (' + kinds.join(', ') + ')' : kinds[0] || 'none named';
+}
+
+// Prospects out of the accounts asking: "2 of 5 Accounts", "None of 3 Accounts".
+// The fill is the pipeline's prospect share until a join changes the counts.
+function dealsBar(item, bar) {
+  const { prospects } = accountKinds(item.nids), n = item.accounts;
+  const same = item.parts && prospects === item.parts.prospects && n === item.parts.accounts;
+  return {
+    value: (prospects || 'None') + ' of ' + n + ' Account' + (n === 1 ? '' : 's'),
+    fraction: same ? bar.fraction : prospects / Math.max(1, n),
+  };
 }
 
 function scoreRow(label, value, fraction, cls = '') {
@@ -462,14 +478,16 @@ function effortRow(item) {
   return scoreRow('Engineering Effort', score + '/10 · ' + toTitleCase(word) + ' Confidence', score / 10, 'score-row-effort');
 }
 
-// Five bars, mission fit first, then the effort meter. Only the accounts bar
-// moves during a session; the rest is the pipeline's and waits for the next run.
+// Five bars, mission fit first, then the effort meter. Only the accounts and
+// deals bars move during a session; the rest is the pipeline's and waits for the next run.
 function buildScoreHTML(item) {
   const rows = item.bars.map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
       value = toTitleCase(accountSplit(item.nids));
       if (item.parts?.accounts) fraction = Math.min(1, b.fraction * item.accounts / item.parts.accounts);
+    } else if (b.key === 'prospect_weight') {
+      ({ value, fraction } = dealsBar(item, b));
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     }
