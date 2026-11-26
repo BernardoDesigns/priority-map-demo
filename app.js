@@ -321,6 +321,7 @@ function openPanel() {
 }
 
 function closePanel() {
+  hideTip();
   document.getElementById('side-panel').classList.remove('open');
   document.getElementById('panel-overlay').classList.remove('open');
   document.body.classList.remove('panel-open');
@@ -463,19 +464,39 @@ function dealsBar(item, bar) {
   };
 }
 
-function scoreRow(label, value, fraction, cls = '') {
-  return `<div class="score-row${cls ? ' ' + cls : ''}">
-      <div class="score-head"><span>${toTitleCase(label)}</span><span class="detail-strong">${value}</span></div>
+// What each meter means, keyed by bar key. Edit the words here; the markup
+// doesn't change. The one place the UI explains itself, and only on demand.
+const METER_INFO = {
+  mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's 55% of impact, the biggest input, so it moves the dot up the most.",
+  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, which is 45% of impact, so more accounts move the dot up. It also sets the dot's size.",
+  prospect_weight: "How many of the accounts asking are prospects, not yet customers. More prospects raise demand by up to half, which moves the dot up a little.",
+  severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
+  recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
+  effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. The confidence says how solid that estimate is. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
+};
+
+let infoSeq = 0;
+function infoButton(key, label) {
+  const text = METER_INFO[key];
+  if (!text) return '';
+  const id = 'meter-info-' + (++infoSeq);
+  return `<button type="button" class="info-btn" aria-label="About ${label}" aria-describedby="${id}"><span aria-hidden="true">i</span></button><span class="info-tip" role="tooltip" id="${id}">${text}</span>`;
+}
+
+function scoreRow(key, label, value, fraction) {
+  const name = toTitleCase(label);
+  return `<div class="score-row" data-key="${key}">
+      <div class="score-head"><span class="score-label"><span>${name}</span>${infoButton(key, name)}</span><span class="detail-strong">${value}</span></div>
       <div class="score-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(fraction * 100)}%"></div></div>
     </div>`;
 }
 
-// Engineering's number, set apart from the impact bars because it isn't one of
-// their inputs. Anything promoted has the surface average and no sign-off.
+// Engineering's number, last because it isn't an impact input. Same rhythm as
+// the bars. Anything promoted has the surface average and no sign-off.
 function effortRow(item) {
   const score = Math.round(item.x) / 10;
   const word = item.effortModel?.confidence_word || 'Low';
-  return scoreRow('Engineering Effort', score + '/10 · ' + toTitleCase(word) + ' Confidence', score / 10, 'score-row-effort');
+  return scoreRow('effort', 'Engineering Effort', score + '/10 · ' + toTitleCase(word) + ' Confidence', score / 10);
 }
 
 // Five bars, mission fit first, then the effort meter. Only the accounts and
@@ -491,7 +512,7 @@ function buildScoreHTML(item) {
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     }
-    return scoreRow(b.label, value, fraction);
+    return scoreRow(b.key, b.label, value, fraction);
   }).join('');
   const joined = item.joined.length
     ? '<div class="detail-text">' + countCopy(item.joined.length, {
@@ -1296,6 +1317,66 @@ window.addEventListener('resize', () => {
   });
 });
 
+/* ── Meter info ── */
+
+// One open at a time. Hover and keyboard focus show it, a tap toggles it,
+// Escape closes it. Placed against the side panel so it never leaves it.
+let openTip = null;
+let tipPointer = 'mouse';
+
+function showTip(btn) {
+  const tip = document.getElementById(btn.getAttribute('aria-describedby'));
+  if (!tip) return;
+  if (openTip && openTip.tip !== tip) hideTip();
+  openTip = { btn, tip };
+  const panel = document.getElementById('side-panel');
+  const pr = panel.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  const PAD = 12, GAP = 8;
+  tip.style.maxWidth = Math.min(260, pr.width - 2 * PAD) + 'px';
+  tip.classList.add('open');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = br.left + br.width / 2 - w / 2;
+  x = Math.max(pr.left + PAD, Math.min(pr.right - PAD - w, x));
+  let y = br.top - GAP - h;
+  if (y < pr.top + PAD) y = br.bottom + GAP;
+  y = Math.max(pr.top + PAD, Math.min(pr.bottom - PAD - h, y));
+  // The panel is transformed, so it's the containing block for a fixed tip
+  tip.style.left = (x - pr.left - panel.clientLeft) + 'px';
+  tip.style.top = (y - pr.top - panel.clientTop) + 'px';
+}
+
+function hideTip() {
+  if (!openTip) return;
+  openTip.tip.classList.remove('open');
+  openTip = null;
+}
+
+function wireMeterInfo() {
+  const panel = document.getElementById('side-panel');
+  const infoBtn = e => e.target.closest?.('.info-btn');
+  panel.addEventListener('pointerdown', e => { tipPointer = e.pointerType || 'mouse'; });
+  panel.addEventListener('pointerover', e => { const b = infoBtn(e); if (b && e.pointerType === 'mouse') showTip(b); });
+  panel.addEventListener('pointerout', e => {
+    const b = infoBtn(e);
+    if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget) && document.activeElement !== b) hideTip();
+  });
+  panel.addEventListener('focusin', e => { const b = infoBtn(e); if (b && b.matches(':focus-visible')) showTip(b); });
+  panel.addEventListener('focusout', e => { if (infoBtn(e) && openTip?.btn === e.target) hideTip(); });
+  panel.addEventListener('click', e => {
+    const b = infoBtn(e);
+    if (!b) return;
+    e.stopPropagation();
+    // A tap toggles; a mouse click keeps what hover already opened
+    if (tipPointer !== 'mouse' && openTip?.btn === b) hideTip(); else showTip(b);
+  });
+  document.addEventListener('pointerdown', e => { if (openTip && !infoBtn(e)) hideTip(); }, true);
+  document.getElementById('panel-scroll').addEventListener('scroll', hideTip, { passive: true });
+  // Escape closes the tip first, and only the tip
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openTip) { hideTip(); e.stopPropagation(); }
+  }, true);
+}
+
 /* ── Init ── */
 
 async function init() {
@@ -1350,6 +1431,7 @@ async function init() {
   }
 
   // Wire panel controls
+  wireMeterInfo();
   document.getElementById('panel-close').addEventListener('click', closePanel);
   document.getElementById('panel-overlay').addEventListener('click', closePanel);
   document.addEventListener('keydown', e => {

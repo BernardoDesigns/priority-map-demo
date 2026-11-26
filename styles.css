@@ -251,12 +251,9 @@ body {
   z-index: 100 !important;
 }
 
-.dot-label {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%) scale(calc(1 / 1.3));
-  transform-origin: bottom center;
+/* One tooltip look: the matrix hover label and the meter info */
+.dot-label,
+.info-tip {
   background: var(--tooltip-bg);
   color: var(--tooltip-text);
   font-family: 'DM Sans', system-ui, sans-serif;
@@ -276,6 +273,14 @@ body {
   transition: opacity .12s ease;
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   z-index: 40;
+}
+
+.dot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) scale(calc(1 / 1.3));
+  transform-origin: bottom center;
 }
 
 /* Measured in app.js, never shown */
@@ -815,9 +820,6 @@ body {
 
 .score-rows { display: grid; gap: 10px; margin-top: 14px }
 
-/* Effort isn't an impact input: a small gap sets it apart from the five bars */
-.score-row-effort { margin-top: 8px }
-
 .score-head {
   display: flex;
   justify-content: space-between;
@@ -828,6 +830,50 @@ body {
 }
 
 .score-head > :first-child { flex-shrink: 0 }
+
+/* ── Meter info ──
+   The one place the UI explains itself, and only when asked. */
+.score-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.info-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 600 8px/1 'DM Sans', system-ui, sans-serif;
+  cursor: help;
+}
+
+/* A bigger target than it looks, for fingers */
+.info-btn::after { content: ''; position: absolute; inset: -8px }
+
+.info-btn:hover { color: var(--text) }
+
+.info-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Fixed against the side panel (it's transformed), placed in app.js */
+.info-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  visibility: hidden;
+}
+
+.info-tip.open { opacity: 1; visibility: visible }
 .score-head .detail-strong { text-align: right }
 
 .score-track {

@@ -45,6 +45,46 @@ async def dimmed(pg):
 # Triage: two sections in order, the pill and the section pills agree after every promote,
 # overrule and undo (from the panel, the card's Remove, and search), a promoted theme is a
 # normal cluster, a single request stays estimated, the active section is always filled.
+# Meters: every cluster card's meters share one rhythm (label row, label to bar,
+# bar to the next label), every meter has an info button named for it whose
+# described text is the map's, the tip stays inside the panel, one opens at a
+# time, and Escape closes the tip without closing the panel.
+METER_JS=r"""async () => {
+  const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+  const near=(a,b)=>Math.abs(a-b)<0.6;
+  for (const item of D) {
+    selectCluster(item); await wait(450);
+    const card=$('.card-selected'); if(!card){ ok('card '+item.id,false); continue; }
+    const rows=[...card.querySelectorAll('.score-row')];
+    ok('six meters '+item.id,rows.length===(item.bars.length?6:1));
+    const r=e=>e.getBoundingClientRect();
+    const heads=rows.map(x=>r(x.querySelector('.score-head'))), tracks=rows.map(x=>r(x.querySelector('.score-track')));
+    const line=Math.min(...heads.map(h=>h.height));
+    heads.forEach((h,k)=>{ ok('head height '+item.id+'/'+k,near(h.height/line,Math.round(h.height/line)));  // a long value may wrap on phones, a whole line at a time
+      ok('label to bar '+item.id+'/'+k,near(tracks[k].top-h.bottom,tracks[0].top-heads[0].bottom));
+      if(k) ok('bar to label '+item.id+'/'+k,near(h.top-tracks[k-1].bottom,heads[1].top-tracks[0].bottom)); });
+    const pr=r($('#side-panel'));
+    for (const row of rows) {
+      const key=row.dataset.key, b=row.querySelector('.info-btn'), name=row.querySelector('.score-label > span').textContent;
+      const tip=b&&document.getElementById(b.getAttribute('aria-describedby'));
+      ok('info '+item.id+' '+key,!!b&&b.tagName==='BUTTON'&&b.getAttribute('aria-label')==='About '+name&&!!tip&&tip.textContent===METER_INFO[key]&&tip.getAttribute('role')==='tooltip');
+      if(!tip) continue;
+      if(key==='prospect_weight') ok('prospects label '+item.id,name==='Prospects Asking'&&b.getAttribute('aria-label')==='About Prospects Asking');
+      const lc=getComputedStyle(row.querySelector('.score-label > span')).color;
+      ok('icon color '+key,getComputedStyle(b).color===lc);
+      showTip(b); await wait(30);
+      const t=r(tip);
+      ok('tip inside panel '+item.id+' '+key,t.left>=pr.left-0.5&&t.right<=pr.right+0.5&&t.top>=pr.top-0.5&&t.bottom<=pr.bottom+0.5&&getComputedStyle(tip).visibility==='visible');
+      ok('one open '+key,$$('.info-tip.open').length===1);
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    await wait(30);
+    ok('escape closes tip '+item.id,$$('.info-tip.open').length===0&&$('#side-panel').classList.contains('open'));
+  }
+  closePanel(); await wait(400);
+  return bad;
+}"""
 TRIAGE_JS="""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)], cs=e=>getComputedStyle(e);
@@ -72,8 +112,8 @@ TRIAGE_JS="""async () => {
   ok('theme dot',!d.classList.contains('dot-manual')&&cs(d).opacity==='1'&&cs(d).borderTopWidth==='0px'&&cs(d).backgroundColor===$('.fbtn[data-s='+m.s+']').style.borderColor);
   ok('theme hover label',d.getAttribute('aria-label')===dotName(m)&&!/Effort/.test(d.querySelector('.dot-label').textContent));
   selectCluster(m); await wait(300);
-  const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row-effort');
-  ok('theme effort meter',!!em&&em.querySelector('.score-head span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith('/10 · Low Confidence'));
+  const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row[data-key=effort]');
+  ok('theme effort meter',!!em&&em.querySelector('.score-label > span').textContent==='Engineering Effort'&&em.querySelector('.detail-strong').textContent.endsWith('/10 · Low Confidence'));
   closePanel(); $('#unprioritized-btn').click(); await wait(400);
   ok('theme impact',m.impactScore===m._record.impact_score);
   ok('theme done line',/On the map under [A-Za-z]+[.]/.test($('.card-done').innerText)&&!/estimated/i.test($('.card-done').innerText));
@@ -251,6 +291,7 @@ async def main():
       worst=min(r[1] for r in res[:-1]); allmatch=all(r[2] for r in res[:-1])
       print(w,'min clearance px:',worst,'| banner fixed, dims off the recommendation, halo only on it, ring on the selected:',allmatch,'|',res[-1],errs)
       if w>=1024: print(w,await dimmed(pg),errs)
+      mb=await pg.evaluate(METER_JS); print(w,'meters even, info on every meter, tip inside the panel, Escape:',not mb,mb[:6],errs)
       bad=await pg.evaluate(TRIAGE_JS)+await pills(pg)
       print(w,'triage counts, promoted looks, section pills:',not bad,bad[:6],errs)
       if w in (1440,390): pg.set_default_timeout(5000); print(w,'state walk:',await walk(pg,w),errs)

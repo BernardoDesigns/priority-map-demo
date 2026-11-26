@@ -140,7 +140,7 @@ def impact_bars(parts, max_accounts, fit):
         {"key": "accounts", "label": "Accounts asking",
          "value": f"{parts['accounts']} ({parts['customers']} customers, {parts['prospects']} prospects)",
          "fraction": clip(parts["accounts"] / max(1, max_accounts))},
-        {"key": "prospect_weight", "label": "Deals waiting on it",
+        {"key": "prospect_weight", "label": "Prospects asking",
          "value": deals_value(parts["prospects"], parts["accounts"]), "fraction": clip((parts["prospect_weight"] - 1) / 0.5)},
         {"key": "severity", "label": "Severity",
          "value": f"{parts['severity']:.2f}", "fraction": clip((parts["severity"] - 0.4) / 0.6)},
