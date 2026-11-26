@@ -46,7 +46,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 09:30 | 09:30 | 0.01 | Claude Code | .claude/settings.json allow list (as approved), CLAUDE.md: runner-only checks, plain git, real log times, Vercel reminder |
 | 2026-11-26 | Code | 09:32 | 09:44 | 0.20 | Claude Code | Chart opens and closes with the panel: page margins eased on the panel's curve (auto margins snapped), dots re-space every frame of the slide; positions identical |
 | 2026-11-26 | Code | 09:51 | 11:06 | 1.25 | Claude Code | Overrule is the Promote pill, selection lights what you chose, banner never dims, meter tips span the track, panel and banner dots pinned top left; five commits, positions identical, checks added |
+| 2026-11-26 | Code | 11:11 | 11:57 | 0.77 | Claude Code | Direct click shows one card with See All; quadrant labels as collision obstacles (three dots moved at 390, recommendation identical); footer note shortened and 30% lighter; copyright in caps |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 6.78 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 38.5
+**Hours of work (all lanes):** 7.55 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 39.4
