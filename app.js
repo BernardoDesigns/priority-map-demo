@@ -298,12 +298,20 @@ function renderCascadesTable(rows) {
 
 /* ── Side panel (dual-mode) ── */
 
-// The page narrows while the side panel is open on desktop, so dots get
-// re-spaced once the slide finishes.
-let respaceTimer;
+// The page narrows and widens with the side panel on desktop, on the panel's
+// own timing (--panel-ease). The dots re-space every frame of that slide, so
+// they move with the chart instead of jumping once it lands. The last pass
+// runs after the slide, at the final width.
+const SLIDE_MS = 380;
+let respaceRaf;
 function respaceAfterSlide() {
-  clearTimeout(respaceTimer);
-  respaceTimer = setTimeout(repositionDots, 380);
+  cancelAnimationFrame(respaceRaf);
+  const start = performance.now();
+  const step = now => {
+    repositionDots();
+    if (now - start < SLIDE_MS) respaceRaf = requestAnimationFrame(step);
+  };
+  respaceRaf = requestAnimationFrame(step);
 }
 
 // The search scrolls away with the cards, so every new view starts at the top.

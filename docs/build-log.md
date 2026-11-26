@@ -44,7 +44,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 08:53 | 09:06 | 0.22 | Claude Code | Panel and banner dots sized by dotSize() like the matrix, in a fixed-width dot column; resize live on overrule; positions verified identical |
 | 2026-11-26 | Code | ~09:10 | 09:22 | 0.20 | Claude Code | tools/run_checks.sh (all checks plus the position baseline in one call), repo .venv for Playwright, shell hygiene rule; start time approximate (not recorded) |
 | 2026-11-26 | Code | 09:30 | 09:30 | 0.01 | Claude Code | .claude/settings.json allow list (as approved), CLAUDE.md: runner-only checks, plain git, real log times, Vercel reminder |
+| 2026-11-26 | Code | 09:32 | 09:44 | 0.20 | Claude Code | Chart opens and closes with the panel: page margins eased on the panel's curve (auto margins snapped), dots re-space every frame of the slide; positions identical |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 5.33 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 36.9
+**Hours of work (all lanes):** 5.53 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 37.1

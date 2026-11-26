@@ -124,20 +124,27 @@ body {
 }
 
 /* ── Main layout ── */
+/* The panel's own motion, shared by everything that moves with it */
+:root { --panel-ease: .35s cubic-bezier(.4, 0, .2, 1) }
+
+/* Centered with real numbers, not auto: auto can't animate, so the page would
+   jump while the panel slides. Percentages are of the body, scrollbar excluded. */
 .main {
   max-width: 920px;
-  margin: 0 auto;
+  margin-left: max(0px, calc((100% - 920px) / 2));
+  margin-right: 0px;
   padding: 36px 28px 0;  /* the footer owns the space below the copyright */
-  transition: margin .35s cubic-bezier(.4, 0, .2, 1), max-width .35s cubic-bezier(.4, 0, .2, 1);
+  transition: margin var(--panel-ease), max-width var(--panel-ease);
 }
 
 /* Desktop with the panel open: the page shares the screen with the 520px
    panel instead of sliding under it. It stays centered in the space left
-   over and narrows when there isn't room (e.g. 1280px laptops). */
+   over and narrows when there isn't room (e.g. 1280px laptops). Same timing
+   and easing as the panel, both ways. */
 @media (min-width: 1024px) {
   body.panel-open .main {
-    max-width: min(920px, calc(100vw - 520px));
-    margin-left: max(0px, calc((100vw - 520px - 920px) / 2));
+    max-width: min(920px, calc(100% - 520px));
+    margin-left: max(0px, calc((100% - 520px - 920px) / 2));
     margin-right: 520px;
   }
 }
@@ -706,7 +713,7 @@ body {
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+  transition: transform var(--panel-ease);  /* the page moves on the same curve */
 }
 
 .side-panel.open {
@@ -947,6 +954,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .signals-toggle svg, .signals-body { transition: none }
+  .main, .side-panel { transition: none }
 }
 
 .tag-ai { border-style: dashed; color: var(--text); flex-shrink: 0 }
