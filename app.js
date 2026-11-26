@@ -1277,8 +1277,40 @@ function resolveCollisions(items) {
   };
   pts.forEach(clamp);
 
+  // Quadrant labels are obstacles: each label's measured box plus EDGE. No dot,
+  // at rest or at its largest (selected, ring and halo), may cover one. The
+  // labels never move; a dot that reaches into a box is pushed straight out.
+  const obstacles = scatter
+    ? [...scatter.querySelectorAll('.ql')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { l: r.left - rect.left - EDGE, t: r.top - rect.top - EDGE,
+                 r: r.right - rect.left + EDGE, b: r.bottom - rect.top + EDGE };
+      })
+    : [];
+  const clearLabels = p => {
+    let moved = false;
+    for (const o of obstacles) {
+      const cx = Math.max(o.l, Math.min(o.r, p.x)), cy = Math.max(o.t, Math.min(o.b, p.y));
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+      if (d >= p.big) continue;
+      if (d < 0.01) {
+        // Center inside the box: leave by the nearest side
+        const outs = [[p.x - o.l, -1, 0], [o.r - p.x, 1, 0], [p.y - o.t, 0, -1], [o.b - p.y, 0, 1]];
+        const [dist, ux, uy] = outs.reduce((m, s) => s[0] < m[0] ? s : m);
+        p.x += ux * (dist + p.big + 0.5); p.y += uy * (dist + p.big + 0.5);
+      } else {
+        const push = p.big - d + 0.5;
+        p.x += dx / d * push; p.y += dy / d * push;
+      }
+      clamp(p);
+      moved = true;
+    }
+    return moved;
+  };
+
   for (let pass = 0; pass < 300; pass++) {
     let moved = false;
+    for (const p of pts) if (clearLabels(p)) moved = true;
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const a = pts[i], b = pts[j];

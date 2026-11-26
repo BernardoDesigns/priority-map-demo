@@ -23,6 +23,12 @@ MEASURE="""async () => {
     res.push([item.title.slice(0,22), Math.round(out*10)/10, fixed&&dims&&rings&&alone]);
   }
   closePanel(); await new Promise(r=>setTimeout(r,450));
+  // Quadrant labels stay clear: no dot, at rest or at its largest (1.3x with ring
+  // and halo), comes within 6px of a label's box
+  const sc=document.getElementById('scatter').getBoundingClientRect(), ql=[...document.querySelectorAll('#scatter .ql')].map(e=>e.getBoundingClientRect());
+  D.forEach(i=>{ const r=document.getElementById('d'+i.id).getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, big=(dotSize(i)/2+6)*1.3;
+    ql.forEach((L,k)=>{ const d=Math.hypot(cx-Math.max(L.left,Math.min(L.right,cx)), cy-Math.max(L.top,Math.min(L.bottom,cy)));
+      if(d<big+6-0.5) res.push([i.title.slice(0,22)+' covers label '+k, Math.round(d*10)/10, false]); }); });
   const el=document.getElementById('alert-banner');
   res.push(['after close', document.querySelector('.alert-eyebrow').textContent.slice(0,30), 'dimmed: '+el.classList.contains('alert-dim'), 'ringed: '+el.querySelector('.alert-icon').classList.contains('dot-ring')]);
   return res;
