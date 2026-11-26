@@ -3,9 +3,9 @@
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
 - **Updated:** 2026-11-26 13:42 ET
-- **Now:** UI reapproved by Bernardo. Round committed locally, not pushed: Bernardo said to push only when he says so
+- **Now:** UI reapproved by Bernardo; round pushed and live at https://priority-map-demo.vercel.app/ (clicked through: switch, greens in both modes, card, triage, toggle and reload, no page errors or failed requests)
 - **Done:** Light / dark switch replaced with Bernardo's Figma (frames Light 1:100 and Dark 1:102): the SVG verbatim at 34 by 19, 1px #959595 pill (--switch, both modes), filled moon in light, outlined moon in dark, 44 by 44 hit area, flush and level, the same box in both modes. On top of the Figma, per Bernardo: the track fills with --raised like the side panel's close button, and the moon slides to the other end on the panel's pace and curve (--panel-ease, .35s), crossfading filled to outlined; reduced motion swaps in place. The recommendation's green border is the title green rgb(29, 158, 117) in light mode too (the darker light override is gone). The switch now clears the title at 360. Checks: the switch is the Figma SVG (viewBox, rect, both paths exact), one moon per mode, same box, hit area, panel timing, track = close button fill, banner border = title green in both modes. All checks pass, positions and the recommendation IDENTICAL. Deck set reshot in both themes (38 shots, no page errors); tools/deck_shots.py now shoots light and dark. styles.css v51, app.js v57
-- **Next:** Push when Bernardo says so, then click through the live URL (once the Vercel project is found)
+- **Next:** Next round from Bernardo
 - **Screenshots ready for the deck:** YES, all current as of this commit, in docs/shots/. Every shot exists in light (plain name) and dark (-dark before the width, e.g. `default-recommendation-dark-1440.png`):
   - `default-recommendation-1440.png`: first load, banner and the recommendation's halo
   - `default-390.png`: first load on a phone, full page
@@ -23,6 +23,6 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
   - `triage-overruled-1440.png`: an omitted request overruled into its cluster, done line and Undo
   - `joined-card-1440.png`: the cluster after the overrule, with the joined signal
   - `page-bottom-1440.png`: footer note and copyright
-- **Waiting on Bernardo:** yes: the go-ahead to push this round (it deploys), and the live URL (no Vercel project for this repo in bernardo-designs-projects)
+- **Waiting on Bernardo:** no
 - **Blocked:** no
 - **Hours this phase (Code lane):** 8.40 (see build-log.md)
