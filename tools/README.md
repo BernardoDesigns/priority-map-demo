@@ -23,6 +23,14 @@ python3 -m venv .venv
 .venv/bin/python -m playwright install chromium
 ```
 
+## Deck screenshots
+
+```
+.venv/bin/python -I tools/deck_shots.py . docs/shots   # the full deck set, light theme, 2x
+```
+
+Reshoot only once Bernardo approves the UI. Not a check: it isn't in the runner.
+
 ## The checks it runs
 
 ```

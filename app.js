@@ -498,9 +498,9 @@ function dealsBar(item, bar) {
 // What each meter means, keyed by bar key. Edit the words here; the markup
 // doesn't change. The one place the UI explains itself, and only on demand.
 const METER_INFO = {
-  mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's 55% of impact, the biggest input, so it moves the dot up the most.",
-  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, which is 45% of impact, so more accounts move the dot up. It also sets the dot's size.",
-  prospect_weight: "How many of the accounts asking are prospects, not yet customers. More prospects raise demand by up to half, which moves the dot up a little.",
+  mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
+  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, the other input to impact, so more accounts move the dot up. It also sets the dot's size.",
+  prospect_weight: "How many of the accounts asking are prospects, not yet customers. More prospects raise demand a little, which nudges the dot up.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
   effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",

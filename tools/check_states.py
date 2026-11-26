@@ -129,6 +129,8 @@ METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
   const near=(a,b)=>Math.abs(a-b)<0.6;
+  // The 55 / 45 split lives in the README, never in the UI
+  Object.entries(METER_INFO).forEach(([k,t])=>ok('no weights in info '+k,!/\d+\s*%|up to half/i.test(t)));
   for (const item of D) {
     selectCluster(item); await wait(450);
     const card=$('.card-selected'); if(!card){ ok('card '+item.id,false); continue; }
