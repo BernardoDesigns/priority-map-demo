@@ -2,8 +2,8 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 12:18 ET
-- **Now:** Rounds committed locally, not pushed, held for Bernardo's review on localhost: the hero impact card (edd6754), the borders (975e927), the AI-matched relabel (a11ff49), its correction (5ee53fd), the Prospects Asking removal (ad0b023), two count meters (ece7c34); a fixed fill base (c62ac8d) was tried and reverted (this commit), so the meters are back to ece7c34. The full check pass hasn't run on this last commit (Bernardo's call); it runs before the push.
+- **Updated:** 2026-11-27 12:46 ET
+- **Now:** Rounds committed locally, not pushed, held for Bernardo's review on localhost: the hero impact card (edd6754), the borders (975e927), the AI-matched relabel (a11ff49), its correction (5ee53fd), the Prospects Asking removal (ad0b023), two count meters (ece7c34), a fill base tried and reverted (c62ac8d, 68e38ad), and the simplified Customer Signal Sources (this commit). Full checks pass on this commit, positions IDENTICAL.
 - **Done:**
   - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score.
   - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color.
@@ -11,8 +11,9 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
   - Prospects Asking meter removed: Accounts Asking already shows the split, live through overrules and Undo. The prospects bar stays in the data as an impact input, skipped at render. Five meters: Mission Fit, Engineering Effort, Accounts Asking, Severity, Recency (effort kept under Mission Fit with no divider, Bernardo's earlier call; the prompt asked for the divider version, flagged for him). Accounts Asking info adds "Prospects count a little extra, because a request can decide a deal." Checks pass, positions IDENTICAL. app.js v62.
   - Then, per Bernardo: Customers Asking and Prospects Asking as two meters, one number each, each filled against the most of its kind on the map (the combined meter was always full and the only one with several numbers). Six meters: Mission Fit, Engineering Effort, Customers Asking, Prospects Asking, Severity, Recency. Prospects Asking info: "Prospects count a little extra, because a request can decide a deal." Self-check shots, no page errors; full checks not run yet. app.js v63.
   - A fixed fill base (37 customers, 13 prospects) was tried and reverted per Bernardo; the count meters fill against the map's largest ask again. app.js v65.
+  - Customer Signal Sources simplified: says who is asking and that AI matched more in. Summary "7 accounts. AI matched in 3 on a second pass." (no line when nothing was matched in). The original signals first, no label; AI-matched rows are the pill, title, chips and quotes, and the reason as plain text. Gone: "Starting Cluster", "Matched In", the explainer, "Second Read", "First-Pass Match Score". Triage theme cards share the same body. Sort unchanged. styles.css v56, app.js v66.
 - **Next:** On Bernardo's OK, one push and the reshoot: the dark 1440 deck set plus the Speaker Labels and CRM sync cards.
 - **Screenshots ready for the deck:** NO, out of date. Every shot with a cluster card, the banner or the open signals shows the old look. Reshoot after approval.
 - **Waiting on Bernardo:** yes, review the card, borders and Customer Signal Sources on localhost before push
 - **Blocked:** no
-- **Hours this phase (Code lane):** 10.42 (see build-log.md)
+- **Hours this phase (Code lane):** 10.64 (see build-log.md)

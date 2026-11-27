@@ -1081,7 +1081,7 @@ body {
 
 .tag-ai { border-style: dashed; color: var(--text); flex-shrink: 0 }
 
-/* Where the accounts came from: the first line of the open accordion */
+/* "7 accounts. AI matched in 3 on a second pass." The first line, when there is one */
 .signal-summary {
   font-size: 13px;
   font-weight: 500;
@@ -1089,21 +1089,10 @@ body {
   color: var(--text);
 }
 
-.ai-note { margin-bottom: 2px }
-
-/* Each row leads with the decision; the first-pass score is last and quietest */
-.second-read { color: var(--text); font-weight: 500 }
-
-.match-score {
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text3);
-}
-
 .ai-match .detail-text + .detail-text { margin-top: 4px }
 
-.ai-match { margin-top: 10px }
+/* No label above the rows now, so they keep the section rhythm */
+.ai-match + .ai-match { margin-top: 16px }
 
 .ai-match-head {
   display: flex;

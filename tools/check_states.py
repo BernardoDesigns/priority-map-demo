@@ -207,30 +207,31 @@ THEME_JS=r"""async () => {
 METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-  // Where the accounts came from: the parts add up to the total, and the total is Accounts Asking
+  // Customer Signal Sources says two things: who is asking, in their own words,
+  // and that AI matched in more accounts on a second pass. Returns a fingerprint
+  // (summary | added-by-you header) for before / after comparisons.
   const sources=(card,item,tag)=>{
-    const t=card.querySelector('.signal-summary')?.textContent||'', m=t.match(/^(\d+) Accounts?(?:: (.*))?$/);
-    ok('summary format '+item.id+tag+' '+t,!!m);
-    if(!m) return;
-    const parts=(m[2]||'').split(', ').filter(Boolean).map(p=>p.match(/^(\d+) (in the Starting Cluster|Matched In|Added by You)$/));
-    ok('summary parts '+item.id+tag+' '+t,parts.every(Boolean)&&parts.every(p=>+p[1]>0));
-    const sum=parts.reduce((n,p)=>n+(p?+p[1]:0),0);
+    const src=accountSources(item), sig=card.querySelector('.signals .disclosure-inner');
+    const t=card.querySelector('.signal-summary')?.textContent||'';
+    const want=src.counts[1]?src.total+' account'+(src.total===1?'':'s')+'. AI matched in '+src.counts[1]+' on a second pass.':'';
+    ok('summary line '+item.id+tag+' "'+t+'"',t===want);
     const cnt=k=>+(card.querySelector('.score-row[data-key='+k+'] .detail-strong')?.textContent||0), asking=cnt('customers')+cnt('prospects');
-    ok('summary adds up '+item.id+tag+' '+t+' / '+item.accounts,sum===+m[1]&&+m[1]===item.accounts&&(!item.bars.length||asking===item.accounts));
-    ok('matched part only with matches '+item.id+tag,!/Matched In/.test(t)||item.aiMatches.length>0&&!item._record);
+    ok('accounts add up '+item.id+tag,src.total===item.accounts&&src.counts.reduce((a,b)=>a+b,0)===src.total&&(!item.bars.length||asking===item.accounts));
     // No account twice: every chip in the sources is a different account
     const chips=[...card.querySelectorAll('.signals .signal-customer')].map(c=>c.textContent);
-    ok('no chip twice '+item.id+tag+' '+chips.filter((c,k)=>chips.indexOf(c)!==k),new Set(chips).size===chips.length&&chips.length===+m[1]);
-    // Each section header's count matches its part of the summary
-    const part=label=>+(parts.find(p=>p&&p[2]===label)?.[1]||0);
-    const head=s=>card.querySelector('.signals [data-source='+s+'] > .detail-label')?.textContent||'';
-    const acc=n=>n+' Account'+(n===1?'':'s');
-    ok('starting section '+item.id+tag,part('in the Starting Cluster')?head('start')==='Starting Cluster · '+acc(part('in the Starting Cluster')):!head('start'));
-    ok('added by you section '+item.id+tag,part('Added by You')?head('you')==='Added by You · '+acc(part('Added by You')):!head('you'));
+    ok('no chip twice '+item.id+tag+' '+chips.filter((c,k)=>chips.indexOf(c)!==k),new Set(chips).size===chips.length&&chips.length===src.total);
+    // The original signals first, nothing above them but the summary line, no label
+    const kids=[...sig.children].filter(e=>!e.classList.contains('signal-summary'));
+    if(src.counts[0]) ok('original first '+item.id+tag,kids[0]?.dataset.source==='original'&&!kids[0].querySelector('.detail-label'));
+    // The only section label left is "Added by You", and only when there is one
+    const heads=[...sig.querySelectorAll('.detail-label')].map(e=>e.textContent);
+    ok('labels '+item.id+tag+' '+heads,heads.join()===(src.counts[2]?'Added by You · '+src.counts[2]+' Account'+(src.counts[2]===1?'':'s'):''));
+    // One term: the AI-Matched pill and "matched in" in the summary, nothing else
+    ok('one term '+item.id+tag,!/starting cluster|matched in ·|second read|first-pass|match score|a first pass scores/i.test(card.textContent)&&!sig.querySelector('.ai-note, .second-read, .match-score'));
     // "Hand" nowhere in the section's own words (customer quotes are theirs)
-    const own=[...card.querySelectorAll('.signals .disclosure-toggle, .signals .signal-summary, .signals .detail-label, .signals .ai-note, .signals .second-read, .signals .match-score, .signals .tag')].map(e=>e.textContent).join(' ');
+    const own=[...card.querySelectorAll('.signals .disclosure-toggle, .signals .signal-summary, .signals .detail-label, .signals .tag')].map(e=>e.textContent).join(' ');
     ok('no hand in sources '+item.id+tag,!/hand|by a person/i.test(own));
-    return t;
+    return t+'|'+heads.join();
   };
   const near=(a,b)=>Math.abs(a-b)<0.6;
   // The 55 / 45 split lives in the README, never in the UI
@@ -274,15 +275,13 @@ METER_JS=r"""async () => {
     sources(card,item,'');
     if(am.length){
       const sec=card.querySelector('.ai-matches');
-      ok('matched header '+item.id,sec.querySelector('.detail-label').textContent==='Matched In · '+am.length+' Request'+(am.length===1?'':'s'));
-      ok('matched note '+item.id,sec.querySelector('.ai-note').textContent.trim()==="A first pass scores how similar the wording is. A second AI read decides, and only a 'same request' joins.");
-      // Each row leads with the decision; the first-pass score is last
+      // Each row: the pill and title, then the accounts' words, then the reason as plain text, last
       [...sec.querySelectorAll('.ai-match')].forEach((row,k)=>{
-        const sr=row.querySelector('.second-read'), ms=row.querySelector('.match-score');
-        ok('second read before score '+item.id+'/'+k,!!sr&&!!ms&&sr.textContent.startsWith('Second Read: Same Request')&&!!(sr.compareDocumentPosition(ms)&4)&&row.lastElementChild===ms);
-        ok('first-pass score format '+item.id+'/'+k,/^First-Pass Match Score \d{1,2}\.\d$/.test(ms?.textContent.trim()||''));
+        const g=item.aiMatches.find(m=>toTitleCase(m.subject)===row.querySelector('.suggest-title').textContent);
+        const last=row.lastElementChild;
+        ok('ai row '+item.id+'/'+k,row.querySelector('.tag-ai')?.textContent==='AI-Matched'&&!!g&&last.classList.contains('detail-text')&&!last.querySelector('.signal-customer, b, strong, .detail-strong')&&!!last.textContent.trim());
       });
-      ok('no confidence words in matched section '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
+      ok('no confidence words in matched rows '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
     }
     for (const row of rows) {
       const key=row.dataset.key, b=row.querySelector('.info-btn'), name=row.querySelector('.score-label > span').textContent;
@@ -309,14 +308,14 @@ METER_JS=r"""async () => {
     await wait(30);
     ok('escape closes tip '+item.id,$$('.info-tip.open').length===0&&$('#side-panel').classList.contains('open'));
   }
-  // An overrule adds "Added by You" and Accounts Asking recounts with it; Undo takes both back
+  // An overrule adds "Added by You" and the counts recount with it; Undo takes both back
   for (const r of TRIAGE.omitted.filter(r=>suggestedCluster(r)).slice(0,3)) {
     const it=suggestedCluster(r).item;
     selectCluster(it); await wait(350);
     const t0=sources($('.card-selected'),it,' before overrule'), n0=it.accounts;
     joinCluster(r,it); selectCluster(it); await wait(350);
     const t1=sources($('.card-selected'),it,' after overrule'), gained=it.accounts-n0;
-    ok('added by you '+it.id+' '+t1,gained?new RegExp(', '+gained+' Added by You$').test(t1):!/Added by You/.test(t1));
+    ok('added by you '+it.id+' '+t1,gained?t1.endsWith('|Added by You · '+gained+' Account'+(gained===1?'':'s')):!/Added by You/.test(t1));
     undoDecision(r); selectCluster(it); await wait(350);
     const t2=sources($('.card-selected'),it,' after undo');
     ok('undo restores summary '+it.id,t2===t0&&it.accounts===n0);
@@ -345,7 +344,10 @@ TRIAGE_JS="""async () => {
   ok('grouped',O===new Set(TRIAGE.omitted.map(g=>g.subject)).size&&TRIAGE.omitted.every(g=>g.records.length===g.notion_ids.length));
   // Promote button and header dot in the surface color, on every theme
   $$('.triage-list .card').forEach((card,k)=>{ const c=$('.fbtn[data-s='+TRIAGE.themes[k].surface+']').style.borderColor, b=card.querySelector('[data-action=promote-theme]');
-    ok('promote color '+k,b.style.color===c&&b.style.borderColor===c&&cs(card.querySelector('.item-num')).backgroundColor===c); });
+    ok('promote color '+k,b.style.color===c&&b.style.borderColor===c&&cs(card.querySelector('.item-num')).backgroundColor===c);
+    // The cluster card's signals body, open: original signals, one chip per account, no section labels
+    const o=card.querySelector('[data-source=original]'), chips=[...card.querySelectorAll('.signal-customer')].map(x=>x.textContent);
+    ok('theme signals '+k,!!o&&!o.querySelector('.detail-label')&&new Set(chips).size===chips.length&&chips.length>0&&!/starting cluster|matched in ·|second read|first-pass/i.test(card.textContent)); });
   // Promote, then Undo in the panel
   $('[data-action=promote-theme]').click(); await wait(300); counts('promote',N-1,O);
   let m=D[D.length-1], d=document.getElementById('d'+m.id);

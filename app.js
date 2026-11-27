@@ -603,23 +603,30 @@ function buildImpactHTML(item) {
   </div>`;
 }
 
-// Closed by default. Where the accounts came from, then one section per way in:
-// the starting cluster, the requests matched in, and anything added by you.
-// No account appears twice.
+// Closed by default. Says two things: who is asking, in their own words, and
+// that AI matched in more accounts on a second pass. How the AI works is a
+// deck slide, not the card.
 function buildSignalsHTML(item) {
-  const src = accountSources(item);
-  return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources',
-    `<div class="signal-summary">${accountSummary(src)}</div>${buildStartingHTML(src)}${buildAIMatchesHTML(item, src)}${buildAddedHTML(src)}`);
+  return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources', signalsBody(item));
 }
 
-// Each account counts once, under the first way it got here: the starting
-// cluster (Claude's first grouping), then matched in (a request the first
-// pass proposed and a second AI read judged the same), then added by you (an
-// overrule this session). Anything promoted to the map this session is added
-// by you. Counted live from the same records as the two count meters, so the
-// parts always add up to it. Each record keeps the way it came in, and only
-// records under their account's first way are shown.
-const SOURCE_LABELS = ['in the Starting Cluster', 'Matched In', 'Added by You'];
+// One body for the cluster card and the triage theme card, so they can't drift:
+// the summary line (only when AI matched someone in), the original signals,
+// the AI-matched requests, then anything added by you this session.
+// No account appears twice.
+function signalsBody(item) {
+  const src = accountSources(item);
+  const summary = accountSummary(src);
+  return (summary ? `<div class="signal-summary">${summary}</div>` : '')
+    + buildOriginalHTML(src) + buildAIMatchesHTML(item, src) + buildAddedHTML(src);
+}
+
+// Each account counts once, under the first way it got here: the original
+// signals (Claude's first grouping), then matched in by AI on a second pass,
+// then added by you (an overrule this session). Anything promoted to the map
+// this session is added by you. Counted live from the same records as the two
+// count meters. Each record keeps the way it came in, and only records under
+// their account's first way are shown.
 function accountSources(item) {
   const ai = new Map(item.aiMatches.map(m => [m.notion_id, m.subject]));
   const you = new Set(item.joined.map(j => j.notion_id));
@@ -638,10 +645,11 @@ function accountSources(item) {
   return { total: first.size, counts, shown: records.filter(r => r.w === first.get(r.who)) };
 }
 
-// "12 Accounts: 5 in the Starting Cluster, 7 Matched In". A part with none is left out.
+// "12 accounts. AI matched in 7 on a second pass." Sentence case, always in
+// accounts. Nothing when AI matched no one in.
 function accountSummary({ total, counts }) {
-  const parts = counts.map((n, k) => n ? n + ' ' + SOURCE_LABELS[k] : '').filter(Boolean);
-  return total + ' Account' + (total === 1 ? '' : 's') + (parts.length ? ': ' + parts.join(', ') : '');
+  if (!counts[1]) return '';
+  return total + ' account' + (total === 1 ? '' : 's') + '. AI matched in ' + counts[1] + ' on a second pass.';
 }
 
 // Quotes with their accounts: one chip per account, and accounts saying the
@@ -665,11 +673,11 @@ function quotesHTML(records) {
 
 const accountCount = n => n + ' Account' + (n === 1 ? '' : 's');
 
-function buildStartingHTML(src) {
+// The original signals, first, with no label.
+function buildOriginalHTML(src) {
   const recs = src.shown.filter(r => r.w === 0);
   if (!recs.length) return '';
-  return `<div class="source-section" data-source="start"><div class="detail-label">Starting Cluster · ${accountCount(src.counts[0])}</div>
-    <div class="detail-text">${quotesHTML(recs)}</div></div>`;
+  return `<div class="detail-text source-section" data-source="original">${quotesHTML(recs)}</div>`;
 }
 
 function buildAddedHTML(src) {
@@ -679,11 +687,11 @@ function buildAddedHTML(src) {
     <div class="detail-text">${quotesHTML(recs)}</div></div>`;
 }
 
-// Requests matched in: the first pass scored how similar the wording is, and a
-// second AI read decided each was the same request. One row per request,
-// leading with the decision; the first-pass score comes last and quietest.
-// Rows sort by that score. A row shows only the accounts that came in through
-// it (an account already in the starting cluster stays there).
+// Requests AI matched in on a second pass, no label above them. One row per
+// request: the AI-Matched pill and title, the accounts that came in through it
+// and their words, then the reason as plain text. Rows sort by the first-pass
+// score, which stays off the card. A row shows only the accounts that came in
+// through it (an account already in the original signals stays there).
 function buildAIMatchesHTML(item, src) {
   if (!item.aiMatches.length) return '';
   const groups = new Map();
@@ -703,14 +711,11 @@ function buildAIMatchesHTML(item, src) {
     const quotes = quotesHTML(src.shown.filter(r => r.w === 1 && r.subject === m.subject));
     return `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
     <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span class="suggest-title">${toTitleCase(m.subject)}</span></div>
-    <div class="detail-text"><span class="second-read">Second Read: Same Request.</span> ${m.reason}</div>
     ${quotes ? `<div class="detail-text">${quotes}</div>` : ''}
-    <div class="match-score">First-Pass Match Score ${formatScore(m.confidence, 1)}</div>
+    <div class="detail-text">${m.reason}</div>
   </div>`;
   }).join('');
-  const n = groups.size;
-  return `<div class="source-section ai-matches" data-source="ai"><div class="detail-label">Matched In · ${n} Request${n === 1 ? '' : 's'}</div>
-    <div class="detail-text ai-note">A first pass scores how similar the wording is. A second AI read decides, and only a 'same request' joins.</div>${rows}</div>`;
+  return `<div class="source-section ai-matches" data-source="ai">${rows}</div>`;
 }
 
 // Plain tags, each label once per card no matter what the data repeats.
@@ -1012,7 +1017,8 @@ function buildUnprioritizedCardHTML(r) {
       return [
         fitReason(r.impact_bars) && ['', fitReason(r.impact_bars)],
         fit && ['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>'],
-        ['Customer Signal Sources', buildSignal(FEEDBACK, r.notion_ids)],
+        // The cluster card's signals body, open: a theme has no AI matches yet
+        ['Customer Signal Sources', signalsBody({ nids: r.notion_ids, aiMatches: [], joined: [] })],
       ];
     },
     omitted: () => [
