@@ -140,4 +140,116 @@ async def shoot(b, theme, errors):
         await shot(pg, 'triage-omitted-390.png')
         await pg.close()
 
+        # ── Panel-only exhibits: 1440 x 1080, the #side-panel element alone ──
+        await panel_shots(page, js, theme)
+
+
+# Each exhibit starts from a fresh load (no session note), mouse parked, no
+# hover label or tip. Framing is checked, never improvised: a shot that can't
+# be framed as described prints FRAMING and is still saved for a look.
+FIT = """(sel) => {
+  const s=document.getElementById('panel-scroll').getBoundingClientRect();
+  const pin=document.querySelector('.triage-sections'); const top=Math.max(s.top, pin?pin.getBoundingClientRect().bottom:0);
+  // The pinned pills are measured against the scroll area, everything else against the pills
+  return [...document.querySelectorAll(sel)].every(e=>{const r=e.getBoundingClientRect(), t=e===pin?s.top:top; return r.height>0&&r.top>=t-0.5&&r.bottom<=s.bottom+0.5});
+}"""
+# Scroll #panel-scroll so el's top sits pad px below the top of the scroll area
+# (below the pinned section pills when they're there).
+SCROLL_TO = """([sel, pad]) => {
+  const sc=document.getElementById('panel-scroll'), el=typeof sel==='string'?document.querySelector(sel):sel;
+  const pin=document.querySelector('.triage-sections');
+  const top=Math.max(sc.getBoundingClientRect().top, pin?pin.getBoundingClientRect().bottom:0);
+  sc.scrollTop+=el.getBoundingClientRect().top-top-pad;
+}"""
+
+
+async def panel_shots(page, js, theme):
+    notes = []
+
+    def name_for(what):
+        return f'panel-{what}-dark-1440.png' if theme == 'dark' else f'panel-{what}-1440.png'
+
+    async def fresh():
+        return await page(1440, 1080)
+
+    async def shot(pg, what, must):
+        await pg.mouse.move(1, 1)
+        await pg.evaluate("typeof hideTip==='function'&&hideTip()")
+        await pg.wait_for_timeout(300)
+        ok = all([await pg.evaluate(FIT, sel) for sel in must])
+        await (await pg.query_selector('#side-panel')).screenshot(path=str(OUT / name_for(what)))
+        print('shot', name_for(what), '' if ok else ' FRAMING: not all of ' + ', '.join(must) + ' in view')
+        await pg.close()
+
+    card_parts = ['#panel-body .card-selected .item-title', '#panel-body .card-selected .detail-text:not(.signals .detail-text)',
+                  '#panel-body .card-selected .impact-hero', '#panel-body .card-selected .score-row']
+
+    async def card(what, pick, extra=()):
+        pg = await fresh()
+        if pick == 'banner':
+            await pg.click('#alert-banner')
+            await pg.wait_for_timeout(700)
+        else:
+            await js(pg, f"selectCluster({pick})")
+        # At the top if it all fits; otherwise the card's top at the top of the panel
+        if not all([await pg.evaluate(FIT, s) for s in card_parts]):
+            await pg.evaluate(SCROLL_TO, ['#panel-body .card-selected', 16])
+            await pg.wait_for_timeout(200)
+        await shot(pg, what, card_parts + list(extra))
+
+    SPEAKER = "D.find(i=>/speaker labels/i.test(i.title))"
+    await card('card-speaker-labels', SPEAKER)
+    await card('card-crm-sync', CRM)
+    await card('card-recommended', 'banner', ['#panel-body .card-selected .alert-eyebrow'])
+
+    # Follow-up Email Drafts, signals open: summary, original signals, the AI row and its reason
+    pg = await fresh()
+    await js(pg, "selectCluster(D.find(i=>/follow-up email/i.test(i.title)))")
+    await js(pg, "document.querySelector('#panel-body .card-selected .signals .disclosure-toggle').click()", 600)
+    await pg.evaluate(SCROLL_TO, ['#panel-body .card-selected .signals .disclosure-toggle', 16])
+    await shot(pg, 'signals-ai-matched', ['.card-selected .signal-summary', '.card-selected [data-source=original]', '.card-selected .ai-match'])
+
+    # CRM Sync, How This Was Scored at the top
+    pg = await fresh()
+    await js(pg, f"selectCluster({CRM})")
+    await pg.evaluate(SCROLL_TO, ['#panel-body .card-selected .scored', 16])
+    gap = await pg.evaluate("document.querySelector('.card-selected .scored').getBoundingClientRect().top-document.getElementById('panel-scroll').getBoundingClientRect().top")
+    if gap > 24:
+        # The card fits the panel whole, so the panel can't scroll the section up
+        print(f'FRAMING: {name_for("effort-meters")} not shot: How This Was Scored stops {gap:.0f}px below the panel top (the card fits, nothing to scroll)')
+        await pg.close()
+    else:
+        await shot(pg, 'effort-meters', ['.card-selected .scored-label', '.card-selected .score-row'])
+
+    # Triage, Omitted by AI: the near-miss card whole, below the pinned pills
+    pg = await fresh()
+    await pg.click('#unprioritized-btn')
+    await pg.wait_for_timeout(700)
+    await pg.click('[data-section=omitted]')
+    await pg.wait_for_timeout(500)
+    found = await pg.evaluate("""() => { const c=[...document.querySelectorAll('.card-omitted')].find(c=>/capture in-room and remote attendees evenly/i.test(c.textContent));
+      if(!c) return false; c.id='near-miss'; return true; }""")
+    if found:
+        await pg.evaluate(SCROLL_TO, ['#near-miss', 12])
+        await shot(pg, 'triage-omitted-near-miss', ['#near-miss'])
+    else:
+        print('FRAMING: no omitted card "Capture in-room and remote attendees evenly"')
+        await pg.close()
+
+    # Triage, Emerging Themes, at the top
+    pg = await fresh()
+    await pg.click('#unprioritized-btn')
+    await pg.wait_for_timeout(700)
+    await shot(pg, 'triage-emerging', ['.triage-sections'])
+
+    # The first emerging theme promoted: its done line and Undo
+    pg = await fresh()
+    await pg.click('#unprioritized-btn')
+    await pg.wait_for_timeout(700)
+    title = await pg.evaluate("TRIAGE.themes[0].title")
+    await pg.click('.triage-list [data-action=promote-theme]')
+    await pg.wait_for_timeout(600)
+    await shot(pg, 'triage-theme-promoted', ['.triage-list .card-done', '.triage-list [data-action=undo]'])
+    print('promoted theme:', title)
+
 asyncio.run(main())

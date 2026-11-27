@@ -2,8 +2,8 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 13:15 ET
-- **Now:** Bernardo approved the UI. Nine rounds pushed to main (edd6754 through 85245d0), live and clicked through: v66 / v56 served, first load clean, banner selects the recommendation, the new signals summary on Follow-Up Email Drafts, six meters, Triage (17), search, no page errors. The dark deck set is reshot (this commit, local).
+- **Updated:** 2026-11-27 14:04 ET
+- **Now:** UI approved and live (85245d0). The full deck set is reshot in both modes, plus panel-only exhibits for the deck (tools/deck_shots.py). Committed locally, not pushed: shots, the script and docs only, no app change.
 - **Done:**
   - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score.
   - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color.
@@ -12,8 +12,12 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
   - Then, per Bernardo: Customers Asking and Prospects Asking as two meters, one number each, each filled against the most of its kind on the map (the combined meter was always full and the only one with several numbers). Six meters: Mission Fit, Engineering Effort, Customers Asking, Prospects Asking, Severity, Recency. Prospects Asking info: "Prospects count a little extra, because a request can decide a deal." Self-check shots, no page errors; full checks not run yet. app.js v63.
   - A fixed fill base (37 customers, 13 prospects) was tried and reverted per Bernardo; the count meters fill against the map's largest ask again. app.js v65.
   - Customer Signal Sources simplified: says who is asking and that AI matched more in. Summary "7 accounts. AI matched in 3 on a second pass." (no line when nothing was matched in). The original signals first, no label; AI-matched rows are the pill, title, chips and quotes, and the reason as plain text. Gone: "Starting Cluster", "Matched In", the explainer, "Second Read", "First-Pass Match Score". Triage theme cards share the same body. Sort unchanged. styles.css v56, app.js v66.
-- **Next:** Push the reshot deck set (shots and status only, no app change) on Bernardo's OK. Light-mode shots weren't reshot; they're out of date if the deck uses them.
-- **Screenshots ready for the deck:** YES, dark, 2x, in docs/shots/: default-recommendation-dark-1440.png, card-recommended-dark-1440.png, card-direct-pick-dark-1440.png, surface-see-all-dark-1440.png, score-sources-dark-1440.png, meter-info-dark-1440.png, card-effort-meter-dark-1440.png, ai-matched-dark-1440.png (Action Items, signals open), search-dark-1440.png, triage-emerging-themes-dark-1440.png, triage-theme-promoted-dark-1440.png, triage-omitted-dark-1440.png, triage-overruled-dark-1440.png, joined-card-dark-1440.png, page-bottom-dark-1440.png, card-speaker-labels-dark-1440.png, card-crm-sync-dark-1440.png, and at 390: default-dark-390.png, score-sources-dark-390.png, triage-emerging-themes-dark-390.png, triage-omitted-dark-390.png. Light shots are out of date.
-- **Waiting on Bernardo:** yes, OK to push the reshot deck set (each push asks first)
+- **Next:** On Bernardo's OK, push once and click through the live URL.
+- **Screenshots ready for the deck:** YES, all current, 2x. Light names are plain; dark adds -dark before the width (e.g. docs/shots/search-dark-1440.png). Each exists in both modes:
+  - Page, 1440 x 900: docs/shots/default-recommendation-1440.png, docs/shots/card-recommended-1440.png, docs/shots/card-direct-pick-1440.png, docs/shots/surface-see-all-1440.png, docs/shots/score-sources-1440.png, docs/shots/meter-info-1440.png, docs/shots/card-effort-meter-1440.png, docs/shots/ai-matched-1440.png, docs/shots/search-1440.png, docs/shots/triage-emerging-themes-1440.png, docs/shots/triage-theme-promoted-1440.png, docs/shots/triage-omitted-1440.png, docs/shots/triage-overruled-1440.png, docs/shots/joined-card-1440.png, docs/shots/page-bottom-1440.png
+  - Phone, 390: docs/shots/default-390.png (full page), docs/shots/score-sources-390.png, docs/shots/triage-emerging-themes-390.png, docs/shots/triage-omitted-390.png
+  - Panel only, 1440 x 1080, the side panel alone (520 x 1080 at 2x): docs/shots/panel-card-speaker-labels-1440.png, docs/shots/panel-card-crm-sync-1440.png, docs/shots/panel-card-recommended-1440.png, docs/shots/panel-signals-ai-matched-1440.png (Follow-Up Email Drafts), docs/shots/panel-triage-omitted-near-miss-1440.png, docs/shots/panel-triage-emerging-1440.png, docs/shots/panel-triage-theme-promoted-1440.png (Flag Low-Confidence Transcript Segments)
+  - Not shot: panel-effort-meters. The CRM card fits the panel whole, so the panel can't scroll "How This Was Scored" to the top; panel-card-crm-sync shows the same meters.
+- **Waiting on Bernardo:** yes, OK to push the reshoot (each push asks first)
 - **Blocked:** no
-- **Hours this phase (Code lane):** 10.92 (see build-log.md)
+- **Hours this phase (Code lane):** 11.35 (see build-log.md)

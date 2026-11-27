@@ -60,7 +60,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-27 | Code | ~12:16 | 12:18 | 0.03 | Claude Code | Fill base reverted, per Bernardo: count meters back to filling against the map's largest ask (app.js identical to ece7c34); held, not pushed. Start time approximate |
 | 2026-11-27 | Code | 12:33 | 12:46 | 0.22 | Claude Code | Customer Signal Sources simplified: summary "7 accounts. AI matched in 3 on a second pass." (none when no AI matches), no Starting Cluster or Matched In labels, no explainer, no Second Read lead-in, no First-Pass Match Score; rows are pill, title, chips and quotes, reason as plain text; triage theme cards share the body (signalsBody()); checks rewritten; pass, positions IDENTICAL; review shot of Follow-Up Email Drafts; held, not pushed |
 | 2026-11-27 | Code | 12:58 | 13:15 | 0.28 | Claude Code | Bernardo approved; pushed nine rounds (50fdc7c..85245d0), live click-through clean (v66 / v56, no page errors); dark deck set reshot (19 shots) plus Speaker Labels and CRM sync cards, committed locally |
+| 2026-11-27 | Code | 13:38 | 14:04 | 0.43 | Claude Code | Full deck set reshot in both modes; deck_shots.py gains panel-only exhibits (fresh 1440 x 1080 page per shot, #side-panel alone, framing checked): 7 of 8 shot in both modes; panel-effort-meters not shot (the CRM card fits the panel, nothing to scroll); the two interim card shots replaced by panel-card-*; checks pass, positions IDENTICAL; held, not pushed |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 10.92 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 64.6
+**Hours of work (all lanes):** 11.35 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 65.4

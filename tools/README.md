@@ -26,7 +26,7 @@ python3 -m venv .venv
 ## Deck screenshots
 
 ```
-.venv/bin/python -I tools/deck_shots.py . docs/shots   # the full deck set in both themes, 2x (dark names add -dark before the width; a third arg light or dark shoots one)
+.venv/bin/python -I tools/deck_shots.py . docs/shots   # the full deck set in both themes, 2x (dark names add -dark before the width; a third arg light or dark shoots one), then the panel-only exhibits: a fresh 1440 x 1080 page per shot, the #side-panel element alone, named panel-<what>-1440.png; a shot that can't be framed as described prints FRAMING
 ```
 
 Reshoot only once Bernardo approves the UI. Not a check: it isn't in the runner.
