@@ -612,21 +612,51 @@ function buildImpactHTML(item) {
   </div>`;
 }
 
-// Closed by default. The signals, then the requests the model matched.
+// Closed by default. Where the accounts came from, the stories, then the
+// requests the AI added.
 function buildSignalsHTML(item) {
   return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources',
-    `<div class="detail-text">${item.sig}</div>${buildAIMatchesHTML(item)}`);
+    `<div class="signal-summary">${accountSummary(item)}</div><div class="detail-text">${item.sig}</div>${buildAIMatchesHTML(item)}`);
 }
 
-// Requests the model matched and the reviewer confirmed. The same request from
-// several accounts reads as one row, in order of the model's confidence.
+// Each account counts once, under the first way it got here: grouped by hand,
+// then added by AI, then added by you (an overrule this session). Anything
+// promoted to the map this session is added by you. Counted live from the
+// same records as Accounts Asking, so the parts always add up to it.
+const SOURCE_LABELS = ['Grouped by Hand', 'Added by AI', 'Added by You'];
+function accountSources(item) {
+  const ai = new Set(item.aiMatches.map(m => m.notion_id));
+  const you = new Set(item.joined.map(j => j.notion_id));
+  const way = nid => item._record || you.has(nid) ? 2 : ai.has(nid) ? 1 : 0;
+  const first = new Map();
+  item.nids.forEach(nid => (FEEDBACK[nid] || []).forEach(r => {
+    const who = r.customer_name || r.prospect_name;
+    if (who && !(first.get(who) <= way(nid))) first.set(who, way(nid));
+  }));
+  const counts = [0, 0, 0];
+  first.forEach(w => counts[w]++);
+  return { total: first.size, counts };
+}
+
+// "12 Accounts: 5 Grouped by Hand, 7 Added by AI". A part with none is left out.
+function accountSummary(item) {
+  const { total, counts } = accountSources(item);
+  const parts = counts.map((n, k) => n ? n + ' ' + SOURCE_LABELS[k] : '').filter(Boolean);
+  return total + ' Account' + (total === 1 ? '' : 's') + (parts.length ? ': ' + parts.join(', ') : '');
+}
+
+// Requests the AI added: the similarity model proposed each one and a second AI
+// read confirmed it. One row per request, every account on it, in order of the
+// model's match score.
 function buildAIMatchesHTML(item) {
   if (!item.aiMatches.length) return '';
   const groups = new Map();
   item.aiMatches.forEach(m => {
-    const key = m.subject + '|' + m.confidence + '|' + m.reason;
+    const key = m.subject;
     if (!groups.has(key)) groups.set(key, { ...m, accounts: new Set() });
-    groups.get(key).accounts.add(expandCustomerName(m.account));
+    const g = groups.get(key);
+    if (m.confidence > g.confidence) Object.assign(g, { confidence: m.confidence, reason: m.reason });
+    g.accounts.add(expandCustomerName(m.account));
   });
   // The model's confidence, highest first. Ties go to more accounts, then the
   // title, so the order never depends on data order or IDs. Sorted here, at
@@ -634,11 +664,12 @@ function buildAIMatchesHTML(item) {
   const sorted = [...groups.values()].sort((x, y) =>
     y.confidence - x.confidence || y.accounts.size - x.accounts.size || x.subject.localeCompare(y.subject));
   const rows = sorted.map(m => `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
-    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · ${formatScore(m.confidence, 1)} · ${toTitleCase(m.confidence_word)}</span></div>
+    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · <span class="match-score">Match Score ${formatScore(m.confidence, 1)}</span></span></div>
     <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
   </div>`).join('');
-  const label = countCopy(item.aiMatches.length, { many: 'Requests Matched by AI, Confirmed in Review', one: 'One Request Matched by AI, Confirmed in Review', zero: '' });
-  return `<div><div class="detail-label">${label}</div>${rows}</div>`;
+  const label = countCopy(groups.size, { many: 'Requests Added by AI', one: '1 Request Added by AI', zero: '' });
+  const note = 'A second AI read confirmed ' + (groups.size === 1 ? 'it' : 'each one') + ' as the same request.';
+  return `<div class="ai-matches"><div class="detail-label">${label}</div><div class="detail-text ai-note">${note}</div>${rows}</div>`;
 }
 
 // Plain tags, each label once per card no matter what the data repeats.

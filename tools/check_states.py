@@ -207,6 +207,19 @@ THEME_JS=r"""async () => {
 METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+  // Where the accounts came from: the parts add up to the total, and the total is Accounts Asking
+  const sources=(card,item,tag)=>{
+    const t=card.querySelector('.signal-summary')?.textContent||'', m=t.match(/^(\d+) Accounts?(?:: (.*))?$/);
+    ok('summary format '+item.id+tag+' '+t,!!m);
+    if(!m) return;
+    const parts=(m[2]||'').split(', ').filter(Boolean).map(p=>p.match(/^(\d+) (Grouped by Hand|Added by AI|Added by You)$/));
+    ok('summary parts '+item.id+tag+' '+t,parts.every(Boolean)&&parts.every(p=>+p[1]>0));
+    const sum=parts.reduce((n,p)=>n+(p?+p[1]:0),0);
+    const asking=+card.querySelector('.score-row[data-key=accounts] .detail-strong')?.textContent.match(/^\d+/)?.[0];
+    ok('summary adds up '+item.id+tag+' '+t+' / '+item.accounts,sum===+m[1]&&+m[1]===item.accounts&&(!item.bars.length||asking===item.accounts));
+    ok('ai half only with ai '+item.id+tag,!/Added by AI/.test(t)||item.aiMatches.length>0&&!item._record);
+    return t;
+  };
   const near=(a,b)=>Math.abs(a-b)<0.6;
   // The 55 / 45 split lives in the README, never in the UI
   Object.entries(METER_INFO).forEach(([k,t])=>ok('no weights in info '+k,!/\d+\s*%|up to half/i.test(t)));
@@ -241,7 +254,15 @@ METER_JS=r"""async () => {
     // AI-matched: highest confidence first, then more accounts, then the title
     const am=[...card.querySelectorAll('.ai-match')].map(x=>[+x.dataset.confidence,+x.dataset.accounts,x.querySelector('.suggest-title').textContent]);
     ok('ai-matched order '+item.id,am.every((m,k)=>!k||am[k-1][0]>m[0]||am[k-1][0]===m[0]&&(am[k-1][1]>m[1]||am[k-1][1]===m[1]&&am[k-1][2].localeCompare(m[2])<=0)));
-    ok('ai-matched shown '+item.id,am.length===new Set(item.aiMatches.map(m=>m.subject+'|'+m.confidence+'|'+m.reason)).size);
+    ok('ai-matched shown '+item.id,am.length===new Set(item.aiMatches.map(m=>m.subject)).size);
+    sources(card,item,'');
+    if(am.length){
+      const sec=card.querySelector('.ai-matches');
+      ok('ai header '+item.id,sec.querySelector('.detail-label').textContent===(am.length===1?'1 Request Added by AI':am.length+' Requests Added by AI'));
+      ok('ai note '+item.id,/^A second AI read confirmed (each one|it) as the same request\.$/.test(sec.querySelector('.ai-note').textContent));
+      ok('match score '+item.id,[...sec.querySelectorAll('.ai-match-head')].every(h=>/ · Match Score \d{1,2}\.\d$/.test(h.textContent.trim())));
+      ok('no confidence words in ai section '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
+    }
     for (const row of rows) {
       const key=row.dataset.key, b=row.querySelector('.info-btn'), name=row.querySelector('.score-label > span').textContent;
       const tip=b&&document.getElementById(b.getAttribute('aria-describedby'));
@@ -267,6 +288,18 @@ METER_JS=r"""async () => {
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     await wait(30);
     ok('escape closes tip '+item.id,$$('.info-tip.open').length===0&&$('#side-panel').classList.contains('open'));
+  }
+  // An overrule adds "Added by You" and Accounts Asking recounts with it; Undo takes both back
+  for (const r of TRIAGE.omitted.filter(r=>suggestedCluster(r)).slice(0,3)) {
+    const it=suggestedCluster(r).item;
+    selectCluster(it); await wait(350);
+    const t0=sources($('.card-selected'),it,' before overrule'), n0=it.accounts;
+    joinCluster(r,it); selectCluster(it); await wait(350);
+    const t1=sources($('.card-selected'),it,' after overrule'), gained=it.accounts-n0;
+    ok('added by you '+it.id+' '+t1,gained?new RegExp(', '+gained+' Added by You$').test(t1):!/Added by You/.test(t1));
+    undoDecision(r); selectCluster(it); await wait(350);
+    const t2=sources($('.card-selected'),it,' after undo');
+    ok('undo restores summary '+it.id,t2===t0&&it.accounts===n0);
   }
   closePanel(); await wait(400);
   return bad;

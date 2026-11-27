@@ -1081,6 +1081,16 @@ body {
 
 .tag-ai { border-style: dashed; color: var(--text); flex-shrink: 0 }
 
+/* Where the accounts came from: the first line of the open accordion */
+.signal-summary {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.ai-note { margin-bottom: 2px }
+
 .ai-match { margin-top: 10px }
 
 .ai-match-head {
