@@ -489,23 +489,11 @@ function accountSplit(nids) {
   return kinds.length > 1 ? (customers + prospects) + ' (' + kinds.join(', ') + ')' : kinds[0] || 'none named';
 }
 
-// Prospects out of the accounts asking: "2 of 5 Accounts", "None of 3 Accounts".
-// The fill is the pipeline's prospect share until a join changes the counts.
-function dealsBar(item, bar) {
-  const { prospects } = accountKinds(item.nids), n = item.accounts;
-  const same = item.parts && prospects === item.parts.prospects && n === item.parts.accounts;
-  return {
-    value: (prospects || 'None') + ' of ' + n + ' Account' + (n === 1 ? '' : 's'),
-    fraction: same ? bar.fraction : prospects / Math.max(1, n),
-  };
-}
-
 // What each meter means, keyed by bar key. Edit the words here; the markup
 // doesn't change. The one place the UI explains itself, and only on demand.
 const METER_INFO = {
   mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
-  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, the other input to impact, so more accounts move the dot up. It also sets the dot's size.",
-  prospect_weight: "How many of the accounts asking are prospects, not yet customers. More prospects raise demand a little, which nudges the dot up.",
+  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, the other input to impact, so more accounts move the dot up. Prospects count a little extra, because a request can decide a deal. It also sets the dot's size.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
   effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
@@ -535,18 +523,19 @@ function effortRow(item) {
   return scoreRow('effort', 'Engineering Effort', formatScore(score), score / 10);
 }
 
-// Six meters inside "How This Was Scored": Mission Fit, Engineering Effort,
-// then the four demand bars. Only the accounts and deals bars move during a
-// session; the rest is the pipeline's and waits for the next run. A single
-// promoted request has no impact bars yet: just effort.
+// Five meters inside "How This Was Scored": Mission Fit, Engineering Effort,
+// then Accounts Asking, Severity, Recency. The prospects bar stays in the data
+// (it's still an impact input) but isn't drawn: Accounts Asking already shows
+// the split. Only Accounts Asking moves during a session, value and fill; the
+// rest is the pipeline's and waits for the next run. A single promoted request
+// has no impact bars yet: just effort.
+const HIDDEN_BARS = new Set(['prospect_weight']);
 function buildScoreHTML(item) {
-  const rows = item.bars.map(b => {
+  const rows = item.bars.filter(b => !HIDDEN_BARS.has(b.key)).map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
       value = toTitleCase(accountSplit(item.nids));
       if (item.parts?.accounts) fraction = Math.min(1, b.fraction * item.accounts / item.parts.accounts);
-    } else if (b.key === 'prospect_weight') {
-      ({ value, fraction } = dealsBar(item, b));
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     } else if ((b.key === 'severity' || b.key === 'recency') && item.parts) {

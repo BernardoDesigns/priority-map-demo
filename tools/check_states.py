@@ -253,7 +253,8 @@ METER_JS=r"""async () => {
     ok('order '+item.id,!!(hero.compareDocumentPosition(sc)&4)&&!!(sc.compareDocumentPosition(card.querySelector('.signals .disclosure-toggle'))&4));
     if(item.joined.length) ok('note under hero '+item.id,!!hero.querySelector('.impact-note'));
     const rows=[...sc.querySelectorAll('.score-row')];
-    ok('six meters '+item.id,rows.length===(item.bars.length?6:1));
+    ok('five meters '+item.id,rows.length===(item.bars.length?5:1)&&!rows.some(x=>x.dataset.key==='prospect_weight'));
+    if(item.bars.length) ok('meter order '+item.id,rows.map(x=>x.dataset.key).join()==='mission_fit,effort,accounts,severity,recency');
     // Engineering Effort right under Mission Fit, no divider; a single promoted request has effort alone
     ok('effort under mission fit '+item.id,rows[item.bars.length?1:0].dataset.key==='effort'&&(!item.bars.length||rows[0].dataset.key==='mission_fit')&&!card.querySelector('.score-divider'));
     const heads=rows.map(x=>r(x.querySelector('.score-head'))), tracks=rows.map(x=>r(x.querySelector('.score-track')));
@@ -290,7 +291,6 @@ METER_JS=r"""async () => {
         ok('score format '+item.id+' '+key,!!m&&!v.includes('/10'));
         if(key==='mission_fit') ok('mission fit is just the score '+item.id,/^\d{1,2}\.\d$/.test(v));
         if(m) ok('score fill '+item.id+' '+key,row.querySelector('.score-fill').style.getPropertyValue('--filled')===Math.round(+m[1]*10)+'%'); }
-      if(key==='prospect_weight') ok('prospects label '+item.id,name==='Prospects Asking'&&b.getAttribute('aria-label')==='About Prospects Asking');
       const lc=getComputedStyle(row.querySelector('.score-label > span')).color;
       ok('icon color '+key,getComputedStyle(b).color===lc);
       showTip(b); await wait(30);
@@ -333,9 +333,10 @@ TRIAGE_JS="""async () => {
   const go=async k=>{ $('[data-section='+k+']').click(); await wait(250) };
   const snap=()=>JSON.stringify(D.map(i=>[i.id,i.accounts,i.nids.length,i.joined.length]));
   const before=snap();
-  // Deals bar: prospects of accounts, same fill and value as the data at load
-  D.forEach(i=>{ const b=i.bars.find(x=>x.key==='prospect_weight'); if(!b) return; const d=dealsBar(i,b);
-    ok('deals at load '+i.id,d.fraction===b.fraction&&d.value===toTitleCase(b.value)&&!/x1/.test(d.value)); });
+  // Accounts Asking: the customer and prospect split adds up to the total, live
+  const split=(i,where)=>{ const k=accountKinds(i.nids), v=accountSplit(i.nids);
+    ok('accounts split '+where+' '+i.id+' '+v,k.customers+k.prospects===i.accounts&&(i.accounts?v.startsWith(String(i.accounts)):v==='none named')); };
+  D.forEach(i=>split(i,'at load'));
   $('#unprioritized-btn').click(); await wait(500); counts('open',N,O);
   ok('opens on themes',$('[data-section=themes]').getAttribute('aria-pressed')==='true');
   ok('grouped',O===new Set(TRIAGE.omitted.map(g=>g.subject)).size&&TRIAGE.omitted.every(g=>g.records.length===g.notion_ids.length));
@@ -367,8 +368,9 @@ TRIAGE_JS="""async () => {
   for(let k=0;k<O;k++){ const at=()=>$$('.triage-list .card')[k];
     const it=D.find(i=>i.id===+at().querySelector('[data-action=accept]').dataset.cluster), was=it.accounts;
     at().querySelector('[data-action=accept]').click(); await wait(120); counts('overrule '+k,N,O-1); ok('overrule adds '+k,it.accounts>=was&&TRIAGE.omitted[k].notion_ids.every(x=>it.nids.includes(x)));
-    ok('overrule deals '+k,dealsBar(it,it.bars.find(x=>x.key==='prospect_weight')||{}).value.endsWith(' of '+it.accounts+' Account'+(it.accounts===1?'':'s')));
-    at().querySelector('[data-action=undo]').click(); await wait(120); counts('undo overrule '+k,N,O); }
+    split(it,'after overrule '+k);
+    at().querySelector('[data-action=undo]').click(); await wait(120); counts('undo overrule '+k,N,O);
+    split(it,'after undo '+k); ok('undo restores accounts '+k,it.accounts===was); }
   // Promote everything, then take it all back
   await go('themes'); for(let k=0;k<N;k++){ $('[data-action=promote-theme]').click(); await wait(60); counts('promote '+k,N-1-k,O); }
   ok('clear',pill()==='Triage: Clear'&&$('#panel-count').textContent==='Every theme is on the map'); await wait(600);
@@ -429,6 +431,7 @@ INV="""() => {
   ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
   // No person grouped the starting clusters: the words never reach the UI
   ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));
+  ok('no Prospects Asking in the UI',!/prospects asking/i.test(document.body.textContent));
   // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
   const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
   // Widths are compared to the banner's: Chrome snaps 1.5px to device pixels
