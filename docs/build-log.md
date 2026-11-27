@@ -50,7 +50,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-26 | Code | 12:12 | 12:24 | 0.20 | Claude Code | UI approved: meter info copy without weights, pushes-deploy rule and allow list, full deck reshoot (19 shots, tools/deck_shots.py) |
 | 2026-11-26 | Code | 12:57 | 13:11 | 0.23 | Claude Code | Light / dark switch: outline pill with a sliding moon, data-theme set before first paint, saved choice, system default; both themes reviewed; check added |
 | 2026-11-26 | Code | 13:17 | 13:42 | 0.42 | Claude Code | Switch is Bernardo's Figma SVG verbatim (34 x 19, #959595, 44px hit area), track filled like the close button, moon slides on the panel's timing; recommendation border is the title green in light mode; checks added; deck reshot in light and dark (38 shots) |
+| 2026-11-27 | Code | 09:47 | 10:18 | 0.52 | Claude Code | Hero impact card: Potential Impact large on the card's only gradient bar, session note under it; "How This Was Scored" always open (Bernardo's call mid-round), six gray meters with Engineering Effort under Mission Fit, no divider; Mission Fit shows just the score; checks updated and pass, positions IDENTICAL; held for review on localhost, not pushed |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 8.40 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 41.1
+**Hours of work (all lanes):** 8.92 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 61.7

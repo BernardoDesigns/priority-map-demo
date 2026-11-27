@@ -522,16 +522,18 @@ function scoreRow(key, label, value, fraction) {
     </div>`;
 }
 
-// Engineering's number, last because it isn't an impact input. Same rhythm as
-// the bars. Just the score: its confidence is for the room, not the card.
+// Engineering's number, right under Mission Fit. Same rhythm as the bars.
+// Just the score: its confidence is for the room, not the card.
 // Anything promoted shows the surface average.
 function effortRow(item) {
   const score = Math.round(item.x) / 10;
   return scoreRow('effort', 'Engineering Effort', formatScore(score), score / 10);
 }
 
-// Five bars, mission fit first, then the effort meter. Only the accounts and
-// deals bars move during a session; the rest is the pipeline's and waits for the next run.
+// Six meters inside "How This Was Scored": Mission Fit, Engineering Effort,
+// then the four demand bars. Only the accounts and deals bars move during a
+// session; the rest is the pipeline's and waits for the next run. A single
+// promoted request has no impact bars yet: just effort.
 function buildScoreHTML(item) {
   const rows = item.bars.map(b => {
     let value = b.value, fraction = b.fraction;
@@ -545,14 +547,38 @@ function buildScoreHTML(item) {
     } else if ((b.key === 'severity' || b.key === 'recency') && item.parts) {
       value = formatScore(item.parts[b.key], 1);
     }
-    return scoreRow(b.key, b.label, value, fraction);
+    return scoreRow(b.key, b.label, value, fraction) + (b.key === 'mission_fit' ? effortRow(item) : '');
   }).join('');
+  return `<div class="score-rows">${rows.includes('data-key="effort"') ? rows : rows + effortRow(item)}</div>`;
+}
+
+// The one hot thing on the card: impact, large, on the only gradient bar.
+// The session note sits under it, so an overrule shows without opening anything.
+function heroMeter(item) {
+  const score = formatScore(item.impactScore);
   const joined = item.joined.length
-    ? '<div class="detail-text">' + countCopy(item.joined.length, {
+    ? '<div class="detail-text impact-note">' + countCopy(item.joined.length, {
         many: 'requests accepted this session. Impact and the summary update on the next pipeline run.',
         one: 'One request accepted this session. Impact and the summary update on the next pipeline run.', zero: '' }) + '</div>'
     : '';
-  return `<div class="score-rows">${rows}${joined}${effortRow(item)}</div>`;
+  return `<div class="impact-hero">
+      <div class="impact-head"><span class="impact-label">Potential Impact</span><span class="impact-value"><span class="impact-score">${score}</span> <span class="impact-of">out of 10</span></span></div>
+      <div class="score-track impact-track" aria-hidden="true"><div class="score-fill" style="--filled:${Math.round(item.impactScore * 10)}%"></div></div>
+      ${joined}
+    </div>`;
+}
+
+// A closed-by-default section: a real button over a body that eases open.
+function disclosure(id, cls, label, inner) {
+  return `<div class="disclosure ${cls}">
+    <button type="button" class="disclosure-toggle" aria-expanded="false" aria-controls="${id}">
+      <span>${label}</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="disclosure-body" id="${id}"><div class="disclosure-inner">${inner}</div></div>
+  </div>`;
 }
 
 // Two sentences as one piece: one space, one period between them.
@@ -567,32 +593,24 @@ function fitReason(bars) {
   return bars?.find(b => b.key === 'mission_fit')?.reason || '';
 }
 
-// The score, one paragraph, then the bars behind it and the effort meter. A
-// single promoted request has no impact bars yet, just the meter.
+// One paragraph, the hero impact meter, then the meters behind it, always open:
+// in gray they explain the hero without competing with it.
 function buildImpactHTML(item) {
   const summary = joinSentences(item.trust, fitReason(item.bars));
   return `<div>
-    <div class="impact-heading">Potential Impact: ${formatScore(item.impactScore)} out of 10</div>
     ${summary ? `<div class="detail-text">${summary}</div>` : ''}
-    ${buildScoreHTML(item)}
+    ${heroMeter(item)}
+    <section class="scored" aria-labelledby="scored-${item.id}">
+      <h3 class="scored-label" id="scored-${item.id}">How This Was Scored</h3>
+      ${buildScoreHTML(item)}
+    </section>
   </div>`;
 }
 
 // Closed by default. The signals, then the requests the model matched.
 function buildSignalsHTML(item) {
-  const id = 'signals-' + item.id;
-  return `<div class="signals">
-    <button type="button" class="signals-toggle" aria-expanded="false" aria-controls="${id}">
-      <span>Customer Signal Sources</span>
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-    <div class="signals-body" id="${id}"><div class="signals-inner">
-      <div class="detail-text">${item.sig}</div>
-      ${buildAIMatchesHTML(item)}
-    </div></div>
-  </div>`;
+  return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources',
+    `<div class="detail-text">${item.sig}</div>${buildAIMatchesHTML(item)}`);
 }
 
 // Requests the model matched and the reviewer confirmed. The same request from
@@ -666,8 +684,9 @@ function buildItemCard(item, c) {
     ${buildImpactHTML(item)}
     ${buildSignalsHTML(item)}
   </div>`;
-  const signals = el.querySelector('.signals-toggle');
-  signals.onclick = () => signals.setAttribute('aria-expanded', String(signals.getAttribute('aria-expanded') !== 'true'));
+  el.querySelectorAll('.disclosure-toggle').forEach(t => {
+    t.onclick = () => t.setAttribute('aria-expanded', String(t.getAttribute('aria-expanded') !== 'true'));
+  });
   const rmBtn = el.querySelector('[data-action="remove"]');
   if (rmBtn) rmBtn.onclick = () => {
     removeFromPriority(item);
@@ -728,11 +747,11 @@ function refreshPanel(key) {
   const bodyEl = document.getElementById('panel-body');
   const scroller = document.getElementById('panel-scroll');
   const top = scroller.scrollTop;
-  const open = [...bodyEl.querySelectorAll('.signals-toggle[aria-expanded="true"]')].map(b => b.getAttribute('aria-controls'));
+  const open = [...bodyEl.querySelectorAll('.disclosure-toggle[aria-expanded="true"]')].map(b => b.getAttribute('aria-controls'));
   const q = document.getElementById('search-input')?.value || '';
   if (q.trim()) renderSearchResults(q);
   else if (renderBaseBody) renderBaseBody();
-  bodyEl.querySelectorAll('.signals-toggle').forEach(b => {
+  bodyEl.querySelectorAll('.disclosure-toggle').forEach(b => {
     if (open.includes(b.getAttribute('aria-controls'))) b.setAttribute('aria-expanded', 'true');
   });
   scroller.scrollTop = top;
@@ -955,12 +974,10 @@ function buildUnprioritizedCardHTML(r) {
   <div class="promote-row">${actions}</div>`;
 }
 
-// "9.0 · A Record You Can Defend", or a plain statement when it serves no pillar.
+// Just the score, "9.0". The pillar name stays in the data, off the card: a
+// phrase after the number invites questions it can't answer on its own.
 function fitValue(bar, fit) {
-  const [num, ...pillar] = bar.value.split(' · ');
-  const parts = [fit ? formatScore(fit.fit) : num, ...pillar];
-  if (fit && fit.pillar === 'none') parts.push('serves no pillar');
-  return toTitleCase(parts.join(' · '));
+  return fit ? formatScore(fit.fit) : bar.value.split(' · ')[0];
 }
 
 function buildDecisionHTML(r) {

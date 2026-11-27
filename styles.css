@@ -16,6 +16,7 @@
   --score-cool: #646D98;
   --score-warm: #DB857C;
   --score-hot: #F0502F;
+  --meter-neutral: #8C8880;  /* the meters behind impact: one quiet gray, no gradient */
   --selected-ring: rgba(255,255,255,0.85);
   --cascade-accent: #1D9E75;
   --tooltip-bg: #FFFFFF;
@@ -41,6 +42,7 @@
   --score-cool: #56658C;
   --score-warm: #C0605F;
   --score-hot: #D63A18;
+  --meter-neutral: #9C9890;
   --selected-ring: rgba(15,14,13,0.85);
   --tooltip-bg: #1A1918;
   --tooltip-text: #F0EDE8;
@@ -888,16 +890,46 @@ body {
 }
 
 /* ── Impact and score bars ── */
-.impact-heading {
+/* The hero: the one hot thing on the card */
+.impact-hero { margin-top: 16px }
+.impact-hero:first-child { margin-top: 0 }
+
+.impact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.impact-label {
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
-  line-height: 1.5;
 }
 
-.impact-heading + .detail-text { margin-top: 4px }
+.impact-value { white-space: nowrap; color: var(--text) }
 
-.score-rows { display: grid; gap: 10px; margin-top: 14px }
+.impact-score {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.impact-of { font-size: 12px; color: var(--text2) }
+
+.score-track.impact-track {
+  height: 8px;
+  margin: 8px 0 0;
+  border-radius: 4px;
+}
+
+.impact-track .score-fill { clip-path: inset(0 calc(100% - var(--filled)) 0 0 round 4px) }
+
+.impact-note { margin-top: 8px }
+
+.score-rows { display: grid; gap: 10px }
 
 .score-head {
   display: flex;
@@ -973,13 +1005,28 @@ body {
   clip-path: inset(0 calc(100% - var(--filled)) 0 0 round 2px);
 }
 
-/* ── Customer Signal Sources ── */
+/* Only the hero carries the gradient. The meters behind it are one gray. */
+.score-rows .score-fill { background: var(--meter-neutral) }
+
+/* ── How This Was Scored: always open, a plain label over the six meters ── */
+.scored { margin-top: 20px }
+
+.scored-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+/* ── Disclosure: Customer Signal Sources ── */
+
 .signals {
   margin-bottom: -16px; /* the toggle's own padding is the card's bottom edge */
   border-top: 1px solid var(--border);
 }
 
-.signals-toggle {
+.disclosure-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -995,34 +1042,35 @@ body {
   cursor: pointer;
 }
 
-.signals-toggle:hover { color: var(--text) }
+.disclosure-toggle:hover { color: var(--text) }
 
-.signals-toggle:focus-visible {
+.disclosure-toggle:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
-.signals-toggle svg { transition: transform .3s ease }
-.signals-toggle[aria-expanded="true"] svg { transform: rotate(180deg) }
+.disclosure-toggle svg { transition: transform .3s ease }
+.disclosure-toggle[aria-expanded="true"] svg { transform: rotate(180deg) }
 
-.signals-body {
+.disclosure-body {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition: grid-template-rows .3s ease, visibility .3s;
 }
 
-.signals-toggle[aria-expanded="true"] + .signals-body {
+.disclosure-toggle[aria-expanded="true"] + .disclosure-body {
   grid-template-rows: 1fr;
   visibility: visible;
 }
 
-.signals-inner { min-height: 0; overflow: hidden }
-.signals-inner > :last-child { padding-bottom: 16px }
-.signals-inner > * + * { margin-top: 16px }
+/* Room for the info icons' focus rings, which sit outside their circles */
+.disclosure-inner { min-height: 0; overflow: hidden; padding-inline: 4px; margin-inline: -4px }
+.disclosure-inner > :last-child { padding-bottom: 16px }
+.disclosure-inner > * + * { margin-top: 16px }
 
 @media (prefers-reduced-motion: reduce) {
-  .signals-toggle svg, .signals-body { transition: none }
+  .disclosure-toggle svg, .disclosure-body { transition: none }
   .main, .side-panel { transition: none }
 }
 

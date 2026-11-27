@@ -200,13 +200,29 @@ METER_JS=r"""async () => {
   for (const item of D) {
     selectCluster(item); await wait(450);
     const card=$('.card-selected'); if(!card){ ok('card '+item.id,false); continue; }
-    const rows=[...card.querySelectorAll('.score-row')];
-    ok('six meters '+item.id,rows.length===(item.bars.length?6:1));
     const r=e=>e.getBoundingClientRect();
+    // The hero: "Potential Impact", the score out of 10 with one decimal, the only gradient
+    const hero=card.querySelector('.impact-hero');
+    ok('hero '+item.id,!!hero&&hero.querySelector('.impact-label').textContent==='Potential Impact'&&hero.querySelector('.impact-score').textContent===formatScore(item.impactScore)&&hero.querySelector('.impact-of').textContent==='out of 10');
+    ok('hero fill '+item.id,hero?.querySelector('.score-fill').style.getPropertyValue('--filled')===Math.round(item.impactScore*10)+'%');
+    ok('no old heading '+item.id,!/Potential Impact:/.test(card.textContent));
+    const grads=[...card.querySelectorAll('.score-fill')].filter(f=>getComputedStyle(f).backgroundImage.includes('gradient'));
+    ok('one gradient '+item.id,grads.length===1&&hero?.contains(grads[0]));
+    // How This Was Scored: always open, a plain label (no toggle), between the hero and the signals
+    const sc=card.querySelector('.scored'), lb=sc?.querySelector('.scored-label');
+    ok('scored open '+item.id,!!lb&&lb.textContent==='How This Was Scored'&&!sc.querySelector('button.disclosure-toggle, [aria-expanded]')&&getComputedStyle(sc).visibility==='visible'&&r(sc.querySelector('.score-rows')).height>0);
+    if(!sc) continue;
+    ok('order '+item.id,!!(hero.compareDocumentPosition(sc)&4)&&!!(sc.compareDocumentPosition(card.querySelector('.signals .disclosure-toggle'))&4));
+    if(item.joined.length) ok('note under hero '+item.id,!!hero.querySelector('.impact-note'));
+    const rows=[...sc.querySelectorAll('.score-row')];
+    ok('six meters '+item.id,rows.length===(item.bars.length?6:1));
+    // Engineering Effort right under Mission Fit, no divider; a single promoted request has effort alone
+    ok('effort under mission fit '+item.id,rows[item.bars.length?1:0].dataset.key==='effort'&&(!item.bars.length||rows[0].dataset.key==='mission_fit')&&!card.querySelector('.score-divider'));
     const heads=rows.map(x=>r(x.querySelector('.score-head'))), tracks=rows.map(x=>r(x.querySelector('.score-track')));
     const line=Math.min(...heads.map(h=>h.height));
     heads.forEach((h,k)=>{ ok('head height '+item.id+'/'+k,near(h.height/line,Math.round(h.height/line)));  // a long value may wrap on phones, a whole line at a time
       ok('label to bar '+item.id+'/'+k,near(tracks[k].top-h.bottom,tracks[0].top-heads[0].bottom));
+      // The divider before effort adds its own gap and hairline, nothing else
       if(k) ok('bar to label '+item.id+'/'+k,near(h.top-tracks[k-1].bottom,heads[1].top-tracks[0].bottom)); });
     const pr=r($('#side-panel'));
     // AI-matched: highest confidence first, then more accounts, then the title
@@ -221,6 +237,7 @@ METER_JS=r"""async () => {
       // Scores read out of 10 with one decimal and fill to that number
       if(['mission_fit','severity','recency','effort'].includes(key)){ const v=row.querySelector('.detail-strong').textContent, m=v.match(/^(\d{1,2}\.\d)( · |$)/);
         ok('score format '+item.id+' '+key,!!m&&!v.includes('/10'));
+        if(key==='mission_fit') ok('mission fit is just the score '+item.id,/^\d{1,2}\.\d$/.test(v));
         if(m) ok('score fill '+item.id+' '+key,row.querySelector('.score-fill').style.getPropertyValue('--filled')===Math.round(+m[1]*10)+'%'); }
       if(key==='prospect_weight') ok('prospects label '+item.id,name==='Prospects Asking'&&b.getAttribute('aria-label')==='About Prospects Asking');
       const lc=getComputedStyle(row.querySelector('.score-label > span')).color;
