@@ -10,8 +10,7 @@
   --text: #F0EDE8;
   --text2: #A5A39D;
   --text3: #959590;
-  --title-accent: #1D9E75;
-  --recommended: var(--title-accent);
+  --title-accent: #1D9E75;  /* the title's alone: nothing else wears green */
   /* Score bars: one cool-to-hot scale, away from every surface color */
   --score-cool: #646D98;
   --score-warm: #DB857C;
@@ -637,9 +636,9 @@ body {
   gap: 14px;
 }
 
-/* The recommendation, in the banner and in the panel: one border */
-.alert-banner,
-.panel-body .card.card-recommended { border: 1.5px solid var(--recommended) }
+/* The banner wears the recommendation's surface color, the same as its dot.
+   Green is the title's alone. renderBanner() sets --surface. */
+.alert-banner { border: 1.5px solid var(--surface, var(--border-md)) }
 
 .alert-icon {
   width: 32px;
@@ -862,10 +861,16 @@ body {
   scroll-margin-top: 0;
 }
 
+/* The selected cluster's card, one at a time (paintSelection()): a border in
+   its surface color at the banner's width. The padding gives back the extra
+   half pixel, so nothing inside moves. No transition, like the dot ring. */
 .panel-body .card-selected {
-  border-color: var(--border-md);
+  border: 1.5px solid var(--surface);
+  padding: 15.5px 17.5px;
   background: var(--raised);
 }
+
+.panel-body .card-selected.card-manual { border-style: dashed }
 
 
 .panel-body .card .card-body {

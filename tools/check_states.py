@@ -181,10 +181,23 @@ THEME_JS=r"""async () => {
     const r=svg.getBoundingClientRect(); boxes[t]=[r.left,r.top,r.width,r.height];
   }
   ok('same box in both modes '+boxes.light+' / '+boxes.dark,boxes.light.every((v,i)=>Math.abs(v-boxes.dark[i])<0.01));
-  // The recommendation's border is the title green in both modes
+  // Green is the title's alone, in both modes; the banner wears the recommendation's surface color
+  const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+  const GREEN='rgb(29, 158, 117)', PROPS=['color','backgroundColor','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','outlineColor'];
+  const greens=()=>[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!e.closest('.hero-accent')&&getComputedStyle(e).visibility!=='hidden')
+    .filter(e=>{const s=getComputedStyle(e);return PROPS.some(p=>s[p]===GREEN&&(p==='color'||p==='backgroundColor'||parseFloat(s[p.replace('Color','Width')])>0))}).map(e=>e.className||e.tagName);
+  const rec=D.find(i=>i._recommended);
   for (let k=0;k<2;k++) {
     const t=html.dataset.theme, title=getComputedStyle(document.querySelector('.hero-accent')).color, banner=getComputedStyle(document.getElementById('alert-banner')).borderTopColor;
-    ok('banner border = title green '+t+' '+banner+' / '+title,banner===title&&title==='rgb(29, 158, 117)');
+    ok('title green '+t,title===GREEN);
+    ok('banner border = surface '+t+' '+banner,banner===rgb(SURF[rec.s].c));
+    for (const view of ['first',  'rec']) {
+      if(view==='rec'){ selectCluster(rec); await wait(450);
+        const c=document.querySelector('#panel-body .card-selected');
+        ok('recommendation card bordered in its surface '+t,!!c&&c.classList.contains('card-recommended')&&!!c.querySelector('.alert-eyebrow')&&getComputedStyle(c).borderTopColor===rgb(SURF[rec.s].c)); }
+      const g=greens(); ok('green only on the title '+t+' '+view+' '+g.slice(0,3),!g.length);
+    }
+    closePanel(); await wait(450);
     sw.click(); await wait(100);
   }
   ok('back to start',html.dataset.theme===start);
@@ -364,6 +377,18 @@ INV="""() => {
     ok('closed: search inputs empty',!$('#search-input').value&&!$('#toolbar-search-input').value);
   }
   ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
+  // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
+  const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+  // Widths are compared to the banner's: Chrome snaps 1.5px to device pixels
+  const bw=getComputedStyle($('#alert-banner')).borderTopWidth;
+  const cards=$$('#panel-body .card'), wear=c=>getComputedStyle(c).borderTopColor===rgb(c.style.getPropertyValue('--surface')||'#000')&&getComputedStyle(c).borderTopWidth===bw;
+  const worn=open?cards.filter(wear):[], want1=open&&panelMode==='category'&&!!selected;
+  ok('bordered cards '+worn.length,worn.length===(want1?1:0)&&cards.filter(c=>c.classList.contains('card-selected')).length===(want1?1:0));
+  if(want1&&worn[0]) ok('bordered card is the selected one in its surface',worn[0].dataset.cluster===String(selected.id)&&getComputedStyle(worn[0]).borderTopColor===rgb(SURF[selected.s].c));
+  const recCard=cards.find(c=>c.classList.contains('card-recommended'));
+  if(recCard&&!(selected&&selected._recommended)) ok('recommendation card unbordered while another is selected',!wear(recCard)&&!!recCard.querySelector('.alert-eyebrow'));
+  const rec=D.find(i=>i._recommended);
+  ok('banner border = its surface',getComputedStyle($('#alert-banner')).borderTopColor===rgb(SURF[rec.s].c)&&parseFloat(bw)>=1);
   $$('.fbtn[data-s]').forEach(b=>ok('pill count '+b.dataset.s,b.textContent.endsWith('('+D.filter(i=>i.s===b.dataset.s).length+')')));
   const n=TRIAGE.themes.filter(r=>!r.decision).length;
   ok('triage pill count',$('#unprioritized-btn').textContent===(n?'Triage ('+n+')':'Triage: Clear'));

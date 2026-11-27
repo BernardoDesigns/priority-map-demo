@@ -360,6 +360,13 @@ function paintSelection() {
   });
   const banner = document.getElementById('alert-banner');
   banner?.querySelector('.alert-icon')?.classList.toggle('dot-ring', !!selected?._recommended);
+  // Exactly one card wears the selection: the selected cluster's, in a cluster
+  // view. Search and triage clear the selection, so none there.
+  document.querySelectorAll('#panel-body .card[data-cluster]').forEach(card => {
+    const on = panelMode === 'category' && !!selected && card.dataset.cluster === String(selected.id);
+    card.classList.toggle('card-selected', on);
+    card.querySelector('.item-num')?.classList.toggle('dot-ring', on);
+  });
 }
 
 /* ── Category detail panel (dot click) ── */
@@ -428,10 +435,7 @@ function renderCategoryBody(selectedItem) {
   countEl.textContent = (siblings.length + 1) + ' Item' + (siblings.length ? 's' : '');
   bodyEl.innerHTML = '';
 
-  const selectedCard = buildItemCard(selectedItem, c);
-  selectedCard.classList.add('card-selected');
-  selectedCard.querySelector('.item-num').classList.add('dot-ring');
-  bodyEl.appendChild(selectedCard);
+  bodyEl.appendChild(buildItemCard(selectedItem, c));
 
   if (!inSurface && all.length > 1) {
     const row = document.createElement('div');
@@ -456,6 +460,7 @@ function renderCategoryBody(selectedItem) {
   siblings.forEach(item => {
     bodyEl.appendChild(buildItemCard(item, c));
   });
+  paintSelection();  // the selected card's border and ring, as on the matrix
 }
 
 /* ── Score sources ── */
@@ -667,6 +672,8 @@ function dotHalo(item) {
 function buildItemCard(item, c) {
   const el = document.createElement('div');
   el.className = 'card' + (item.manual ? ' card-manual' : '') + (item._recommended ? ' card-recommended' : '');
+  el.dataset.cluster = item.id;
+  el.style.setProperty('--surface', c);  // the selection border reads it
   const eyebrow = item._recommended ? '<div class="alert-eyebrow">Recommended Priority</div>' : '';
   const manualTag = item.manual ? '<span class="tag tag-manual">Estimated, Needs Review</span>' : '';
   const removeBtn = item._record
@@ -1667,6 +1674,7 @@ function renderBanner() {
   const rec = D.find(i => i._recommended);
   if (!el || !rec) return;
   const c = SURF[rec.s]?.c || '#D85A30';
+  el.style.setProperty('--surface', c);  // the border, the same color as its dot
 
   el.innerHTML = `${dotCol(rec, 'alert-icon' + dotHalo(rec), dotFill(rec, c))}
     <div class="alert-body">
