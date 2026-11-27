@@ -514,16 +514,16 @@ function effortRow(item) {
   return scoreRow('effort', 'Engineering Effort', formatScore(score), score / 10);
 }
 
-// Atrium's book, the base each count fills against: 37 customers, 13 open
-// prospects. Synthetic, like everything else (the feedback names 12 and 8).
-const ASKING_BASE = { customers: 37, prospects: 13 };
-
 // Customers and prospects asking, one number each, counted live. Each fills
-// to its share of Atrium's customers or prospects.
+// against the most of its kind on the map, so only the biggest ask is full.
 function askingRows(item) {
+  const kinds = D.map(i => accountKinds(i.nids));
   const own = accountKinds(item.nids);
-  const row = (key, label) => scoreRow(key, label, String(own[key]), Math.min(1, own[key] / ASKING_BASE[key]));
-  return row('customers', 'Customers Asking') + row('prospects', 'Prospects Asking');
+  const row = (key, label, n) => {
+    const max = Math.max(1, own[key], ...kinds.map(k => k[key]));
+    return scoreRow(key, label, String(n), n / max);
+  };
+  return row('customers', 'Customers Asking', own.customers) + row('prospects', 'Prospects Asking', own.prospects);
 }
 
 // Six meters inside "How This Was Scored": Mission Fit, Engineering Effort,
