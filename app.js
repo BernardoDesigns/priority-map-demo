@@ -479,21 +479,12 @@ function accountKinds(nids) {
   return { customers: uniq('customer_name'), prospects: uniq('prospect_name') };
 }
 
-// Counted live, so a joined request shows up.
-function accountSplit(nids) {
-  const { customers, prospects } = accountKinds(nids);
-  const kinds = [
-    countCopy(customers, { many: 'customers', one: '1 customer', zero: '' }),
-    countCopy(prospects, { many: 'prospects', one: '1 prospect', zero: '' }),
-  ].filter(Boolean);
-  return kinds.length > 1 ? (customers + prospects) + ' (' + kinds.join(', ') + ')' : kinds[0] || 'none named';
-}
-
 // What each meter means, keyed by bar key. Edit the words here; the markup
 // doesn't change. The one place the UI explains itself, and only on demand.
 const METER_INFO = {
   mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
-  accounts: "How many unique accounts, customers and prospects, asked for this. It's the base of demand, the other input to impact, so more accounts move the dot up. Prospects count a little extra, because a request can decide a deal. It also sets the dot's size.",
+  customers: "How many unique customers asked for this. With prospects, they're the base of demand, the other input to impact, so more of them move the dot up. Together they set the dot's size.",
+  prospects: "How many unique prospects, not yet customers, asked for this. Prospects count a little extra, because a request can decide a deal.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
   effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
@@ -523,19 +514,30 @@ function effortRow(item) {
   return scoreRow('effort', 'Engineering Effort', formatScore(score), score / 10);
 }
 
-// Five meters inside "How This Was Scored": Mission Fit, Engineering Effort,
-// then Accounts Asking, Severity, Recency. The prospects bar stays in the data
-// (it's still an impact input) but isn't drawn: Accounts Asking already shows
-// the split. Only Accounts Asking moves during a session, value and fill; the
-// rest is the pipeline's and waits for the next run. A single promoted request
-// has no impact bars yet: just effort.
+// Customers and prospects asking, one number each, counted live. Each fills
+// against the most of its kind on the map, so only the biggest ask is full.
+function askingRows(item) {
+  const kinds = D.map(i => accountKinds(i.nids));
+  const own = accountKinds(item.nids);
+  const row = (key, label, n) => {
+    const max = Math.max(1, own[key], ...kinds.map(k => k[key]));
+    return scoreRow(key, label, String(n), n / max);
+  };
+  return row('customers', 'Customers Asking', own.customers) + row('prospects', 'Prospects Asking', own.prospects);
+}
+
+// Six meters inside "How This Was Scored": Mission Fit, Engineering Effort,
+// Customers Asking, Prospects Asking, Severity, Recency. The pipeline's
+// accounts and prospect bars stay in the data (both are impact inputs); the
+// card draws the two counts in their place. Only the counts move during a
+// session; the rest is the pipeline's and waits for the next run. A single
+// promoted request has no impact bars yet: just effort.
 const HIDDEN_BARS = new Set(['prospect_weight']);
 function buildScoreHTML(item) {
   const rows = item.bars.filter(b => !HIDDEN_BARS.has(b.key)).map(b => {
     let value = b.value, fraction = b.fraction;
     if (b.key === 'accounts') {
-      value = toTitleCase(accountSplit(item.nids));
-      if (item.parts?.accounts) fraction = Math.min(1, b.fraction * item.accounts / item.parts.accounts);
+      return askingRows(item);
     } else if (b.key === 'mission_fit') {
       value = fitValue(b, item.fit);
     } else if ((b.key === 'severity' || b.key === 'recency') && item.parts) {
@@ -614,7 +616,7 @@ function buildSignalsHTML(item) {
 // cluster (Claude's first grouping), then matched in (a request the first
 // pass proposed and a second AI read judged the same), then added by you (an
 // overrule this session). Anything promoted to the map this session is added
-// by you. Counted live from the same records as Accounts Asking, so the
+// by you. Counted live from the same records as the two count meters, so the
 // parts always add up to it. Each record keeps the way it came in, and only
 // records under their account's first way are shown.
 const SOURCE_LABELS = ['in the Starting Cluster', 'Matched In', 'Added by You'];

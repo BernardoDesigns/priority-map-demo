@@ -215,7 +215,7 @@ METER_JS=r"""async () => {
     const parts=(m[2]||'').split(', ').filter(Boolean).map(p=>p.match(/^(\d+) (in the Starting Cluster|Matched In|Added by You)$/));
     ok('summary parts '+item.id+tag+' '+t,parts.every(Boolean)&&parts.every(p=>+p[1]>0));
     const sum=parts.reduce((n,p)=>n+(p?+p[1]:0),0);
-    const asking=+card.querySelector('.score-row[data-key=accounts] .detail-strong')?.textContent.match(/^\d+/)?.[0];
+    const cnt=k=>+(card.querySelector('.score-row[data-key='+k+'] .detail-strong')?.textContent||0), asking=cnt('customers')+cnt('prospects');
     ok('summary adds up '+item.id+tag+' '+t+' / '+item.accounts,sum===+m[1]&&+m[1]===item.accounts&&(!item.bars.length||asking===item.accounts));
     ok('matched part only with matches '+item.id+tag,!/Matched In/.test(t)||item.aiMatches.length>0&&!item._record);
     // No account twice: every chip in the sources is a different account
@@ -253,8 +253,11 @@ METER_JS=r"""async () => {
     ok('order '+item.id,!!(hero.compareDocumentPosition(sc)&4)&&!!(sc.compareDocumentPosition(card.querySelector('.signals .disclosure-toggle'))&4));
     if(item.joined.length) ok('note under hero '+item.id,!!hero.querySelector('.impact-note'));
     const rows=[...sc.querySelectorAll('.score-row')];
-    ok('five meters '+item.id,rows.length===(item.bars.length?5:1)&&!rows.some(x=>x.dataset.key==='prospect_weight'));
-    if(item.bars.length) ok('meter order '+item.id,rows.map(x=>x.dataset.key).join()==='mission_fit,effort,accounts,severity,recency');
+    ok('six meters '+item.id,rows.length===(item.bars.length?6:1));
+    if(item.bars.length) ok('meter order '+item.id,rows.map(x=>x.dataset.key).join()==='mission_fit,effort,customers,prospects,severity,recency');
+    // One number each, and together they make the accounts asking
+    if(item.bars.length){ const n=k=>+card.querySelector('.score-row[data-key='+k+'] .detail-strong').textContent;
+      ok('customers + prospects '+item.id,/^\d+$/.test(card.querySelector('.score-row[data-key=customers] .detail-strong').textContent)&&n('customers')+n('prospects')===item.accounts); }
     // Engineering Effort right under Mission Fit, no divider; a single promoted request has effort alone
     ok('effort under mission fit '+item.id,rows[item.bars.length?1:0].dataset.key==='effort'&&(!item.bars.length||rows[0].dataset.key==='mission_fit')&&!card.querySelector('.score-divider'));
     const heads=rows.map(x=>r(x.querySelector('.score-head'))), tracks=rows.map(x=>r(x.querySelector('.score-track')));
@@ -333,9 +336,9 @@ TRIAGE_JS="""async () => {
   const go=async k=>{ $('[data-section='+k+']').click(); await wait(250) };
   const snap=()=>JSON.stringify(D.map(i=>[i.id,i.accounts,i.nids.length,i.joined.length]));
   const before=snap();
-  // Accounts Asking: the customer and prospect split adds up to the total, live
-  const split=(i,where)=>{ const k=accountKinds(i.nids), v=accountSplit(i.nids);
-    ok('accounts split '+where+' '+i.id+' '+v,k.customers+k.prospects===i.accounts&&(i.accounts?v.startsWith(String(i.accounts)):v==='none named')); };
+  // Customers and prospects asking add up to the accounts asking, live
+  const split=(i,where)=>{ const k=accountKinds(i.nids);
+    ok('accounts split '+where+' '+i.id+' '+k.customers+'+'+k.prospects,k.customers+k.prospects===i.accounts); };
   D.forEach(i=>split(i,'at load'));
   $('#unprioritized-btn').click(); await wait(500); counts('open',N,O);
   ok('opens on themes',$('[data-section=themes]').getAttribute('aria-pressed')==='true');
@@ -430,9 +433,7 @@ INV="""() => {
   }
   ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
   // No person grouped the starting clusters: the words never reach the UI
-  ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));
-  ok('no Prospects Asking in the UI',!/prospects asking/i.test(document.body.textContent));
-  // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
+  ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));  // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
   const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
   // Widths are compared to the banner's: Chrome snaps 1.5px to device pixels
   const bw=getComputedStyle($('#alert-banner')).borderTopWidth;
