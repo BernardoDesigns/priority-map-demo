@@ -85,7 +85,7 @@ data/
   triage.json                    Feedback not yet on the map, grouped (generated)
 pipeline/
   recluster.py                   Steps 2 to 6
-  seed_clusters.json             Starting clusters: titles, surface, effort, overrides
+  seed_clusters.json             Starting clusters (Claude's first grouping): titles, surface, effort, overrides
   review_decisions.json          Output of the review step
   summaries.json                 Output of the summary step
   mission_fit.json               Mission fit per cluster and theme: score, pillar, reason

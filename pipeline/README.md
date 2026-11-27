@@ -15,7 +15,7 @@ python3 pipeline/effort.py
 
 | File | Role |
 |---|---|
-| `seed_clusters.json` | The 11 hand-grouped clusters (47 records): titles, surface, effort, urgent flag |
+| `seed_clusters.json` | The 11 starting clusters (Claude's first grouping, 47 records): titles, surface, effort, urgent flag |
 | `recluster.py` | Embed, score confidence, apply review, triage, impact formula, write `data/` |
 | `prompts/review.md` | The "is this the same request?" prompt for the review step |
 | `review_decisions.json` | Review output: same / different / unsure, with a reason, per feedback subject |

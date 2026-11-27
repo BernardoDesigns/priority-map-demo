@@ -179,7 +179,7 @@ def main():
     # 1. Embed
     E = embed(feedback)
 
-    # 2. Confidence, anchored on the hand-grouped members of each cluster
+    # 2. Confidence, anchored on the members of each starting cluster (Claude's first grouping)
     members = {s["display_order"]: [idx[n] for n in s["notion_ids"]] for s in seeds}
     centroid = {k: unit(E[v].mean(0)) for k, v in members.items()}
     loo = []
@@ -324,7 +324,7 @@ def main():
     mid = sum(1 for c in proposals.values() if c and REVIEW_LINE <= c[0][0] < SUGGEST_LINE)
     lines = [
         "# Re-clustering report", "",
-        f"- Records: {len(feedback)} total, {len(clustered)} hand-grouped, {len(proposals)} unclustered",
+        f"- Records: {len(feedback)} total, {len(clustered)} in starting clusters (Claude's first grouping), {len(proposals)} unclustered",
         f"- Baseline similarity (a typical member to its own cluster): {baseline:.3f}",
         f"- Model proposals: {hi} at >= {SUGGEST_LINE}, {mid} between {REVIEW_LINE} and {SUGGEST_LINE}",
         f"- Joined after review: {sum(len(v) for v in joined.values())} records",

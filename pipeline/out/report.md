@@ -1,6 +1,6 @@
 # Re-clustering report
 
-- Records: 197 total, 47 hand-grouped, 150 unclustered
+- Records: 197 total, 47 in starting clusters (Claude's first grouping), 150 unclustered
 - Baseline similarity (a typical member to its own cluster): 0.619
 - Model proposals: 28 at >= 0.75, 104 between 0.45 and 0.75
 - Joined after review: 17 records

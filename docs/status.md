@@ -2,14 +2,14 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 11:13 ET
-- **Now:** Three rounds committed locally, not pushed, held for Bernardo's review on localhost: the hero impact card (edd6754), the borders (975e927) and the AI-matched relabel (this commit).
+- **Updated:** 2026-11-27 11:51 ET
+- **Now:** Four rounds committed locally, not pushed, held for Bernardo's review on localhost: the hero impact card (edd6754), the borders (975e927), the AI-matched relabel (a11ff49) and its correction (this commit).
 - **Done:**
-  - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score. styles.css v52, app.js v58.
-  - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color. styles.css v53, app.js v59.
-  - AI-matched relabel inside Customer Signal Sources: a summary line first ("12 Accounts: 5 Grouped by Hand, 7 Added by AI", plus "Added by You" for overrules this session; each account once, under the first way it got there, so the parts add up to Accounts Asking), then the stories, then "3 Requests Added by AI", "A second AI read confirmed each one as the same request.", and rows reading "· Match Score 8.4" with no confidence word. Omitted cards and search keep their confidence wording. Assumption logged: a cluster promoted this session counts every account as Added by You. Checks: parts add up on every card and through three overrules and their Undo; header, sentence and Match Score format. All checks pass, positions and the recommendation IDENTICAL. styles.css v54, app.js v60.
-- **Next:** On Bernardo's OK, one push and the reshoot: the dark 1440 deck set plus the Speaker Labels and CRM sync cards (deck_shots.py already updated for the new card).
+  - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score.
+  - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color.
+  - Customer Signal Sources, corrected: no person grouped the starting clusters; they're Claude's first grouping. Summary "12 Accounts: 5 in the Starting Cluster, 7 Matched In" (", 1 Added by You" after an overrule). Sections: Starting Cluster (its accounts' stories), Matched In (one sentence on the two passes; rows lead with "Second Read: Same Request." and its reason, then the new accounts' quotes, then "First-Pass Match Score 6.7" last), Added by You (only when there is one). Each account counts and shows once, under the first way it got there (Brightline stays in SSO's Starting Cluster). "hand-grouped" replaced with "starting clusters (Claude's first grouping)" in recluster.py (comment and report text, no rerun), pipeline/out/report.md, pipeline/README.md, README.md, CLAUDE.md. Checks: no chip twice, parts add up to Accounts Asking before and after three overrules and their Undo, second read before the score, no "hand" in the section's own words, no "Grouped by Hand" or "by a Person" anywhere in the UI at every state-walk step. All checks pass, positions and the recommendation IDENTICAL. styles.css v55, app.js v61.
+- **Next:** On Bernardo's OK, one push and the reshoot: the dark 1440 deck set plus the Speaker Labels and CRM sync cards.
 - **Screenshots ready for the deck:** NO, out of date. Every shot with a cluster card, the banner or the open signals shows the old look. Reshoot after approval.
-- **Waiting on Bernardo:** yes, review the card, borders and AI-matched section on localhost before push
+- **Waiting on Bernardo:** yes, review the card, borders and Customer Signal Sources on localhost before push
 - **Blocked:** no
-- **Hours this phase (Code lane):** 9.59 (see build-log.md)
+- **Hours this phase (Code lane):** 10.14 (see build-log.md)

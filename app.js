@@ -612,43 +612,88 @@ function buildImpactHTML(item) {
   </div>`;
 }
 
-// Closed by default. Where the accounts came from, the stories, then the
-// requests the AI added.
+// Closed by default. Where the accounts came from, then one section per way in:
+// the starting cluster, the requests matched in, and anything added by you.
+// No account appears twice.
 function buildSignalsHTML(item) {
+  const src = accountSources(item);
   return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources',
-    `<div class="signal-summary">${accountSummary(item)}</div><div class="detail-text">${item.sig}</div>${buildAIMatchesHTML(item)}`);
+    `<div class="signal-summary">${accountSummary(src)}</div>${buildStartingHTML(src)}${buildAIMatchesHTML(item, src)}${buildAddedHTML(src)}`);
 }
 
-// Each account counts once, under the first way it got here: grouped by hand,
-// then added by AI, then added by you (an overrule this session). Anything
-// promoted to the map this session is added by you. Counted live from the
-// same records as Accounts Asking, so the parts always add up to it.
-const SOURCE_LABELS = ['Grouped by Hand', 'Added by AI', 'Added by You'];
+// Each account counts once, under the first way it got here: the starting
+// cluster (Claude's first grouping), then matched in (a request the first
+// pass proposed and a second AI read judged the same), then added by you (an
+// overrule this session). Anything promoted to the map this session is added
+// by you. Counted live from the same records as Accounts Asking, so the
+// parts always add up to it. Each record keeps the way it came in, and only
+// records under their account's first way are shown.
+const SOURCE_LABELS = ['in the Starting Cluster', 'Matched In', 'Added by You'];
 function accountSources(item) {
-  const ai = new Set(item.aiMatches.map(m => m.notion_id));
+  const ai = new Map(item.aiMatches.map(m => [m.notion_id, m.subject]));
   const you = new Set(item.joined.map(j => j.notion_id));
   const way = nid => item._record || you.has(nid) ? 2 : ai.has(nid) ? 1 : 0;
-  const first = new Map();
+  const first = new Map(), records = [];
   item.nids.forEach(nid => (FEEDBACK[nid] || []).forEach(r => {
     const who = r.customer_name || r.prospect_name;
-    if (who && !(first.get(who) <= way(nid))) first.set(who, way(nid));
+    if (!who) return;
+    const w = way(nid);
+    if (!(first.get(who) <= w)) first.set(who, w);
+    records.push({ who, w, subject: ai.get(nid),
+      quote: polishGrammar(expandAcronyms(r.request_description || r.subject || '')) });
   }));
   const counts = [0, 0, 0];
   first.forEach(w => counts[w]++);
-  return { total: first.size, counts };
+  return { total: first.size, counts, shown: records.filter(r => r.w === first.get(r.who)) };
 }
 
-// "12 Accounts: 5 Grouped by Hand, 7 Added by AI". A part with none is left out.
-function accountSummary(item) {
-  const { total, counts } = accountSources(item);
+// "12 Accounts: 5 in the Starting Cluster, 7 Matched In". A part with none is left out.
+function accountSummary({ total, counts }) {
   const parts = counts.map((n, k) => n ? n + ' ' + SOURCE_LABELS[k] : '').filter(Boolean);
   return total + ' Account' + (total === 1 ? '' : 's') + (parts.length ? ': ' + parts.join(', ') : '');
 }
 
-// Requests the AI added: the similarity model proposed each one and a second AI
-// read confirmed it. One row per request, every account on it, in order of the
-// model's match score.
-function buildAIMatchesHTML(item) {
+// Quotes with their accounts: one chip per account, and accounts saying the
+// same words share one quote.
+function quotesHTML(records) {
+  const byWho = new Map();
+  records.forEach(r => {
+    if (!byWho.has(r.who)) byWho.set(r.who, []);
+    if (r.quote && !byWho.get(r.who).includes(r.quote)) byWho.get(r.who).push(r.quote);
+  });
+  const said = new Map();
+  byWho.forEach((quotes, who) => {
+    const key = quotes.join(' ');
+    if (!said.has(key)) said.set(key, []);
+    said.get(key).push(expandCustomerName(who));
+  });
+  return [...said].map(([quote, whos]) =>
+    whos.map(w => '<span class="signal-customer">' + w + '</span> ').join('') + quote)
+    .join(' <span style="opacity:.3">&middot;</span> ');
+}
+
+const accountCount = n => n + ' Account' + (n === 1 ? '' : 's');
+
+function buildStartingHTML(src) {
+  const recs = src.shown.filter(r => r.w === 0);
+  if (!recs.length) return '';
+  return `<div class="source-section" data-source="start"><div class="detail-label">Starting Cluster · ${accountCount(src.counts[0])}</div>
+    <div class="detail-text">${quotesHTML(recs)}</div></div>`;
+}
+
+function buildAddedHTML(src) {
+  const recs = src.shown.filter(r => r.w === 2);
+  if (!recs.length) return '';
+  return `<div class="source-section" data-source="you"><div class="detail-label">Added by You · ${accountCount(src.counts[2])}</div>
+    <div class="detail-text">${quotesHTML(recs)}</div></div>`;
+}
+
+// Requests matched in: the first pass scored how similar the wording is, and a
+// second AI read decided each was the same request. One row per request,
+// leading with the decision; the first-pass score comes last and quietest.
+// Rows sort by that score. A row shows only the accounts that came in through
+// it (an account already in the starting cluster stays there).
+function buildAIMatchesHTML(item, src) {
   if (!item.aiMatches.length) return '';
   const groups = new Map();
   item.aiMatches.forEach(m => {
@@ -663,13 +708,18 @@ function buildAIMatchesHTML(item) {
   // render, so anything added to the list in a session slots in by its own.
   const sorted = [...groups.values()].sort((x, y) =>
     y.confidence - x.confidence || y.accounts.size - x.accounts.size || x.subject.localeCompare(y.subject));
-  const rows = sorted.map(m => `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
-    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span><span class="suggest-title">${toTitleCase(m.subject)}</span> · <span class="match-score">Match Score ${formatScore(m.confidence, 1)}</span></span></div>
-    <div class="detail-text">${[...m.accounts].map(a => '<span class="signal-customer">' + a + '</span> ').join('')}${m.reason}</div>
-  </div>`).join('');
-  const label = countCopy(groups.size, { many: 'Requests Added by AI', one: '1 Request Added by AI', zero: '' });
-  const note = 'A second AI read confirmed ' + (groups.size === 1 ? 'it' : 'each one') + ' as the same request.';
-  return `<div class="ai-matches"><div class="detail-label">${label}</div><div class="detail-text ai-note">${note}</div>${rows}</div>`;
+  const rows = sorted.map(m => {
+    const quotes = quotesHTML(src.shown.filter(r => r.w === 1 && r.subject === m.subject));
+    return `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
+    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span class="suggest-title">${toTitleCase(m.subject)}</span></div>
+    <div class="detail-text"><span class="second-read">Second Read: Same Request.</span> ${m.reason}</div>
+    ${quotes ? `<div class="detail-text">${quotes}</div>` : ''}
+    <div class="match-score">First-Pass Match Score ${formatScore(m.confidence, 1)}</div>
+  </div>`;
+  }).join('');
+  const n = groups.size;
+  return `<div class="source-section ai-matches" data-source="ai"><div class="detail-label">Matched In · ${n} Request${n === 1 ? '' : 's'}</div>
+    <div class="detail-text ai-note">A first pass scores how similar the wording is. A second AI read decides, and only a 'same request' joins.</div>${rows}</div>`;
 }
 
 // Plain tags, each label once per card no matter what the data repeats.

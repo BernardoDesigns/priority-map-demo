@@ -212,12 +212,24 @@ METER_JS=r"""async () => {
     const t=card.querySelector('.signal-summary')?.textContent||'', m=t.match(/^(\d+) Accounts?(?:: (.*))?$/);
     ok('summary format '+item.id+tag+' '+t,!!m);
     if(!m) return;
-    const parts=(m[2]||'').split(', ').filter(Boolean).map(p=>p.match(/^(\d+) (Grouped by Hand|Added by AI|Added by You)$/));
+    const parts=(m[2]||'').split(', ').filter(Boolean).map(p=>p.match(/^(\d+) (in the Starting Cluster|Matched In|Added by You)$/));
     ok('summary parts '+item.id+tag+' '+t,parts.every(Boolean)&&parts.every(p=>+p[1]>0));
     const sum=parts.reduce((n,p)=>n+(p?+p[1]:0),0);
     const asking=+card.querySelector('.score-row[data-key=accounts] .detail-strong')?.textContent.match(/^\d+/)?.[0];
     ok('summary adds up '+item.id+tag+' '+t+' / '+item.accounts,sum===+m[1]&&+m[1]===item.accounts&&(!item.bars.length||asking===item.accounts));
-    ok('ai half only with ai '+item.id+tag,!/Added by AI/.test(t)||item.aiMatches.length>0&&!item._record);
+    ok('matched part only with matches '+item.id+tag,!/Matched In/.test(t)||item.aiMatches.length>0&&!item._record);
+    // No account twice: every chip in the sources is a different account
+    const chips=[...card.querySelectorAll('.signals .signal-customer')].map(c=>c.textContent);
+    ok('no chip twice '+item.id+tag+' '+chips.filter((c,k)=>chips.indexOf(c)!==k),new Set(chips).size===chips.length&&chips.length===+m[1]);
+    // Each section header's count matches its part of the summary
+    const part=label=>+(parts.find(p=>p&&p[2]===label)?.[1]||0);
+    const head=s=>card.querySelector('.signals [data-source='+s+'] > .detail-label')?.textContent||'';
+    const acc=n=>n+' Account'+(n===1?'':'s');
+    ok('starting section '+item.id+tag,part('in the Starting Cluster')?head('start')==='Starting Cluster · '+acc(part('in the Starting Cluster')):!head('start'));
+    ok('added by you section '+item.id+tag,part('Added by You')?head('you')==='Added by You · '+acc(part('Added by You')):!head('you'));
+    // "Hand" nowhere in the section's own words (customer quotes are theirs)
+    const own=[...card.querySelectorAll('.signals .disclosure-toggle, .signals .signal-summary, .signals .detail-label, .signals .ai-note, .signals .second-read, .signals .match-score, .signals .tag')].map(e=>e.textContent).join(' ');
+    ok('no hand in sources '+item.id+tag,!/hand|by a person/i.test(own));
     return t;
   };
   const near=(a,b)=>Math.abs(a-b)<0.6;
@@ -258,10 +270,15 @@ METER_JS=r"""async () => {
     sources(card,item,'');
     if(am.length){
       const sec=card.querySelector('.ai-matches');
-      ok('ai header '+item.id,sec.querySelector('.detail-label').textContent===(am.length===1?'1 Request Added by AI':am.length+' Requests Added by AI'));
-      ok('ai note '+item.id,/^A second AI read confirmed (each one|it) as the same request\.$/.test(sec.querySelector('.ai-note').textContent));
-      ok('match score '+item.id,[...sec.querySelectorAll('.ai-match-head')].every(h=>/ · Match Score \d{1,2}\.\d$/.test(h.textContent.trim())));
-      ok('no confidence words in ai section '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
+      ok('matched header '+item.id,sec.querySelector('.detail-label').textContent==='Matched In · '+am.length+' Request'+(am.length===1?'':'s'));
+      ok('matched note '+item.id,sec.querySelector('.ai-note').textContent.trim()==="A first pass scores how similar the wording is. A second AI read decides, and only a 'same request' joins.");
+      // Each row leads with the decision; the first-pass score is last
+      [...sec.querySelectorAll('.ai-match')].forEach((row,k)=>{
+        const sr=row.querySelector('.second-read'), ms=row.querySelector('.match-score');
+        ok('second read before score '+item.id+'/'+k,!!sr&&!!ms&&sr.textContent.startsWith('Second Read: Same Request')&&!!(sr.compareDocumentPosition(ms)&4)&&row.lastElementChild===ms);
+        ok('first-pass score format '+item.id+'/'+k,/^First-Pass Match Score \d{1,2}\.\d$/.test(ms?.textContent.trim()||''));
+      });
+      ok('no confidence words in matched section '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
     }
     for (const row of rows) {
       const key=row.dataset.key, b=row.querySelector('.info-btn'), name=row.querySelector('.score-label > span').textContent;
@@ -410,6 +427,8 @@ INV="""() => {
     ok('closed: search inputs empty',!$('#search-input').value&&!$('#toolbar-search-input').value);
   }
   ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
+  // No person grouped the starting clusters: the words never reach the UI
+  ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));
   // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
   const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
   // Widths are compared to the banner's: Chrome snaps 1.5px to device pixels
