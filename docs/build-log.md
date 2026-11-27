@@ -59,7 +59,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-27 | Code | ~12:13 | 12:15 | 0.03 | Claude Code | Count meters fill against Atrium's book (ASKING_BASE: 37 customers, 13 prospects, Bernardo's synthetic numbers) instead of the map's largest ask, which still read full on the recommendation; self-check shot only; held, not pushed. Start time approximate (Bernardo's screenshot is 12:12) |
 | 2026-11-27 | Code | ~12:16 | 12:18 | 0.03 | Claude Code | Fill base reverted, per Bernardo: count meters back to filling against the map's largest ask (app.js identical to ece7c34); held, not pushed. Start time approximate |
 | 2026-11-27 | Code | 12:33 | 12:46 | 0.22 | Claude Code | Customer Signal Sources simplified: summary "7 accounts. AI matched in 3 on a second pass." (none when no AI matches), no Starting Cluster or Matched In labels, no explainer, no Second Read lead-in, no First-Pass Match Score; rows are pill, title, chips and quotes, reason as plain text; triage theme cards share the body (signalsBody()); checks rewritten; pass, positions IDENTICAL; review shot of Follow-Up Email Drafts; held, not pushed |
+| 2026-11-27 | Code | 12:58 | 13:15 | 0.28 | Claude Code | Bernardo approved; pushed nine rounds (50fdc7c..85245d0), live click-through clean (v66 / v56, no page errors); dark deck set reshot (19 shots) plus Speaker Labels and CRM sync cards, committed locally |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 10.64 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 64.1
+**Hours of work (all lanes):** 10.92 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 64.6

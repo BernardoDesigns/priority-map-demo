@@ -2,8 +2,8 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 12:46 ET
-- **Now:** Rounds committed locally, not pushed, held for Bernardo's review on localhost: the hero impact card (edd6754), the borders (975e927), the AI-matched relabel (a11ff49), its correction (5ee53fd), the Prospects Asking removal (ad0b023), two count meters (ece7c34), a fill base tried and reverted (c62ac8d, 68e38ad), and the simplified Customer Signal Sources (this commit). Full checks pass on this commit, positions IDENTICAL.
+- **Updated:** 2026-11-27 13:15 ET
+- **Now:** Bernardo approved the UI. Nine rounds pushed to main (edd6754 through 85245d0), live and clicked through: v66 / v56 served, first load clean, banner selects the recommendation, the new signals summary on Follow-Up Email Drafts, six meters, Triage (17), search, no page errors. The dark deck set is reshot (this commit, local).
 - **Done:**
   - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score.
   - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color.
@@ -12,8 +12,8 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
   - Then, per Bernardo: Customers Asking and Prospects Asking as two meters, one number each, each filled against the most of its kind on the map (the combined meter was always full and the only one with several numbers). Six meters: Mission Fit, Engineering Effort, Customers Asking, Prospects Asking, Severity, Recency. Prospects Asking info: "Prospects count a little extra, because a request can decide a deal." Self-check shots, no page errors; full checks not run yet. app.js v63.
   - A fixed fill base (37 customers, 13 prospects) was tried and reverted per Bernardo; the count meters fill against the map's largest ask again. app.js v65.
   - Customer Signal Sources simplified: says who is asking and that AI matched more in. Summary "7 accounts. AI matched in 3 on a second pass." (no line when nothing was matched in). The original signals first, no label; AI-matched rows are the pill, title, chips and quotes, and the reason as plain text. Gone: "Starting Cluster", "Matched In", the explainer, "Second Read", "First-Pass Match Score". Triage theme cards share the same body. Sort unchanged. styles.css v56, app.js v66.
-- **Next:** On Bernardo's OK, one push and the reshoot: the dark 1440 deck set plus the Speaker Labels and CRM sync cards.
-- **Screenshots ready for the deck:** NO, out of date. Every shot with a cluster card, the banner or the open signals shows the old look. Reshoot after approval.
-- **Waiting on Bernardo:** yes, review the card, borders and Customer Signal Sources on localhost before push
+- **Next:** Push the reshot deck set (shots and status only, no app change) on Bernardo's OK. Light-mode shots weren't reshot; they're out of date if the deck uses them.
+- **Screenshots ready for the deck:** YES, dark, 2x, in docs/shots/: default-recommendation-dark-1440.png, card-recommended-dark-1440.png, card-direct-pick-dark-1440.png, surface-see-all-dark-1440.png, score-sources-dark-1440.png, meter-info-dark-1440.png, card-effort-meter-dark-1440.png, ai-matched-dark-1440.png (Action Items, signals open), search-dark-1440.png, triage-emerging-themes-dark-1440.png, triage-theme-promoted-dark-1440.png, triage-omitted-dark-1440.png, triage-overruled-dark-1440.png, joined-card-dark-1440.png, page-bottom-dark-1440.png, card-speaker-labels-dark-1440.png, card-crm-sync-dark-1440.png, and at 390: default-dark-390.png, score-sources-dark-390.png, triage-emerging-themes-dark-390.png, triage-omitted-dark-390.png. Light shots are out of date.
+- **Waiting on Bernardo:** yes, OK to push the reshot deck set (each push asks first)
 - **Blocked:** no
-- **Hours this phase (Code lane):** 10.64 (see build-log.md)
+- **Hours this phase (Code lane):** 10.92 (see build-log.md)
