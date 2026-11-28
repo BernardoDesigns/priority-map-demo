@@ -20,7 +20,7 @@
     "mission_fit": {
       "fit": 9,
       "pillar": "trusted_record",
-      "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."
+      "reason": "Attribution under crosstalk is what makes the record trustworthy; a record that mixes up speakers can't be defended."
     },
     "impact_score_v1": 8,
     "impact_parts": {
@@ -40,7 +40,7 @@
         "label": "Mission fit",
         "value": "9.0 \u00b7 A record you can defend",
         "fraction": 0.9,
-        "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."
+        "reason": "Attribution under crosstalk is what makes the record trustworthy; a record that mixes up speakers can't be defended."
       },
       {
         "key": "accounts",
@@ -474,7 +474,7 @@
     "mission_fit": {
       "fit": 9,
       "pillar": "accountable_action",
-      "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."
+      "reason": "Named owners on action items turn a meeting into owned work, so nothing decided in the room gets dropped."
     },
     "impact_score_v1": 7,
     "impact_parts": {
@@ -602,7 +602,7 @@
         "label": "Mission fit",
         "value": "9.0 \u00b7 Decisions that turn into owned work",
         "fraction": 0.9,
-        "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."
+        "reason": "Named owners on action items turn a meeting into owned work, so nothing decided in the room gets dropped."
       },
       {
         "key": "accounts",

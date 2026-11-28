@@ -500,7 +500,7 @@ function accountKinds(nids) {
 // What each meter means, keyed by bar key. Edit the words here; the markup
 // doesn't change. The one place the UI explains itself, and only on demand.
 const METER_INFO = {
-  mission_fit: "How well this request fits Atrium's mission and its three pillars. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
+  mission_fit: "How well this request fits Atrium's mission. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
   customers: "How many unique customers asked for this. With prospects, they're the base of demand, the other input to impact, so more of them move the dot up. Together they set the dot's size.",
   prospects: "How many unique prospects, not yet customers, asked for this. Prospects count a little extra, because a request can decide a deal.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",

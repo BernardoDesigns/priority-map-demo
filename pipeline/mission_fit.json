@@ -1,11 +1,11 @@
 {
   "about": "Mission fit for each cluster (by display_order) and emerging theme (by title), scored by Claude with prompts/mission_fit.md against data/company.json. Review every call before presenting it.",
   "clusters": {
-    "1": {"fit": 9, "pillar": "trusted_record", "reason": "Attribution under crosstalk is what makes the record defensible; a record that mixes up speakers fails the first pillar."},
+    "1": {"fit": 9, "pillar": "trusted_record", "reason": "Attribution under crosstalk is what makes the record trustworthy; a record that mixes up speakers can't be defended."},
     "2": {"fit": 6, "pillar": "trusted_record", "reason": "Keeps the record complete when the room's wifi drops, which matters, but it's coverage rather than accuracy or governance."},
     "3": {"fit": 5, "pillar": "trusted_record", "reason": "Helps people find what was said, but it's mostly convenience on top of the record, not trust in it."},
     "4": {"fit": 9, "pillar": "governed", "reason": "Per-workspace retention is a standard ask in a regulated security review and squarely governed by default."},
-    "5": {"fit": 9, "pillar": "accountable_action", "reason": "Named owners on action items is the third pillar in one feature: meetings that turn into owned work."},
+    "5": {"fit": 9, "pillar": "accountable_action", "reason": "Named owners on action items turn a meeting into owned work, so nothing decided in the room gets dropped."},
     "6": {"fit": 3, "pillar": "none", "reason": "Tone presets add a setting without adding trust; this is the cosmetic option the profile calls out as not our focus."},
     "7": {"fit": 5, "pillar": "accountable_action", "reason": "Drafts help follow-through, but they send meeting content out by email, so they only half fit a governed record."},
     "8": {"fit": 3, "pillar": "none", "reason": "Two-way CRM sync pulls Atrium toward being a sales tool, which the profile says is not our focus."},
@@ -23,7 +23,7 @@
     "Admin control over recording defaults": {"fit": 8, "pillar": "governed", "reason": "Admins setting recording rules that the product enforces is governed by default."},
     "Shorter, scannable bullet summaries": {"fit": 3, "pillar": "none", "reason": "A formatting preference; nice, but it doesn't make the record more trustworthy."},
     "Search transcripts in our own language": {"fit": 5, "pillar": "trusted_record", "reason": "Helps non-English teams use the record, though it's access more than accuracy."},
-    "Flag low-confidence transcript segments": {"fit": 9, "pillar": "trusted_record", "reason": "Showing where the record is unsure is written into the first pillar; it's what makes the rest defensible."},
+    "Flag low-confidence transcript segments": {"fit": 9, "pillar": "trusted_record", "reason": "Showing where the record is unsure tells people what to check, and that's what makes the rest defensible."},
     "Usage reporting for the admin team": {"fit": 6, "pillar": "governed", "reason": "Gives admins visibility they need to govern rollout, a supporting piece of governance."},
     "Filter search by date range and participant": {"fit": 4, "pillar": "none", "reason": "Handy search refinement; convenience rather than trust or governance."},
     "Timestamped chapters in the recording": {"fit": 3, "pillar": "none", "reason": "Navigation convenience that doesn't change what the record can be trusted for."},

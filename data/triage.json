@@ -954,7 +954,7 @@
       "mission_fit": {
         "fit": 9,
         "pillar": "trusted_record",
-        "reason": "Showing where the record is unsure is written into the first pillar; it's what makes the rest defensible."
+        "reason": "Showing where the record is unsure tells people what to check, and that's what makes the rest defensible."
       },
       "impact_score": 6.0,
       "impact_bars": [
@@ -963,7 +963,7 @@
           "label": "Mission fit",
           "value": "9.0 \u00b7 A record you can defend",
           "fraction": 0.9,
-          "reason": "Showing where the record is unsure is written into the first pillar; it's what makes the rest defensible."
+          "reason": "Showing where the record is unsure tells people what to check, and that's what makes the rest defensible."
         },
         {
           "key": "accounts",

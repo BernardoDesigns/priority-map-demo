@@ -12,8 +12,8 @@ Return:
 - `fit`: a whole number from 0 to 10.
 - `pillar`: the key of the pillar it serves most (`trusted_record`, `governed`,
   `accountable_action`), or `none`.
-- `reason`: one sentence a PM could say out loud. Name the pillar or the
-  "not our focus" line it touches.
+- `reason`: one sentence a PM could say out loud. Say what the request does
+  for the customer, or which "not our focus" line it touches, in plain words.
 
 Rubric:
 - 9 to 10: directly advances a pillar for the primary customer (regulated
@@ -29,5 +29,10 @@ Rules:
 - Don't reward a feature because it sounds enterprise. Tie it to a pillar or
   give it a middle score.
 - Plain words, no hype, no em dashes.
+- Never say "pillar" in the reason, and never refer to one by number ("the
+  first pillar") or by its key. The reason shows on the card, where no pillar
+  is named. State the consequence instead: not "fails the first pillar" but
+  "a record that mixes up speakers can't be defended." The `pillar` field still
+  carries the key.
 - Leadership owns the mission and the 55 / 45 weighting. You apply them; you
   don't change them.
