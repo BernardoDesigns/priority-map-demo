@@ -427,7 +427,7 @@ function renderCategoryListBody(category) {
   const bodyEl = document.getElementById('panel-body');
 
   titleEl.textContent = 'Surface: ' + categoryLabel(category);
-  countEl.textContent = items.length + ' Item' + (items.length !== 1 ? 's' : '');
+  countEl.textContent = items.length + ' Cluster' + (items.length !== 1 ? 's' : '');
   bodyEl.innerHTML = '';
 
   items.forEach(item => {
@@ -452,9 +452,9 @@ function renderCategoryBody(selectedItem) {
   titleEl.textContent = 'Surface: ' + categoryLabel(category);
   // A direct pick counts against the surface, as See All does: "1 of 3
   // Clusters", or "1 Cluster" when it's the only one. Inside the surface the
-  // count stays the surface list's.
+  // count is the surface list's: "3 Clusters".
   countEl.textContent = inSurface
-    ? (siblings.length + 1) + ' Item' + (siblings.length ? 's' : '')
+    ? (siblings.length + 1) + ' Cluster' + (siblings.length ? 's' : '')
     : all.length > 1 ? '1 of ' + all.length + ' Clusters' : '1 Cluster';
   bodyEl.innerHTML = '';
 
