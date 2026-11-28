@@ -343,15 +343,18 @@ TRIAGE_JS="""async () => {
   ok('opens on themes',$('[data-section=themes]').getAttribute('aria-pressed')==='true');
   ok('grouped',O===new Set(TRIAGE.omitted.map(g=>g.subject)).size&&TRIAGE.omitted.every(g=>g.records.length===g.notion_ids.length));
   // Promote button and header dot in the surface color, on every theme
-  $$('.triage-list .card').forEach((card,k)=>{ const c=$('.fbtn[data-s='+TRIAGE.themes[k].surface+']').style.borderColor, b=card.querySelector('[data-action=promote-theme]');
-    ok('promote color '+k,b.style.color===c&&b.style.borderColor===c&&cs(card.querySelector('.item-num')).backgroundColor===c);
+  // Pill colors live in the CSS per mode (--surface, --ink): a card's pill matches its surface's unfilled filter pill
+  const surfRgb=s=>{const e=document.createElement('i');e.style.color=SURF[s].c;document.body.appendChild(e);const c=cs(e).color;e.remove();return c};
+  const samePill=(b,s)=>{const p=cs($('.fbtn[data-s='+s+']')),q=cs(b);return q.color===p.color&&q.borderTopColor===p.borderTopColor};
+  $$('.triage-list .card').forEach((card,k)=>{ const s=TRIAGE.themes[k].surface, b=card.querySelector('[data-action=promote-theme]');
+    ok('promote color '+k,samePill(b,s)&&cs(card.querySelector('.item-num')).backgroundColor===surfRgb(s));
     // The cluster card's signals body, open: original signals, one chip per account, no section labels
     const o=card.querySelector('[data-source=original]'), chips=[...card.querySelectorAll('.signal-customer')].map(x=>x.textContent);
     ok('theme signals '+k,!!o&&!o.querySelector('.detail-label')&&new Set(chips).size===chips.length&&chips.length>0&&!/starting cluster|matched in ·|second read|first-pass/i.test(card.textContent)); });
   // Promote, then Undo in the panel
   $('[data-action=promote-theme]').click(); await wait(300); counts('promote',N-1,O);
   let m=D[D.length-1], d=document.getElementById('d'+m.id);
-  ok('theme dot',!d.classList.contains('dot-manual')&&cs(d).opacity==='1'&&cs(d).borderTopWidth==='0px'&&cs(d).backgroundColor===$('.fbtn[data-s='+m.s+']').style.borderColor);
+  ok('theme dot',!d.classList.contains('dot-manual')&&cs(d).opacity==='1'&&cs(d).borderTopWidth==='0px'&&cs(d).backgroundColor===surfRgb(m.s));
   ok('theme hover label',d.getAttribute('aria-label')===dotName(m)&&!/Effort/.test(d.querySelector('.dot-label').textContent));
   selectCluster(m); await wait(300);
   const em=$$('#panel-body .card').find(c=>c.querySelector('.item-title')?.textContent===m.title)?.querySelector('.score-row[data-key=effort]');
@@ -368,8 +371,8 @@ TRIAGE_JS="""async () => {
   $('#unprioritized-btn').click(); await wait(400); await go('omitted');
   ok('one reason label',$$('.card-omitted').length===O&&$$('.card-omitted').every(c=>c.innerText.includes('Why the AI Left It Out')&&c.querySelectorAll('button').length===1));
   // Overrule is the Promote pill, in the surface of the cluster it would join
-  $$('.card-omitted [data-action=accept]').forEach((b,k)=>{ const tgt=D.find(i=>i.id===+b.dataset.cluster), c=$('.fbtn[data-s='+tgt.s+']').style.borderColor;
-    ok('overrule pill '+k,b.tagName==='BUTTON'&&b.classList.contains('fbtn')&&b.classList.contains('fbtn-surface')&&b.style.color===c&&b.style.borderColor===c); });
+  $$('.card-omitted [data-action=accept]').forEach((b,k)=>{ const tgt=D.find(i=>i.id===+b.dataset.cluster);
+    ok('overrule pill '+k,b.tagName==='BUTTON'&&b.classList.contains('fbtn')&&b.classList.contains('fbtn-surface')&&samePill(b,tgt.s)); });
   for(let k=0;k<O;k++){ const at=()=>$$('.triage-list .card')[k];
     const it=D.find(i=>i.id===+at().querySelector('[data-action=accept]').dataset.cluster), was=it.accounts;
     at().querySelector('[data-action=accept]').click(); await wait(120); counts('overrule '+k,N,O-1); ok('overrule adds '+k,it.accounts>=was&&TRIAGE.omitted[k].notion_ids.every(x=>it.nids.includes(x)));

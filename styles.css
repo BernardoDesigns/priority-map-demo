@@ -79,8 +79,16 @@ body {
   white-space: nowrap;
 }
 
+/* Surface pills: --surface and --ink come inline from pillStyle() */
+.fbtn[data-s], .fbtn-surface { color: var(--surface); border-color: var(--surface) }
+
 /* White text on a filled surface pill */
+.fbtn[data-s].fbtn-filled { background: var(--surface); color: white }
 .fbtn-filled { text-shadow: 0 1px 2px rgba(0,0,0,0.5) }
+
+/* Light mode: unfilled pills darken to 4.5:1 or better on the chart card */
+[data-theme="light"] .fbtn[data-s]:not(.fbtn-filled),
+[data-theme="light"] .fbtn-surface { color: var(--ink); border-color: var(--ink) }
 
 .toolbar-search {
   display: none;

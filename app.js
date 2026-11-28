@@ -7,6 +7,24 @@ const CATEGORY_COLORS = {
   'Admin':    '#9C8B73',   // muted tan
 };
 
+// Light mode only: the unfilled surface pills' text and border, each the
+// surface color darkened (same hue) to 4.6:1 on the chart card (--raised
+// #F0EDE8), the darkest light background a pill sits on. Dots and filled
+// pills keep the surface color; dark mode doesn't use these.
+const CATEGORY_INK_LIGHT = {
+  'Capture':  '#8D6225',
+  'Recall':   '#C91C71',
+  'Brief':    '#8250C3',
+  'Connect':  '#2F709A',
+  'Admin':    '#776854',
+};
+
+// A surface pill's colors as custom properties; the CSS picks them per mode.
+function pillStyle(s) {
+  const c = SURF[s]?.c || '#888';
+  return '--surface:' + c + ';--ink:' + (CATEGORY_INK_LIGHT[s] || c);
+}
+
 const PALETTE = [
   '#D85A30', '#378ADD', '#7F77DD', '#1D9E75',
   '#B08D57', '#C75DAB', '#5DA6C7', '#8B6FC0',
@@ -1029,12 +1047,11 @@ function buildUnprioritizedCardHTML(r) {
   }[section]().filter(Boolean);
 
   const actions = {
-    themes: () => `<button type="button" class="fbtn fbtn-surface" style="color:${c};border-color:${c}" data-action="promote-theme">Promote to the Map</button>`,
+    themes: () => `<button type="button" class="fbtn fbtn-surface" style="${pillStyle(r.surface)}" data-action="promote-theme">Promote to the Map</button>`,
     // Same pill as Promote, in the surface of the cluster it would join
     omitted: () => {
       if (!top) return '';
-      const tc = SURF[top.item.s]?.c || '#888';
-      return `<button type="button" class="fbtn fbtn-surface" style="color:${tc};border-color:${tc}" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>`;
+      return `<button type="button" class="fbtn fbtn-surface" style="${pillStyle(top.item.s)}" data-action="accept" data-cluster="${top.cluster}" aria-label="Overrule: Add to Cluster ${top.item.title}">Overrule: Add to Cluster</button>`;
     },
     singles: () => `<select class="promote-select" data-action="category" aria-label="Make This a Priority">
       <option value="" disabled selected>Make This a Priority</option>
@@ -1240,13 +1257,12 @@ function relabelCategoriesInText(text) {
 function mkFilters(el) {
   el.innerHTML = '';
   SK.forEach(s => {
-    const c = SURF[s].c;
     const cnt = D.filter(i => i.s === s).length;
     const btn = document.createElement('button');
     btn.className = 'fbtn';
     btn.dataset.s = s;
     btn.textContent = categoryLabel(s) + ' (' + cnt + ')';
-    btn.style.cssText = 'color:' + c + ';border-color:' + c;
+    btn.style.cssText = pillStyle(s);
     btn.onclick = () => {
       if (active === s) {
         closePanel();
@@ -1261,17 +1277,8 @@ function mkFilters(el) {
 
 function updateFilterButtonStyles() {
   document.querySelectorAll('.fbtn[data-s]').forEach(b => {
-    const name = b.dataset.s;
-    const c = SURF[name]?.c;
-    if (!c) return;
-    b.classList.toggle('fbtn-filled', active === name);
-    if (active === name) {
-      b.style.background = c;
-      b.style.color = 'white';
-    } else {
-      b.style.background = 'transparent';
-      b.style.color = c;
-    }
+    // Colors live in the CSS (per mode); the pill only says whether it's filled
+    b.classList.toggle('fbtn-filled', active === b.dataset.s);
   });
   const upBtn = document.getElementById('unprioritized-btn');
   if (upBtn) upBtn.classList.toggle('fbtn-active', active === '__unprioritized__');
