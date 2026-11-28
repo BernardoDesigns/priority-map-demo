@@ -17,6 +17,7 @@
   --score-hot: #F0502F;
   --meter-neutral: #8C8880;  /* the meters behind impact: one quiet gray, no gradient */
   --selected-ring: rgba(255,255,255,0.85);
+  --dot-dim: 0.20;  /* dimmed dots: 20% in dark, 28% in light */
   --cascade-accent: #1D9E75;
   --tooltip-bg: #FFFFFF;
   --tooltip-text: #1A1918;
@@ -43,6 +44,7 @@
   --score-hot: #D63A18;
   --meter-neutral: #9C9890;
   --selected-ring: rgba(15,14,13,0.85);
+  --dot-dim: 0.28;
   --tooltip-bg: #1A1918;
   --tooltip-text: #F0EDE8;
 }
@@ -391,7 +393,7 @@ body {
 
 /* Dimmed: another surface, or triage, has the map. Still selectable, so it lights
    up under the pointer (or keyboard focus) with its label, like any other dot. */
-.dot-dim { opacity: .09 }
+.dot-dim { opacity: var(--dot-dim) }
 .dot-dim:focus-visible { opacity: 1 }
 @media (hover: hover) {
   .dot-dim:hover { opacity: 1 }
@@ -449,6 +451,10 @@ body {
   margin-top: calc(-1 * var(--glow, 6px));
   padding: var(--glow, 6px) 0 0 var(--glow, 6px);
 }
+
+/* The triage panel's own column: the largest dot in its list, plus GLOW each
+   side (--dot-col-triage, set by setTriageDotColumn()). Search keeps the map's. */
+.triage-list .dot-col { flex-basis: var(--dot-col-triage, var(--dot-col, 52px)) }
 
 .item-num:hover { transform: scale(1.15) }
 
@@ -1088,9 +1094,21 @@ body {
   .main, .side-panel { transition: none }
 }
 
-.tag-ai { border-style: dashed; color: var(--text); flex-shrink: 0 }
+/* One pill, two kinds: Direct Matches (solid) and Correlated (dashed).
+   Same size, type and sparkle, which takes the text color. */
+.tag-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tag-sparkle { flex-shrink: 0 }
+.tag-correlated { border-style: dashed }
+.signal-pill-row { margin-bottom: 8px }
 
-/* "7 accounts. AI matched in 3 on a second pass." The first line, when there is one */
+/* "12 accounts total. 7 added on a second pass." The first line, when there is one */
 .signal-summary {
   font-size: 13px;
   font-weight: 500;

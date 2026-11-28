@@ -56,13 +56,14 @@ async def dimmed(pg):
 # normal cluster, a single request stays estimated, the active section is always filled.
 # Panel dots match the matrix: every panel and banner copy of a cluster dot has
 # its matrix dot's diameter at rest, theme dots use dotSize(), every dot column
-# is the same width, and an overrule resizes the copies with the matrix dot.
+# is the same width (the triage list's among themselves), and an overrule
+# resizes the copies with the matrix dot.
 DOTS_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
   const same=(where)=>$$('[data-dot]').filter(e=>e.dataset.dot).forEach(e=>{ const m=document.getElementById('d'+e.dataset.dot);
     ok(where+' dot '+e.dataset.dot+' '+e.offsetWidth+' vs '+(m&&m.offsetWidth),!!m&&e.offsetWidth===m.offsetWidth&&e.offsetHeight===m.offsetHeight); });
-  const cols=(where)=>{ const w=$$('.dot-col').map(c=>c.getBoundingClientRect().width); ok(where+' columns '+[...new Set(w)],w.every(x=>Math.abs(x-w[0])<0.5)); pins(where); };
+  const cols=(where,scope='')=>{ const w=$$((scope?scope+' ':'')+'.dot-col').map(c=>c.getBoundingClientRect().width); ok(where+' columns '+[...new Set(w)],w.every(x=>Math.abs(x-w[0])<0.5)); pins(where); };
   // Every dot pinned top left: GLOW in from the column's left and top, its top level
   // with the first text line (the eyebrow where there is one, else the title)
   const pins=(where)=>$$('.dot-col').filter(c=>c.offsetParent).forEach((c,k)=>{ const d=c.firstElementChild.getBoundingClientRect(), cr=c.getBoundingClientRect();
@@ -76,7 +77,7 @@ DOTS_JS=r"""async () => {
   $('#unprioritized-btn').click(); await wait(400);
   $$('.triage-list .card').forEach((card,k)=>{ const d=card.querySelector('.item-num'), th=TRIAGE.themes[k];
     if(d&&th&&!th.decision) ok('theme dot '+k,d.offsetWidth===dotSize({accounts:th.accounts.length})); });
-  cols('triage');
+  cols('triage','.triage-list');  // triage has its own column, sized to its list
   // Overrule into a cluster: its copies resize with the matrix dot
   $('[data-section=omitted]').click(); await wait(250);
   const btn=$('.triage-list [data-action=accept]'), it=D.find(i=>i.id===+btn.dataset.cluster), was=dotSize(it);
@@ -208,12 +209,12 @@ METER_JS=r"""async () => {
   const bad=[], ok=(name,v)=>{ if(!v) bad.push(name) }, wait=ms=>new Promise(r=>setTimeout(r,ms));
   const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
   // Customer Signal Sources says two things: who is asking, in their own words,
-  // and that AI matched in more accounts on a second pass. Returns a fingerprint
+  // and that a second pass added more accounts. Returns a fingerprint
   // (summary | added-by-you header) for before / after comparisons.
   const sources=(card,item,tag)=>{
     const src=accountSources(item), sig=card.querySelector('.signals .disclosure-inner');
     const t=card.querySelector('.signal-summary')?.textContent||'';
-    const want=src.counts[1]?src.total+' account'+(src.total===1?'':'s')+'. AI matched in '+src.counts[1]+' on a second pass.':'';
+    const want=src.counts[1]?src.total+' account'+(src.total===1?'':'s')+' total. '+src.counts[1]+' added on a second pass.':'';
     ok('summary line '+item.id+tag+' "'+t+'"',t===want);
     const cnt=k=>+(card.querySelector('.score-row[data-key='+k+'] .detail-strong')?.textContent||0), asking=cnt('customers')+cnt('prospects');
     ok('accounts add up '+item.id+tag,src.total===item.accounts&&src.counts.reduce((a,b)=>a+b,0)===src.total&&(!item.bars.length||asking===item.accounts));
@@ -226,7 +227,7 @@ METER_JS=r"""async () => {
     // The only section label left is "Added by You", and only when there is one
     const heads=[...sig.querySelectorAll('.detail-label')].map(e=>e.textContent);
     ok('labels '+item.id+tag+' '+heads,heads.join()===(src.counts[2]?'Added by You · '+src.counts[2]+' Account'+(src.counts[2]===1?'':'s'):''));
-    // One term: the AI-Matched pill and "matched in" in the summary, nothing else
+    // Two pills, Direct Matches and Correlated, and the summary line, nothing else
     ok('one term '+item.id+tag,!/starting cluster|matched in ·|second read|first-pass|match score|a first pass scores/i.test(card.textContent)&&!sig.querySelector('.ai-note, .second-read, .match-score'));
     // "Hand" nowhere in the section's own words (customer quotes are theirs)
     const own=[...card.querySelectorAll('.signals .disclosure-toggle, .signals .signal-summary, .signals .detail-label, .signals .tag')].map(e=>e.textContent).join(' ');
@@ -279,7 +280,7 @@ METER_JS=r"""async () => {
       [...sec.querySelectorAll('.ai-match')].forEach((row,k)=>{
         const g=item.aiMatches.find(m=>toTitleCase(m.subject)===row.querySelector('.suggest-title').textContent);
         const last=row.lastElementChild;
-        ok('ai row '+item.id+'/'+k,row.querySelector('.tag-ai')?.textContent==='AI-Matched'&&!!g&&last.classList.contains('detail-text')&&!last.querySelector('.signal-customer, b, strong, .detail-strong')&&!!last.textContent.trim());
+        ok('ai row '+item.id+'/'+k,row.querySelector('.tag-correlated')?.textContent==='Correlated'&&!!g&&last.classList.contains('detail-text')&&!last.querySelector('.signal-customer, b, strong, .detail-strong')&&!!last.textContent.trim());
       });
       ok('no confidence words in matched rows '+item.id,!/model is|confirmed in review/i.test(sec.textContent));
     }

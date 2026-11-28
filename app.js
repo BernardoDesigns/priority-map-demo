@@ -627,21 +627,21 @@ function buildImpactHTML(item) {
 }
 
 // Closed by default. Says two things: who is asking, in their own words, and
-// that AI matched in more accounts on a second pass. How the AI works is a
-// deck slide, not the card.
+// that a second pass added more accounts. How the AI works is a deck slide,
+// not the card.
 function buildSignalsHTML(item) {
   return disclosure('signals-' + item.id, 'signals', 'Customer Signal Sources', signalsBody(item));
 }
 
 // One body for the cluster card and the triage theme card, so they can't drift:
-// the summary line (only when AI matched someone in), the original signals,
-// the AI-matched requests, then anything added by you this session.
-// No account appears twice.
+// the summary line (only when the second pass added someone), the original
+// signals (Direct Matches), the second pass's requests (Correlated), then
+// anything added by you this session. No account appears twice.
 function signalsBody(item) {
   const src = accountSources(item);
   const summary = accountSummary(src);
   return (summary ? `<div class="signal-summary">${summary}</div>` : '')
-    + buildOriginalHTML(src) + buildAIMatchesHTML(item, src) + buildAddedHTML(src);
+    + buildOriginalHTML(src, item.aiMatches.length > 0) + buildAIMatchesHTML(item, src) + buildAddedHTML(src);
 }
 
 // Each account counts once, under the first way it got here: the original
@@ -668,11 +668,18 @@ function accountSources(item) {
   return { total: first.size, counts, shown: records.filter(r => r.w === first.get(r.who)) };
 }
 
-// "12 accounts. AI matched in 7 on a second pass." Sentence case, always in
-// accounts. Nothing when AI matched no one in.
+// "12 accounts total. 7 added on a second pass." Sentence case, always in
+// accounts. Nothing when the second pass added no one.
 function accountSummary({ total, counts }) {
   if (!counts[1]) return '';
-  return total + ' account' + (total === 1 ? '' : 's') + '. AI matched in ' + counts[1] + ' on a second pass.';
+  return total + ' account' + (total === 1 ? '' : 's') + ' total. ' + counts[1] + ' added on a second pass.';
+}
+
+// One pill for both kinds of signal: the sparkle, then the label. Solid for
+// Direct Matches, dashed for Correlated. The sparkle takes the text color.
+const SPARKLE = '<svg class="tag-sparkle" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0.5 6.1 3.9 9.5 5 6.1 6.1 5 9.5 3.9 6.1 0.5 5 3.9 3.9Z" fill="currentColor"/></svg>';
+function signalPill(label, dashed) {
+  return `<span class="tag tag-signal${dashed ? ' tag-correlated' : ''}">${SPARKLE}${label}</span>`;
 }
 
 // Quotes with their accounts: one line per account, its chip first, then its
@@ -696,11 +703,13 @@ function quotesHTML(records) {
 
 const accountCount = n => n + ' Account' + (n === 1 ? '' : 's');
 
-// The original signals, first, with no label.
-function buildOriginalHTML(src) {
+// The original signals, first. Under the "Direct Matches" pill only when
+// Correlated rows follow; on their own, they need no label.
+function buildOriginalHTML(src, paired) {
   const recs = src.shown.filter(r => r.w === 0);
   if (!recs.length) return '';
-  return `<div class="detail-text source-section" data-source="original">${quotesHTML(recs)}</div>`;
+  const pill = paired ? `<div class="signal-pill-row">${signalPill('Direct Matches')}</div>` : '';
+  return `<div class="detail-text source-section" data-source="original">${pill}${quotesHTML(recs)}</div>`;
 }
 
 function buildAddedHTML(src) {
@@ -710,8 +719,8 @@ function buildAddedHTML(src) {
     <div class="detail-text">${quotesHTML(recs)}</div></div>`;
 }
 
-// Requests AI matched in on a second pass, no label above them. One row per
-// request: the AI-Matched pill and title, the accounts that came in through it
+// Requests the second pass added, no label above them. One row per
+// request: the dashed "Correlated" pill and title, the accounts that came in through it
 // and their words, then the reason as plain text. Rows sort by the first-pass
 // score, which stays off the card. A row shows only the accounts that came in
 // through it (an account already in the original signals stays there).
@@ -733,7 +742,7 @@ function buildAIMatchesHTML(item, src) {
   const rows = sorted.map(m => {
     const quotes = quotesHTML(src.shown.filter(r => r.w === 1 && r.subject === m.subject));
     return `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
-    <div class="ai-match-head"><span class="tag tag-ai">AI-Matched</span><span class="suggest-title">${toTitleCase(m.subject)}</span></div>
+    <div class="ai-match-head">${signalPill('Correlated', true)}<span class="suggest-title">${toTitleCase(m.subject)}</span></div>
     ${quotes ? `<div class="detail-text">${quotes}</div>` : ''}
     <div class="detail-text">${m.reason}</div>
   </div>`;
@@ -846,6 +855,18 @@ function renderUnprioritizedBody() {
   const list = TRIAGE[triageSection];
   list.forEach(r => listEl.appendChild(buildTriageCard(r)));
   if (!list.length) listEl.innerHTML = '<div class="search-empty">' + TRIAGE_SECTIONS[triageSection].copy.zero + '</div>';
+  setTriageDotColumn(listEl);
+}
+
+// The triage list's dot column: the largest dot in this list plus GLOW each
+// side, not the largest on the map, so the title sits close to its dot. Theme
+// dots are sized by dotSize() (inline); an omitted card's empty dot by its CSS.
+// Rerun on every render, so a promote, an overrule or an Undo recounts it.
+function setTriageDotColumn(listEl) {
+  const sizes = [...listEl.querySelectorAll('.dot-col > [data-dot], .dot-col > .item-num')]
+    .map(d => parseFloat(d.style.width) || parseFloat(getComputedStyle(d).width) || 0);
+  if (sizes.length) listEl.style.setProperty('--dot-col-triage', Math.max(...sizes) + 2 * GLOW + 'px');
+  else listEl.style.removeProperty('--dot-col-triage');
 }
 
 // Re-render whatever the panel is showing after a decision, keep the scroll and
