@@ -652,8 +652,8 @@ function accountSummary({ total, counts }) {
   return total + ' account' + (total === 1 ? '' : 's') + '. AI matched in ' + counts[1] + ' on a second pass.';
 }
 
-// Quotes with their accounts: one chip per account, and accounts saying the
-// same words share one quote.
+// Quotes with their accounts: one line per account, its chip first, then its
+// words. Accounts saying the same words share one line and one quote.
 function quotesHTML(records) {
   const byWho = new Map();
   records.forEach(r => {
@@ -666,9 +666,9 @@ function quotesHTML(records) {
     if (!said.has(key)) said.set(key, []);
     said.get(key).push(expandCustomerName(who));
   });
-  return [...said].map(([quote, whos]) =>
-    whos.map(w => '<span class="signal-customer">' + w + '</span> ').join('') + quote)
-    .join(' <span style="opacity:.3">&middot;</span> ');
+  return [...said].map(([quote, whos]) => '<div class="signal-line">'
+    + whos.map(w => '<span class="signal-customer">' + w + '</span> ').join('') + quote + '</div>')
+    .join('');
 }
 
 const accountCount = n => n + ' Account' + (n === 1 ? '' : 's');

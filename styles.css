@@ -547,6 +547,9 @@ body {
   white-space: nowrap;
 }
 
+/* One account per line: its chip, then its words */
+.signal-line + .signal-line { margin-top: 6px }
+
 /* ── Cascades section ── */
 .mod-section { margin-bottom: 44px }
 
