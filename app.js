@@ -871,7 +871,7 @@ function renderSearchBody() {
   const countEl = document.getElementById('panel-count');
   const bodyEl = document.getElementById('panel-body');
 
-  titleEl.textContent = 'Search Issues';
+  titleEl.textContent = 'Search Clusters and Requests';
   countEl.textContent = 'Clusters, triage and single requests, every surface';
   bodyEl.innerHTML = '<div id="search-results" class="search-results"></div>';
   renderSearchResults('');
