@@ -1032,10 +1032,11 @@ function buildUnprioritizedCardHTML(r) {
 
   const blocks = {
     themes: () => {
-      const fit = r.impact_bars?.[0];
+      const fit = r.impact_bars?.find(b => b.key === 'mission_fit');
       return [
         fitReason(r.impact_bars) && ['', fitReason(r.impact_bars)],
-        fit && ['Mission Fit', '<span class="detail-strong">' + fitValue(fit, r.mission_fit) + '</span>'],
+        // The cluster card's gray meter, info icon and all
+        fit && '<div class="score-rows">' + scoreRow('mission_fit', 'Mission Fit', fitValue(fit, r.mission_fit), fit.fraction) + '</div>',
         // The cluster card's signals body, open: a theme has no AI matches yet
         ['Customer Signal Sources', signalsBody({ nids: r.notion_ids, aiMatches: [], joined: [] })],
       ];
@@ -1074,7 +1075,8 @@ function buildUnprioritizedCardHTML(r) {
     </div>
   </div>
   <div class="card-body">
-    ${blocks.map(([label, text]) => `<div>${label ? `<div class="detail-label">${label}</div>` : ''}<div class="detail-text">${text}</div></div>`).join('')}
+    ${blocks.map(b => typeof b === 'string' ? b
+      : `<div>${b[0] ? `<div class="detail-label">${b[0]}</div>` : ''}<div class="detail-text">${b[1]}</div></div>`).join('')}
   </div>
   <div class="promote-row">${actions}</div>`;
 }
