@@ -2,7 +2,7 @@
 
 A roadmap tool that turns raw customer feedback into one map a whole team can argue from. It groups related requests into clusters, scores each one on impact and effort, and plots them so the best trades are obvious at a glance. Impact weighs two things: how well a cluster fits the company's mission, and how many customers are asking. Every score shows its work, and there's no override: disagreement belongs in the room, not in a button. The goal is simple. The best-evidenced argument should win, not the loudest voice.
 
-**Live demo:** https://priority-map-demo.vercel.app/
+**Live demo:** https://prioritymap.bellwetherdesigns.io/
 
 The sample dataset is synthetic, built for Atrium, a fictional company: the meeting record for regulated enterprises. The original tool was built for a real company's roadmap process and is under NDA, so Atrium stands in. Its profile was written first (mission, customers, surfaces), then one Claude prompt rewrote the original feedback as Atrium's: same fields and themes, new names, nothing proprietary. No hand edits and no planted test cases. The full profile is in `data/company.json`.
 

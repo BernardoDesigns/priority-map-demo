@@ -2,9 +2,10 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-28 10:31 ET
+- **Updated:** 2026-11-28 10:46 ET
 - **Now:** README rewritten to match the latest deck (composition, card anatomy, scoring, glossary). Docs only: README.md is in .vercelignore, so the live site doesn't change.
 - **Done:**
+  - README: live demo link now points to https://prioritymap.bellwetherdesigns.io/.
   - README: added how the map is composed (three inputs and owners, the Sorter and the Clerk, who decides what), the card anatomy (Potential Impact hero, six gray meters, Direct Matches / Correlated), the formulas, the mission fit table, the four-step effort model, the 7.5 / 4.5 confidence lines, triage's two sections and the glossary. Fixed stale lines (tinted sweet spot, green banner, old check commands). No code, data or shots touched.
   - Footer: dropped "© BELLWETHER DESIGNS 2026. ALL RIGHTS RESERVED." The footer note is now the last thing on the page, 16px to the end. styles.css v64. CLAUDE.md footer and title-case rules updated. Pushed in 65609c3.
   - Checks: all pass, positions and the recommendation IDENTICAL.
