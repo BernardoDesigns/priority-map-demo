@@ -149,7 +149,7 @@ body {
   max-width: 920px;
   margin-left: max(0px, calc((100% - 920px) / 2));
   margin-right: 0px;
-  padding: 36px 28px 0;  /* the footer owns the space below the copyright */
+  padding: 36px 28px 0;  /* the footer owns the space below the note */
   transition: margin var(--panel-ease), max-width var(--panel-ease);
 }
 
@@ -637,7 +637,6 @@ body {
   color: color-mix(in srgb, var(--text2) 70%, transparent);  /* 30% lighter, both themes */
   text-align: left;
   line-height: 1.5;
-  margin-bottom: 16px;
 }
 
 /* ── Alert banner ── */
