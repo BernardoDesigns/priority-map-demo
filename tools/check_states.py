@@ -438,7 +438,9 @@ INV="""() => {
   }
   ok('banner full strength',getComputedStyle($('#alert-banner')).opacity==='1');
   // No person grouped the starting clusters: the words never reach the UI
-  ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));  // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
+  ok('no grouped by hand or by a person in the UI',!/grouped by hand|hand-grouped|by a person/i.test(document.body.textContent));
+  ok('no pillar in the UI',!/pillar/i.test(document.body.textContent));
+  ok('no Search Issues in the UI',!/search issues/i.test(document.body.textContent+' '+[...document.querySelectorAll('[placeholder]')].map(e=>e.placeholder).join(' ')));  // Exactly one bordered card, the selected cluster's, in its surface color; none on first load, in search or in triage
   const rgb=h=>{const e=document.createElement('i');e.style.color=h;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
   // Widths are compared to the banner's: Chrome snaps 1.5px to device pixels
   const bw=getComputedStyle($('#alert-banner')).borderTopWidth;

@@ -2,22 +2,21 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 14:31 ET
-- **Now:** UI approved and live, deck set pushed (abf35d7). New: the favicon, from assets/logo.png (64px tab icon, 180px apple-touch icon), committed locally, not pushed. Tab only: no shot changes.
+- **Updated:** 2026-11-27 19:46 ET
+- **Now:** Crit round done, nine fixes, one commit each, all local, not pushed. Waiting on Bernardo's review on localhost. The favicon (22eef9d) is also still unpushed.
 - **Done:**
-  - Hero impact card: Potential Impact large on the card's only gradient bar; "How This Was Scored" always open, six gray meters; Mission Fit reads just the score.
-  - Borders: banner in the recommendation's surface color, green the title's alone, recommendation card eyebrow only, selected card bordered in its surface color.
-  - Customer Signal Sources, corrected: no person grouped the starting clusters; they're Claude's first grouping. Summary "12 Accounts: 5 in the Starting Cluster, 7 Matched In" (", 1 Added by You" after an overrule). Sections: Starting Cluster (its accounts' stories), Matched In (one sentence on the two passes; rows lead with "Second Read: Same Request." and its reason, then the new accounts' quotes, then "First-Pass Match Score 6.7" last), Added by You (only when there is one). Each account counts and shows once, under the first way it got there (Brightline stays in SSO's Starting Cluster). "hand-grouped" replaced with "starting clusters (Claude's first grouping)" in recluster.py (comment and report text, no rerun), pipeline/out/report.md, pipeline/README.md, README.md, CLAUDE.md. Checks: no chip twice, parts add up to Accounts Asking before and after three overrules and their Undo, second read before the score, no "hand" in the section's own words, no "Grouped by Hand" or "by a Person" anywhere in the UI at every state-walk step. All checks pass, positions and the recommendation IDENTICAL. styles.css v55, app.js v61.
-  - Prospects Asking meter removed: Accounts Asking already shows the split, live through overrules and Undo. The prospects bar stays in the data as an impact input, skipped at render. Five meters: Mission Fit, Engineering Effort, Accounts Asking, Severity, Recency (effort kept under Mission Fit with no divider, Bernardo's earlier call; the prompt asked for the divider version, flagged for him). Accounts Asking info adds "Prospects count a little extra, because a request can decide a deal." Checks pass, positions IDENTICAL. app.js v62.
-  - Then, per Bernardo: Customers Asking and Prospects Asking as two meters, one number each, each filled against the most of its kind on the map (the combined meter was always full and the only one with several numbers). Six meters: Mission Fit, Engineering Effort, Customers Asking, Prospects Asking, Severity, Recency. Prospects Asking info: "Prospects count a little extra, because a request can decide a deal." Self-check shots, no page errors; full checks not run yet. app.js v63.
-  - A fixed fill base (37 customers, 13 prospects) was tried and reverted per Bernardo; the count meters fill against the map's largest ask again. app.js v65.
-  - Customer Signal Sources simplified: says who is asking and that AI matched more in. Summary "7 accounts. AI matched in 3 on a second pass." (no line when nothing was matched in). The original signals first, no label; AI-matched rows are the pill, title, chips and quotes, and the reason as plain text. Gone: "Starting Cluster", "Matched In", the explainer, "Second Read", "First-Pass Match Score". Triage theme cards share the same body. Sort unchanged. styles.css v56, app.js v66.
-- **Next:** On Bernardo's OK, push the favicon and check the tab on the live URL.
-- **Screenshots ready for the deck:** YES, all current, 2x. Light names are plain; dark adds -dark before the width (e.g. docs/shots/search-dark-1440.png). Each exists in both modes:
-  - Page, 1440 x 900: docs/shots/default-recommendation-1440.png, docs/shots/card-recommended-1440.png, docs/shots/card-direct-pick-1440.png, docs/shots/surface-see-all-1440.png, docs/shots/score-sources-1440.png, docs/shots/meter-info-1440.png, docs/shots/card-effort-meter-1440.png, docs/shots/ai-matched-1440.png, docs/shots/search-1440.png, docs/shots/triage-emerging-themes-1440.png, docs/shots/triage-theme-promoted-1440.png, docs/shots/triage-omitted-1440.png, docs/shots/triage-overruled-1440.png, docs/shots/joined-card-1440.png, docs/shots/page-bottom-1440.png
-  - Phone, 390: docs/shots/default-390.png (full page), docs/shots/score-sources-390.png, docs/shots/triage-emerging-themes-390.png, docs/shots/triage-omitted-390.png
-  - Panel only, 1440 x 1080, the side panel alone (520 x 1080 at 2x): docs/shots/panel-card-speaker-labels-1440.png, docs/shots/panel-card-crm-sync-1440.png, docs/shots/panel-card-recommended-1440.png, docs/shots/panel-signals-ai-matched-1440.png (Follow-Up Email Drafts), docs/shots/panel-triage-omitted-near-miss-1440.png, docs/shots/panel-triage-emerging-1440.png, docs/shots/panel-triage-theme-promoted-1440.png (Flag Low-Confidence Transcript Segments)
-  - Not shot: panel-effort-meters. The CRM card fits the panel whole, so the panel can't scroll "How This Was Scored" to the top; panel-card-crm-sync shows the same meters.
-- **Waiting on Bernardo:** yes, OK to push the favicon (each push asks first)
+  - Omitted cards: "How Similar It Looked: 9.8" (number only, no confidence word), above "Why the AI Left It Out". Search results match.
+  - Customer Signal Sources: one account per line; accounts sharing a quote share one line. Triage theme cards too.
+  - "Search Issues" is "Search Clusters and Requests" (search panel title). The phone toolbar field says "Search": the long label needs 221px and has 206px at 390.
+  - Light mode pills: unfilled surface pills (filters, Promote, Overrule) use a darker ink of the same hue, 4.6:1 on the chart card. Before: Capture 3.17, Recall 4.10, Brief 4.04, Connect 2.88, Admin 2.83. After: 4.60, 4.63, 4.63, 4.61, 4.62.
+  - No "pillar" in mission fit reasons: three reworded in pipeline/mission_fit.json and both data files, no rerun, no score change. Rule added to pipeline/prompts/mission_fit.md. Mission Fit info tip drops "and its three pillars".
+  - Count meter tips end "The bar is full for the most on the map."
+  - Mono labels lose their underline; underlined mono text is only a link or action.
+  - Direct pick header: "1 of 3 Clusters", or "1 Cluster".
+  - Triage theme cards: Mission Fit is the gray meter with its info icon.
+  - Checks: two assertions added (no "pillar", no "Search Issues" in the UI at every state-walk step), three pill-color assertions moved to computed styles. All pass, positions and the recommendation IDENTICAL. styles.css v59, app.js v74.
+- **Next:** On Bernardo's OK, reshoot the affected deck shots and push once.
+- **Screenshots ready for the deck:** NO, out of date. Every panel shot (panel-*, card-*, score-sources, ai-matched, search, triage-*, joined-card, meter-info) and the light mode page shots (pill colors) are out of date. Paths unchanged in docs/shots/; reshoot after approval.
+- **Waiting on Bernardo:** yes, review the crit round on localhost
 - **Blocked:** no
-- **Hours this phase (Code lane):** 11.42 (see build-log.md)
+- **Hours this phase (Code lane):** 11.70 (see build-log.md)
