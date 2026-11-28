@@ -501,8 +501,8 @@ function accountKinds(nids) {
 // doesn't change. The one place the UI explains itself, and only on demand.
 const METER_INFO = {
   mission_fit: "How well this request fits Atrium's mission. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
-  customers: "How many unique customers asked for this. With prospects, they're the base of demand, the other input to impact, so more of them move the dot up. Together they set the dot's size.",
-  prospects: "How many unique prospects, not yet customers, asked for this. Prospects count a little extra, because a request can decide a deal.",
+  customers: "How many unique customers asked for this. With prospects, they're the base of demand, the other input to impact, so more of them move the dot up. Together they set the dot's size. The bar is full for the most on the map.",
+  prospects: "How many unique prospects, not yet customers, asked for this. Prospects count a little extra, because a request can decide a deal. The bar is full for the most on the map.",
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
   effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
