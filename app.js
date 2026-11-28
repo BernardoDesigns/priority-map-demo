@@ -994,10 +994,6 @@ function suggestedCluster(r) {
   return (r.suggestions || []).map(x => ({ ...x, item: D.find(i => i.id === x.cluster) })).find(x => x.item);
 }
 
-function confidenceText(x) {
-  return formatScore(x.confidence, 1) + ' · ' + toTitleCase(x.confidence_word);
-}
-
 function buildUnprioritizedCardHTML(r) {
   const { section } = r;
   const c = SURF[r.surface]?.c || '#888';
@@ -1023,8 +1019,10 @@ function buildUnprioritizedCardHTML(r) {
     },
     omitted: () => [
       top && ['', 'Kept separate from <span class="detail-strong">' + top.item.title + '</span>'],
+      // The first pass first: it looked close, then why it isn't. The number
+      // only; the confidence word and the thresholds stay in the data.
+      top && ['How Similar It Looked', formatScore(top.confidence, 1)],
       r.reason && ['Why the AI Left It Out', r.reason],
-      top && ["Model's Confidence in the Match", confidenceText(top)],
       accounts,
     ],
     singles: () => [['Request', expandAcronyms(r.request_description || r.subject || '')]],
