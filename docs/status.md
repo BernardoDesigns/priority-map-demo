@@ -2,8 +2,8 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-27 20:02 ET
-- **Now:** Crit round done, nine fixes, one commit each, all local, not pushed. Waiting on Bernardo's review on localhost. The favicon (22eef9d) is also still unpushed.
+- **Updated:** 2026-11-27 20:05 ET
+- **Now:** Crit round approved. Deck set reshot in both modes (49 shots changed) and pushed with the round and the favicon.
 - **Done:**
   - Omitted cards: "How Similar It Looked: 9.8" (number only, no confidence word), above "Why the AI Left It Out". Search results match.
   - Customer Signal Sources: one account per line; accounts sharing a quote share one line. Triage theme cards too.
@@ -15,8 +15,12 @@ Overwritten by the code lane after every commit. Read by the hourly foreman (run
   - Direct pick header: "1 of 3 Clusters", or "1 Cluster". Then, per Bernardo, the surface list and in-surface views say "3 Clusters" too (app.js v75).
   - Triage theme cards: Mission Fit is the gray meter with its info icon.
   - Checks: two assertions added (no "pillar", no "Search Issues" in the UI at every state-walk step), three pill-color assertions moved to computed styles. All pass, positions and the recommendation IDENTICAL. styles.css v59, app.js v74.
-- **Next:** On Bernardo's OK, reshoot the affected deck shots and push once.
-- **Screenshots ready for the deck:** NO, out of date. Every panel shot (panel-*, card-*, score-sources, ai-matched, search, triage-*, joined-card, meter-info) and the light mode page shots (pill colors) are out of date. Paths unchanged in docs/shots/; reshoot after approval.
-- **Waiting on Bernardo:** yes, review the crit round on localhost
+- **Next:** Click through the live URL after the push; then wait for the next round.
+- **Screenshots ready for the deck:** YES, all current, 2x, both modes. Light names are plain; dark adds -dark before the width. Same paths as before:
+  - Page, 1440 x 900: docs/shots/default-recommendation-1440.png, docs/shots/card-recommended-1440.png, docs/shots/card-direct-pick-1440.png, docs/shots/surface-see-all-1440.png, docs/shots/score-sources-1440.png, docs/shots/meter-info-1440.png, docs/shots/card-effort-meter-1440.png, docs/shots/ai-matched-1440.png, docs/shots/search-1440.png, docs/shots/triage-emerging-themes-1440.png, docs/shots/triage-theme-promoted-1440.png, docs/shots/triage-omitted-1440.png, docs/shots/triage-overruled-1440.png, docs/shots/joined-card-1440.png, docs/shots/page-bottom-1440.png
+  - Phone, 390: docs/shots/default-390.png, docs/shots/score-sources-390.png, docs/shots/triage-emerging-themes-390.png, docs/shots/triage-omitted-390.png
+  - Panel only, 1440 x 1080: docs/shots/panel-card-speaker-labels-1440.png, docs/shots/panel-card-crm-sync-1440.png, docs/shots/panel-card-recommended-1440.png, docs/shots/panel-signals-ai-matched-1440.png, docs/shots/panel-triage-omitted-near-miss-1440.png, docs/shots/panel-triage-emerging-1440.png, docs/shots/panel-triage-theme-promoted-1440.png
+  - Not shot: panel-effort-meters (the CRM card fits the panel; panel-card-crm-sync shows the same meters).
+- **Waiting on Bernardo:** no
 - **Blocked:** no
-- **Hours this phase (Code lane):** 11.88 (see build-log.md)
+- **Hours this phase (Code lane):** 11.92 (see build-log.md)
