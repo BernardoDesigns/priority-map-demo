@@ -2,16 +2,14 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-28 10:46 ET
-- **Now:** README rewritten to match the latest deck (composition, card anatomy, scoring, glossary). Docs only: README.md is in .vercelignore, so the live site doesn't change.
+- **Updated:** 2026-11-29 11:27 ET
+- **Now:** Page title renamed to "Product Development Priority Map" ("Priority Map" in the title green), in the h1 and the browser tab. CLAUDE.md title rule updated.
 - **Done:**
-  - README: live demo link now points to https://prioritymap.bellwetherdesigns.io/.
-  - README: added how the map is composed (three inputs and owners, the Sorter and the Clerk, who decides what), the card anatomy (Potential Impact hero, six gray meters, Direct Matches / Correlated), the formulas, the mission fit table, the four-step effort model, the 7.5 / 4.5 confidence lines, triage's two sections and the glossary. Fixed stale lines (tinted sweet spot, green banner, old check commands). No code, data or shots touched.
-  - Footer: dropped "© BELLWETHER DESIGNS 2026. ALL RIGHTS RESERVED." The footer note is now the last thing on the page, 16px to the end. styles.css v64. CLAUDE.md footer and title-case rules updated. Pushed in 65609c3.
-  - Checks: all pass, positions and the recommendation IDENTICAL.
-  - Reshot: the footer sits in view in every 1440 page shot and the full-page 390, so all 16 page shots changed, in both modes (32 files). Panel-only shots don't show the footer and came out unchanged.
-- **Next:** Wait for the next round.
-- **Screenshots ready for the deck:** YES, all current, 2x, both modes (dark adds -dark before the width). Replaced this round: docs/shots/default-recommendation-1440.png, card-recommended-1440.png, card-direct-pick-1440.png, surface-see-all-1440.png, score-sources-1440.png, meter-info-1440.png, card-effort-meter-1440.png, ai-matched-1440.png, search-1440.png, triage-emerging-themes-1440.png, triage-theme-promoted-1440.png, triage-omitted-1440.png, triage-overruled-1440.png, joined-card-1440.png, page-bottom-1440.png, default-390.png. Unchanged and current: score-sources-390, triage-emerging-themes-390, triage-omitted-390, and every panel-* shot.
-- **Waiting on Bernardo:** no
+  - index.html: h1 and `<title>` now read "Priority Map". No CSS or JS change, so no cache tag bump.
+  - Checks skipped this round (Bernardo's call): a text-only change, no positions or ranking touched.
+  - Reshot in both modes: default-recommendation-1440 (panel closed, the default) and card-recommended-1440 (recommendation selected).
+- **Next:** Wait for the next round. Local commit only, not pushed yet.
+- **Screenshots ready for the deck:** PARTLY. Current with the new title: docs/shots/default-recommendation-1440.png, default-recommendation-dark-1440.png, card-recommended-1440.png, card-recommended-dark-1440.png. Out of date (still show "Priority Matrix" in the title): every other full-page shot (card-direct-pick, surface-see-all, score-sources, meter-info, card-effort-meter, ai-matched, search, triage-*, joined-card, page-bottom at 1440, and the 390 shots). Panel-only panel-* shots don't show the title and are current.
+- **Waiting on Bernardo:** yes, whether to reshoot the rest of the page set with the new title, and the push.
 - **Blocked:** no
-- **Hours this phase (Code lane):** 12.48 (see build-log.md)
+- **Hours this phase (Code lane):** 12.48 (see build-log.md; this round not logged, no start time taken)
