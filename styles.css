@@ -250,7 +250,7 @@ body {
 .hero-phrase { display: inline-block; white-space: nowrap }
 .hero-accent { color: var(--title-accent) }
 
-/* ── Matrix ── */
+/* ── Map ── */
 .matrix-wrap {
   background: var(--raised);
   border: 1px solid var(--border);
@@ -337,7 +337,7 @@ body {
   z-index: 100 !important;
 }
 
-/* One tooltip look: the matrix hover label and the meter info */
+/* One tooltip look: the map hover label and the meter info */
 .dot-label,
 .info-tip {
   background: var(--tooltip-bg);
@@ -403,11 +403,11 @@ body {
   animation: dot-pulse 1.2s ease-in-out 2;
 }
 
-/* The one cluster-dot treatment: the matrix, the card header and the banner.
+/* The one cluster-dot treatment: the map, the card header and the banner.
    Halo: this is the recommendation, always on, so the banner and the chart read
    as the same thing. Ring: this is selected. Only a selected recommendation has
    both. They stay within GLOW (6px) in app.js, which is what the collision pass
-   keeps clear; on the matrix the 1.3x scale grows dot, ring and halo together. */
+   keeps clear; on the map the 1.3x scale grows dot, ring and halo together. */
 .dot-ring { --ring: 0 0 0 2px var(--selected-ring) }
 .dot-halo { --halo: 0 0 0 6px color-mix(in srgb, var(--surface) 25%, transparent) }
 .dot-ring,
@@ -680,7 +680,7 @@ body {
   margin-bottom: 4px;
 }
 
-/* Container fill follows the matrix (var(--raised)); in light mode that's pale,
+/* Container fill follows the map (var(--raised)); in light mode that's pale,
    so the white label switches to the readable text color. */
 [data-theme="light"] .alert-eyebrow { color: var(--text) }
 

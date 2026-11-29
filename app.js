@@ -483,7 +483,7 @@ function renderCategoryBody(selectedItem) {
   siblings.forEach(item => {
     bodyEl.appendChild(buildItemCard(item, c));
   });
-  paintSelection();  // the selected card's border and ring, as on the matrix
+  paintSelection();  // the selected card's border and ring, as on the map
 }
 
 /* ── Score sources ── */
@@ -759,7 +759,7 @@ function buildTags(labels) {
   }).map(l => '<span class="tag">' + toTitleCase(String(l)) + '</span>').join('');
 }
 
-// A cluster dot's fill, wherever it appears: the matrix, its card, the banner.
+// A cluster dot's fill, wherever it appears: the map, its card, the banner.
 // Single requests promoted by hand are dashed. The recommendation adds the halo, which reads --surface.
 function dotFill(item, c) {
   return '--surface:' + c + ';' + (item.manual
@@ -767,7 +767,7 @@ function dotFill(item, c) {
     : 'background:' + c);
 }
 
-// A panel or banner copy of a cluster dot: the matrix's own size, in a column
+// A panel or banner copy of a cluster dot: the map's own size, in a column
 // as wide as the largest dot so titles line up. paintDot() keeps it in step.
 function dotCol(item, cls, style) {
   const size = dotSize(item);
@@ -1763,7 +1763,7 @@ async function init() {
   renderBanner();
 
   // First load: nothing is open, selected or filtered. The halo on the banner's
-  // dot and the matrix dot marks the recommendation.
+  // dot and the map dot marks the recommendation.
 }
 
 // One way in for "look at this cluster". Selection lights what you chose:
@@ -1778,7 +1778,7 @@ function selectCluster(item) {
 
 /* ── Banner ──
  * Always the recommended priority. Clicking it selects the recommendation, which
- * rings its dot here and on the matrix. It stays at full strength in every state.
+ * rings its dot here and on the map. It stays at full strength in every state.
  */
 function renderBanner() {
   const el = document.getElementById('alert-banner');

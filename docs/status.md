@@ -2,14 +2,15 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-11-29 11:27 ET
-- **Now:** Page title renamed to "Product Development Priority Map" ("Priority Map" in the title green), in the h1 and the browser tab. CLAUDE.md title rule updated.
+- **Updated:** 2026-11-29 11:32 ET
+- **Now:** "Matrix" is "Map" everywhere a person reads it: the title (h1 and browser tab, "Priority Map" in the title green) and the footer note ("The analysis behind the map was done with Claude Opus 5.5.").
 - **Done:**
-  - index.html: h1 and `<title>` now read "Priority Map". No CSS or JS change, so no cache tag bump.
-  - Checks skipped this round (Bernardo's call): a text-only change, no positions or ranking touched.
-  - Reshot in both modes: default-recommendation-1440 (panel closed, the default) and card-recommended-1440 (recommendation selected).
-- **Next:** Wait for the next round. Local commit only, not pushed yet.
-- **Screenshots ready for the deck:** PARTLY. Current with the new title: docs/shots/default-recommendation-1440.png, default-recommendation-dark-1440.png, card-recommended-1440.png, card-recommended-dark-1440.png. Out of date (still show "Priority Matrix" in the title): every other full-page shot (card-direct-pick, surface-see-all, score-sources, meter-info, card-effort-meter, ai-matched, search, triage-*, joined-card, page-bottom at 1440, and the 390 shots). Panel-only panel-* shots don't show the title and are current.
-- **Waiting on Bernardo:** yes, whether to reshoot the rest of the page set with the new title, and the push.
+  - index.html: title and footer note. app.js and styles.css: comments only (styles.css v65, app.js v78). CLAUDE.md: title, footer and every prose mention.
+  - Left as is on purpose: the `.matrix-wrap` / `.matrix-toolbar` / `.matrix-inner` class names (a code rename, not copy), the check scripts in tools/, and past rows in build-log.md (history).
+  - Checks skipped this round (Bernardo's call): copy and comments only, no positions or ranking touched.
+  - Reshot the full deck set with tools/deck_shots.py, both modes, no page errors.
+- **Next:** Wait for the next round. Two local commits, not pushed yet.
+- **Screenshots ready for the deck:** YES, all current, 2x, both modes (dark adds -dark before the width). Replaced this round: docs/shots/default-recommendation-1440.png, card-recommended-1440.png, card-direct-pick-1440.png, surface-see-all-1440.png, score-sources-1440.png, meter-info-1440.png, card-effort-meter-1440.png, ai-matched-1440.png, search-1440.png, triage-emerging-themes-1440.png, triage-theme-promoted-1440.png, triage-omitted-1440.png, triage-overruled-1440.png, joined-card-1440.png, page-bottom-1440.png, default-390.png. Unchanged and current (no title or footer in frame): score-sources-390, triage-emerging-themes-390, triage-omitted-390, and every panel-* shot. panel-effort-meters isn't produced (the CRM card fits the panel, so the section can't scroll to the top), same as before.
+- **Waiting on Bernardo:** yes, the push.
 - **Blocked:** no
-- **Hours this phase (Code lane):** 12.48 (see build-log.md; this round not logged, no start time taken)
+- **Hours this phase (Code lane):** 12.48 (see build-log.md; this round and the last not logged, no start time taken)
