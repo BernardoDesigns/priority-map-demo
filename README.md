@@ -4,7 +4,7 @@ A roadmap tool that turns raw customer feedback into one map a whole team can ar
 
 **Live demo:** https://prioritymap.bellwetherdesigns.io/
 
-The sample dataset is synthetic, built for Atrium, a fictional company: the meeting record for regulated enterprises. The original tool was built for a real company's roadmap process and is under NDA, so Atrium stands in. Its profile was written first (mission, customers, surfaces), then one Claude prompt rewrote the original feedback as Atrium's: same fields and themes, new names, nothing proprietary. No hand edits and no planted test cases. The full profile is in `data/company.json`.
+The sample dataset is synthetic, built for Atrium, a fictional company: the meeting notes platform for regulated enterprises. The original tool was built for a real company's roadmap process and is under NDA, so Atrium stands in. Its profile was written first (mission, customers, surfaces), then one Claude prompt rewrote the original feedback as Atrium's: same fields and themes, new names, nothing proprietary. No hand edits and no planted test cases. The full profile is in `data/company.json`.
 
 Atrium has five product surfaces, one color each: Capture, Recall, Brief, Connect and Admin.
 
