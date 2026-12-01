@@ -668,11 +668,18 @@ function accountSources(item) {
   return { total: first.size, counts, shown: records.filter(r => r.w === first.get(r.who)) };
 }
 
-// "12 accounts total. 7 added on a second pass." Sentence case, always in
-// accounts. Nothing when the second pass added no one.
+// "12 Accounts Total: 5 Direct Matches + 7 Correlated", on every card with
+// signals. Each part shows only when it has accounts, and "Added by You"
+// joins when an overrule or a promote brought some in, so the parts always
+// add up to the total.
 function accountSummary({ total, counts }) {
-  if (!counts[1]) return '';
-  return total + ' account' + (total === 1 ? '' : 's') + ' total. ' + counts[1] + ' added on a second pass.';
+  if (!total) return '';
+  const parts = [
+    counts[0] && counts[0] + (counts[0] === 1 ? ' Direct Match' : ' Direct Matches'),
+    counts[1] && counts[1] + ' Correlated',
+    counts[2] && counts[2] + ' Added by You',
+  ].filter(Boolean);
+  return total + (total === 1 ? ' Account' : ' Accounts') + ' Total: ' + parts.join(' + ');
 }
 
 // One pill for both kinds of signal: the sparkle, then the label. Solid for
