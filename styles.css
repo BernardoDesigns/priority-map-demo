@@ -640,6 +640,20 @@ body {
   margin-bottom: 16px;
 }
 
+/* The copyright's name links to the portfolio: the text-link look of .remove-btn */
+.footer-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-link:hover { color: var(--text) }
+
+.footer-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 /* ── Alert banner ── */
 .alert-banner {
   background: var(--raised);
