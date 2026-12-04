@@ -214,7 +214,12 @@ METER_JS=r"""async () => {
   const sources=(card,item,tag)=>{
     const src=accountSources(item), sig=card.querySelector('.signals .disclosure-inner');
     const t=card.querySelector('.signal-summary')?.textContent||'';
-    const want=src.counts[1]?src.total+' account'+(src.total===1?'':'s')+' total. '+src.counts[1]+' added on a second pass.':'';
+    // Dec 1 wording, written out here rather than reusing accountSummary():
+    // "12 Accounts Total: 5 Direct Matches + 7 Correlated", every part only when
+    // it has accounts, "+ N Added by You" after an overrule or a promote.
+    const parts=[src.counts[0]&&src.counts[0]+(src.counts[0]===1?' Direct Match':' Direct Matches'),
+      src.counts[1]&&src.counts[1]+' Correlated', src.counts[2]&&src.counts[2]+' Added by You'].filter(Boolean);
+    const want=src.total?src.total+(src.total===1?' Account':' Accounts')+' Total: '+parts.join(' + '):'';
     ok('summary line '+item.id+tag+' "'+t+'"',t===want);
     const cnt=k=>+(card.querySelector('.score-row[data-key='+k+'] .detail-strong')?.textContent||0), asking=cnt('customers')+cnt('prospects');
     ok('accounts add up '+item.id+tag,src.total===item.accounts&&src.counts.reduce((a,b)=>a+b,0)===src.total&&(!item.bars.length||asking===item.accounts));

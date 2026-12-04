@@ -1144,7 +1144,9 @@ body {
   line-height: 1.5;
   color: var(--text2);
 }
-.ai-match-head .info-btn { margin-left: -3px; align-self: center }
+/* It never shrinks (a long title on a phone squashed it to an oval), and it
+   stays level with the pill's middle when the title wraps to two lines. */
+.ai-match-head .info-btn { flex-shrink: 0; margin-left: -3px; align-self: flex-start; margin-top: 5px }
 
 /* ── Triage ── */
 .triage-sections {
