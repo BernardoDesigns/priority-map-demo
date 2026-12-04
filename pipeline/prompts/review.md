@@ -18,6 +18,10 @@ Decide one of three things:
 Rules:
 - Judge the capability being asked for, not shared vocabulary. "Calendar" in two
   requests does not make them the same request.
+- Don't judge whether the request fits Atrium's mission. That's a separate
+  question, scored once per cluster (`mission_fit.md`). A request that's off the
+  mission but asks for the same capability is still **same**, so every account
+  asking is counted and the mission isn't applied twice.
 - A confident score is not evidence. Read the request.
 - If a different cluster fits better than the one proposed, say which one.
 - Give a one-sentence reason a PM can read in the triage queue.

@@ -1,5 +1,9 @@
 # Mission fit prompt
 
+The Clerk's second question. It scores a cluster that already exists and only
+feeds impact. It never decides which requests are in the cluster: that's the
+first question (`review.md`), judged on the ask alone.
+
 You score how well a cluster of customer requests fits Atrium's mission. A PM
 reads the score and its reason in the roadmap session, next to the demand
 numbers, so it has to be defensible in one sentence.

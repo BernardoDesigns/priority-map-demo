@@ -26,7 +26,11 @@ MCP is a standard way for Claude to read a tool directly. No export step, so the
 
 1. **Claude's first grouping.** Claude grouped 47 of the 197 records into 11 starting clusters and plotted them (`pipeline/seed_clusters.json`). No person grouped them.
 2. **The Sorter.** A small similarity model (MiniLM, run locally) scores how alike the wording of the other 150 records is to each cluster in its surface. It's fast, and it only compares wording. Confidence is relative to each cluster's own members.
-3. **The Clerk.** A second AI read (Claude with a saved prompt, `pipeline/prompts/review.md`) reads every proposed match and answers: same request, different request, or unsure. Only a "same" joins the map.
+3. **The Clerk.** Claude, with two saved prompts, asking two questions it never mixes:
+   - **Does it belong?** (`pipeline/prompts/review.md`) It reads every proposed match and answers: same request, different request, or unsure. Only a "same" joins the map. This call is about the ask alone: a request that's off the mission but asks for the same thing is still "same," so every account asking gets counted.
+   - **How much does it matter to us?** (`pipeline/prompts/mission_fit.md`) It scores each finished cluster against the company's mission, 0 to 10 with a reason. That score is the biggest input to impact, so it sets how high the dot sits.
+
+   Mission fit counts in one place only, the score. It never decides membership, so an off-mission request isn't punished twice (kept out of the cluster and then scored low). It's still counted, and its cluster sits lower on the map.
 
 The score gets a match considered. The second read decides. In the sample data the Sorter was confident about 28 records, and the Clerk agreed on 6 and called the other 22 a different request. It cuts the other way too: 11 more records joined because the Clerk said "same" where the Sorter wasn't sure. 17 records joined in all (7 distinct requests), and 64 of the 197 records are on the map.
 
@@ -100,7 +104,7 @@ Prospects count a little extra, because a request can decide a deal. Claude sugg
 
 ### Mission fit
 
-Leadership writes the company profile (`data/company.json`): mission, primary customer, three pillars and what isn't the company's focus. The AI applies it to every cluster and emerging theme, giving a fit score from 0 to 10 and a one-line reason (`pipeline/prompts/mission_fit.md`). Fit is the biggest single input to impact, so a request many customers want that pulls the product off course drops down the map, and a smaller ask that sits squarely on the mission rises.
+Mission fit is the Clerk's second question, and it only ever moves the score, never who's in a cluster. Leadership writes the company profile (`data/company.json`): mission, primary customer, three pillars and what isn't the company's focus. The AI applies it to every cluster and emerging theme, giving a fit score from 0 to 10 and a one-line reason (`pipeline/prompts/mission_fit.md`). Fit is the biggest single input to impact, so a request many customers want that pulls the product off course drops down the map, and a smaller ask that sits squarely on the mission rises.
 
 Atrium's mission is to make every important conversation a record your company can trust, govern and act on. Its pillars:
 
@@ -185,7 +189,7 @@ A promoted theme lands on the map as a normal cluster: it keeps the impact the p
 | **Direct Matches** | A cluster's original signals: the records it started from |
 | **Correlated** | Requests the second read added to a cluster, each with its reason |
 | **The Sorter** | The similarity model. It scores how alike the wording is, and that's all it does |
-| **The Clerk** | The second AI read. It decides whether a proposed match is the same request, a different one, or unsure |
+| **The Clerk** | Claude, asking two separate questions. Does it belong: is a proposed match the same request, a different one, or unsure. How much does it matter: each finished cluster's mission fit score. Mission fit only moves the score, never membership |
 | **Emerging Theme** | Three or more accounts asking for something no cluster covers yet. It goes on the map only when a person promotes it |
 | **Omitted by AI** | A request the AI matched and then kept off the map, with its reason. A person can overrule it |
 

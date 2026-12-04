@@ -2,13 +2,14 @@
 
 Overwritten by the code lane after every commit. Read by the hourly foreman (runs at :23).
 
-- **Updated:** 2026-12-04 11:02 ET
-- **Now:** Info tooltip on every dashed "Correlated" pill in Customer Signal Sources. Pushed to main and live (v80 / v68); live click-through clean, tip opens on hover and spans the row.
+- **Updated:** 2026-12-04 11:40 ET
+- **Now:** Mission fit counts once: docs and prompts say the Clerk asks two separate questions (does it belong, how much does it matter), and mission fit only moves impact, never membership. On branch `mission-fit-counts-once`, PR open, not on main.
 - **Done:**
-  - The meter info "i" now follows each Correlated pill (same button, tip and hover, focus, tap and Escape behavior; no new component). Copy lives under `correlated` in METER_INFO; the tip spans the whole Correlated row. app.js v80, styles.css v68. CLAUDE.md: the Correlated note is the second on-demand exception, plus the note that tooltip copy follows the deck and the pipeline gets aligned later.
-  - Checks: width and layout pass; positions and recommendation IDENTICAL. States fails only on the known out-of-date summary-line assertions (unrelated).
-- **Next:** Update the states check's summary-line assertions to the Dec 1 wording. Reshoot deck shots showing an open Customer Signal Sources once approved.
+  - README (Three AI steps, Mission fit, glossary), pipeline/README, recluster.py docstring, prompts/review.md (new rule: don't judge mission fit), prompts/mission_fit.md (header), CLAUDE.md (new "Mission fit counts once" rule; Correlated note no longer says the pipeline needs aligning).
+  - No code, data or scores changed. None of the 20 saved review decisions cites the mission, so no re-run: dots, impact and the recommendation are unchanged. The Correlated tooltip copy stays as pushed.
+  - Checks: not run (docs and prompt text only; no app.js, styles.css or data change).
+- **Next:** Bernardo merges the PR (docs only, the live app doesn't change). Then: update the states check's summary-line assertions to the Dec 1 wording, and reshoot deck shots showing an open Customer Signal Sources once approved.
 - **Screenshots ready for the deck:** PARTLY. Shots with Customer Signal Sources open show the old summary line and no Correlated info icon, and docs/shots/page-bottom-1440.png (light and dark) is missing the copyright line. Reshoot when Bernardo approves.
-- **Waiting on Bernardo:** no
+- **Waiting on Bernardo:** yes, review and merge the mission-fit-counts-once PR.
 - **Blocked:** no
-- **Hours this phase (Code lane):** 12.90
+- **Hours this phase (Code lane):** 13.00
