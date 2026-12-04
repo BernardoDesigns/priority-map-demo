@@ -1144,6 +1144,7 @@ body {
   line-height: 1.5;
   color: var(--text2);
 }
+.ai-match-head .info-btn { margin-left: -3px; align-self: center }
 
 /* ── Triage ── */
 .triage-sections {

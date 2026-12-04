@@ -68,7 +68,8 @@ One row per session. Times in ET. Log Eames (Atelier) time separately from build
 | 2026-11-27 | Code | 20:39 | 21:11 | 0.53 | Claude Code | One round, three asks: Customer Signal Sources relabel (summary "N accounts total. M added on a second pass.", solid Direct Matches pill, dashed Correlated pill, one component with an inline sparkle); triage dot column sized to its own list (--dot-col-triage); dimmed dots on one token, 20% dark and 28% light (was 9%; the light-only 28% ask was superseded mid-round). Both modes checked for muddy states: none. Checks fixed (summary, pill, triage column scope), pass, positions IDENTICAL; 30 shots replaced, six triage shots left out of date as scoped; held, not pushed |
 | 2026-11-27 | Code | 21:18 | 21:20 | 0.03 | Claude Code | Bernardo approved; the six out-of-date triage shots reshot (390 phone triage and the omitted near-miss panel, both modes), every shot current; pushed |
 | 2026-12-01 | Code | 06:38 | 06:51 | 0.22 | Claude Code | Copyright line put back in the footer (reverses 65609c3); checks pass, positions IDENTICAL. "BELLWETHER DESIGNS" links to the portfolio; pushed |
+| 2026-12-04 | Code | 10:50 | 11:02 | 0.20 | Claude Code | Correlated pill info tooltip: infoButton('correlated') after every dashed Correlated pill, copy in METER_INFO, tip spans the .ai-match row; CLAUDE.md second exception. Width and layout pass, positions IDENTICAL; states fails only on the known summary-line assertions; held, not pushed |
 
 Lanes: Code (Claude Code, Eames logged separately), Deck (Claude Design), Words (Claude chat). Deck and Words times come from the status board.
 
-**Hours of work (all lanes):** 12.70 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 72.8
+**Hours of work (all lanes):** 12.90 (Eames rows are inside the code session, not added twice). **Hours on the clock (first start to last finish):** 72.8

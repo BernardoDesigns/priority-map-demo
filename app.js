@@ -502,8 +502,9 @@ function accountKinds(nids) {
   return { customers: uniq('customer_name'), prospects: uniq('prospect_name') };
 }
 
-// What each meter means, keyed by bar key. Edit the words here; the markup
-// doesn't change. The one place the UI explains itself, and only on demand.
+// What each meter means, keyed by bar key, plus the Correlated pill's note
+// (`correlated`). Edit the words here; the markup doesn't change. The only
+// places the UI explains itself, and only on demand.
 const METER_INFO = {
   mission_fit: "How well this request fits Atrium's mission. The AI scores it against the profile leadership wrote and gives a reason. It's the biggest input to impact, so it moves the dot up the most.",
   customers: "How many unique customers asked for this. With prospects, they're the base of demand, the other input to impact, so more of them move the dot up. Together they set the dot's size. The bar is full for the most on the map.",
@@ -511,6 +512,7 @@ const METER_INFO = {
   severity: "How much this hurts, from each request's High, Medium or Low priority tag, averaged across the requests. Higher severity raises demand and moves the dot up.",
   recency: "How much of this was asked for in the last 90 days. Recent requests count in full and older ones count less, so newer demand moves the dot up.",
   effort: "How much work engineering estimates this is, graded from similar shipped work, known risks and an engineer's sign-off. It doesn't change impact: more effort moves the dot right, and the recommendation goes to the best impact for the effort.",
+  correlated: "The sorter, a similarity model, proposed this request for the cluster. Then the clerk read it against the company's mission and called it the same request, not different or unsure. Only requests the clerk calls the same join.",
 };
 
 let infoSeq = 0;
@@ -749,7 +751,7 @@ function buildAIMatchesHTML(item, src) {
   const rows = sorted.map(m => {
     const quotes = quotesHTML(src.shown.filter(r => r.w === 1 && r.subject === m.subject));
     return `<div class="ai-match" data-confidence="${m.confidence}" data-accounts="${m.accounts.size}">
-    <div class="ai-match-head">${signalPill('Correlated', true)}<span class="suggest-title">${toTitleCase(m.subject)}</span></div>
+    <div class="ai-match-head">${signalPill('Correlated', true)}${infoButton('correlated', 'Correlated')}<span class="suggest-title">${toTitleCase(m.subject)}</span></div>
     ${quotes ? `<div class="detail-text">${quotes}</div>` : ''}
     <div class="detail-text">${m.reason}</div>
   </div>`;
@@ -1579,8 +1581,9 @@ function showTip(btn) {
   const panel = document.getElementById('side-panel');
   const pr = panel.getBoundingClientRect(), br = btn.getBoundingClientRect();
   const PAD = 12, GAP = 8;
-  // As wide as the meter's bar track, lined up with its left and right edges
-  const track = btn.closest('.score-row')?.querySelector('.score-track');
+  // As wide as the meter's bar track, lined up with its left and right edges;
+  // the Correlated pill has no track, so its tip spans the whole row
+  const track = btn.closest('.score-row')?.querySelector('.score-track') || btn.closest('.ai-match');
   const tr = track ? track.getBoundingClientRect() : null;
   const span = tr ? Math.min(tr.width, pr.width - 2 * PAD) : Math.min(260, pr.width - 2 * PAD);
   tip.style.width = span + 'px';
