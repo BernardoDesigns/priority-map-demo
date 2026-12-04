@@ -10,14 +10,16 @@ Stages (each one maps to a row of the "engine" diagram):
                  relative to how well the cluster's own items fit it (1.0 = as well as
                  a typical member). Raw cosine scores from MiniLM run low, so the
                  relative score is what the 0.75 / 0.45 lines are drawn on.
-  3. Review      a second read of every proposed match (prompts/review.md). The
-                 decisions live in review_decisions.json: same / different / unsure.
+  3. Review      the Clerk's first question, on every proposed match (prompts/review.md):
+                 same / different / unsure, judged on the ask alone, never on mission
+                 fit. The decisions live in review_decisions.json.
   4. Triage      joined (reviewed "same"), needs a human (reviewer unsure, or model
                  and reviewer disagree at >= 0.75), emerging themes (3+ accounts
                  asking for the same unmatched thing), everything else.
   5. Impact      55% mission fit + 45% demand, on a 0-10 scale.
                  Demand = accounts x prospect weight x severity x recency, as a share
-                 of the most-asked-for item. Mission fit (0-10) is scored against
+                 of the most-asked-for item. Mission fit (0-10), the Clerk's second
+                 question and the only place mission counts, is scored against
                  Atrium's profile in data/company.json (prompts/mission_fit.md);
                  the calls live in mission_fit.json. Leadership owns the mission
                  and the weights, the AI applies them.
